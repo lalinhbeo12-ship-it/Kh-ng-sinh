@@ -45,7 +45,7 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--soft)
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
 .crcl{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}
 .crcl b{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
-.crcl small{color:var(--mut);font-size:14px}
+.crcl small{color:var(--mut);font-size:14px}.crcl small.bad{color:var(--red);font-weight:600}
 .ck{display:flex;gap:10px;align-items:flex-start;padding:10px 0;min-height:44px;font-size:15px;cursor:pointer}
 .ck input{width:20px;min-height:20px;margin:2px 0 0;flex:none;accent-color:var(--acc)}
 .card{margin:18px 0;border:2px solid var(--acc);border-radius:14px;overflow:hidden}
@@ -176,12 +176,15 @@ if(!SUB[S.src])S.src=def.src;for(const k in SUB)if(SUB[k].length&&!SUB[k].some(x
 if(!SEV.some(x=>x[0]===S.sev))S.sev=def.sev;if(!SET.some(x=>x[0]===S.set))S.set=def.set;if(!AL.some(x=>x[0]===S.al))S.al=def.al;
 // ---------- patient ----------
 function pt(){
- const w=num(S.w),h=num(S.h),age=num(S.age);let cr=num(S.cr);if(cr&&S.cu==='um')cr=cr/88.4;
+ const wr=num(S.w),hr=num(S.h),ar=num(S.age);const inR=(x,a,b)=>x!=null&&x>=a&&x<=b?x:null;
+ const w=inR(wr,25,300),h=inR(hr,120,230),age=inR(ar,14,110);const bad=[];
+ if(wr!=null&&w==null)bad.push('cân nặng ngoài 25–300 kg');if(hr!=null&&h==null)bad.push('chiều cao ngoài 120–230 cm');if(ar!=null&&age==null)bad.push(ar<14?'app chỉ dành cho người lớn (≥14 tuổi)':'tuổi ngoài 14–110');
+ let cr=num(S.cr);if(cr&&S.cu==='um')cr=cr/88.4;
  let ibw=null,adj=null;if(h){ibw=(S.sex==='m'?50:45.5)+0.91*(h-152.4);if(w)adj=ibw+0.4*(w-ibw)}
  let dw=w,dwn='cân nặng thực';
  if(w&&ibw){if(w>1.2*ibw){dw=adj;dwn='cân nặng hiệu chỉnh'}else if(w>ibw){dw=ibw;dwn='cân nặng lý tưởng'}}
  let cl=null;if(age&&dw&&cr&&age<120&&cr>=0.2&&cr<=25)cl=Math.round((140-age)*dw*(S.sex==='f'?0.85:1)/(72*cr));
- return {w,h,age,ibw,adj,dw,dwn,cl}}
+ return {w,h,age,ibw,adj,dw,dwn,cl,bad}}
 // memoised: pt() depends only on these six fields, so recompute only when one of them changes
 let pK=null,pC=null;const P=()=>{const k=[S.w,S.h,S.age,S.cr,S.cu,S.sex].join('|');if(k!==pK){pK=k;pC=pt()}return pC};
 // renal band dosing: bands [[minCrCl,text],...] descending; first band = full dose
@@ -212,15 +215,15 @@ const D={
  cliPO:['Clindamycin',F('300–450 mg uống mỗi 6–8 giờ')],
  lzd:['Linezolid',F('600 mg TM/uống mỗi 12 giờ')],
  van:['Vancomycin',()=>{const p=P(),ld=mgk({v:25,w:'a'},250,3000),md=mgk({v:15,w:'a'},250,2000);
-   const L=ld?`liều nạp ${ld} mg (25 mg/kg)`:'liều nạp 25 mg/kg (tối đa 3 g)';const M=md?`${md} mg (15 mg/kg, tối đa 2 g/liều)`:'15 mg/kg (tối đa 2 g/liều)';
+   const L=ld?`liều nạp ${ld} mg (25 mg/kg, tối đa 3 g)`:'liều nạp 25 mg/kg (tối đa 3 g)';const M=md?`${md} mg (15 mg/kg, tối đa 2 g/liều)`:'15 mg/kg (tối đa 2 g/liều)';
    const r=R([[91,`${L}, duy trì ${M} mỗi 8–12 giờ`],[51,`${L}, duy trì ${M} mỗi 12 giờ`],[20,`${L}, duy trì ${M} mỗi 24 giờ`],[0,`${L}, liều tiếp theo theo nồng độ`]],`${L}, liều tiếp theo theo nồng độ sau lọc`);
    r.t+='; chỉnh theo AUC 400–600 hoặc nồng độ đáy';return r}],
- amk:['Amikacin',()=>{const d=mgk({v:15},50);const x=d?`${d} mg (15 mg/kg ${P().dwn})`:'15 mg/kg';
+ amk:['Amikacin',()=>{const d=mgk({v:15},50,1500);const x=d?`${d} mg (15 mg/kg ${P().dwn}${d===1500?'; đã giới hạn tối đa 1,5 g/ngày theo nhãn':''})`:'15 mg/kg (tối đa 1,5 g/ngày)';
    const r=R([[60,`${x} TM mỗi 24 giờ`],[40,`${x} mỗi 36 giờ`],[20,`${x} mỗi 48 giờ`],[0,`${x} một liều, liều sau theo nồng độ`]],`${x} một liều, liều sau theo nồng độ`);if(S.sev==='shock')r.t+='; sốc nhiễm khuẩn: cân nhắc liều đầu 20–25 mg/kg';return r}],
  amp:['Ampicillin',()=>R([[51,'2 g TM mỗi 4 giờ'],[30,'2 g TM mỗi 6 giờ'],[10,'2 g TM mỗi 8 giờ'],[0,'2 g TM mỗi 12 giờ']],'2 g TM mỗi 12 giờ, sau lọc')],
  sxtM:['Trimethoprim-sulfamethoxazole',()=>{const d=mgk({v:5},20),x=d?`${d} mg TMP (5 mg/kg)`:'5 mg/kg TMP';return R([[31,`${x} TM mỗi 6 giờ`],[15,`${x} TM mỗi 12 giờ (giảm 50%)`],[0,'không khuyến cáo; nếu bắt buộc: giảm 50% liều, theo dõi kali và creatinin']],'không khuyến cáo; nếu bắt buộc: giảm 50% liều, dùng sau lọc, hội chẩn dược lâm sàng')}],
  sxt:['Trimethoprim-sulfamethoxazole',()=>R([[31,'1–2 viên 960 mg uống mỗi 12 giờ'],[15,'giảm 50% liều'],[0,'tránh dùng']],'tránh dùng')],
- acv:['Acyclovir',()=>{const d=mgk({v:10},50),h=mgk({v:5},50),x=d?`${d} mg (10 mg/kg)`:'10 mg/kg',y=h?`${h} mg (5 mg/kg)`:'5 mg/kg';return R([[51,`${x} TM mỗi 8 giờ`],[26,`${x} mỗi 12 giờ`],[11,`${x} mỗi 24 giờ`],[0,`${y} mỗi 24 giờ`]],`${y} mỗi 24 giờ, dùng sau lọc`)}],
+ acv:['Acyclovir',()=>{const d=mgk({v:10},50),h=mgk({v:5},50),x=d?`${d} mg (10 mg/kg)`:'10 mg/kg',y=h?`${h} mg (5 mg/kg)`:'5 mg/kg';const r=R([[51,`${x} TM mỗi 8 giờ`],[26,`${x} mỗi 12 giờ`],[11,`${x} mỗi 24 giờ`],[0,`${y} mỗi 24 giờ`]],`${y} mỗi 24 giờ, dùng sau lọc`);const p=P();if(p.w&&!p.h&&p.w>90)r.t+=' · chưa nhập chiều cao: béo phì nên tính theo cân nặng hiệu chỉnh';return r}],
  dex:['Dexamethasone',F('10 mg TM mỗi 6 giờ × 4 ngày; liều đầu trước hoặc cùng liều kháng sinh đầu')],
  cfz:['Cefazolin',()=>R([[35,'2 g TM mỗi 8 giờ'],[11,'1 g TM mỗi 12 giờ'],[0,'1 g TM mỗi 24 giờ']],'1 g TM mỗi 24 giờ, sau lọc')],
  cfx:['Cephalexin',()=>R([[60,'500 mg uống mỗi 6 giờ'],[30,'500 mg uống mỗi 12 giờ (tối đa 1 g/ngày)'],[15,'250 mg uống mỗi 8–12 giờ'],[5,'250 mg uống mỗi 24 giờ'],[0,'250 mg uống mỗi 48 giờ']],'250 mg uống mỗi 24 giờ, sau lọc')],
@@ -349,7 +352,8 @@ function renderInputs(){
 function syncChips(){for(const [g,cur] of GRP){const c=cur();for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset[g]===c)}}
 function renderRisk(){$('risk').innerHTML=RISK.map(([g,items],i)=>`<div role="group" aria-labelledby="rg${i}"><h3 id="rg${i}">${g}</h3>`+items.map(([k,t])=>`<label class="ck"><input type="checkbox" data-r="${k}" ${S.r[k]?'checked':''}><span>${t}</span></label>`).join('')+'</div>').join('')}
 function renderCr(){const p=P();$('crOut').textContent=S.hd?'HD':(p.cl!=null?p.cl:'--');
- $('crNote').textContent=S.hd?'Liều theo lọc máu':(p.cl!=null?`mL/phút · Cockcroft-Gault, theo ${p.dwn} ${p.dw.toFixed(1)} kg`+(p.h?'':' · chưa nhập chiều cao: CrCl và liều theo cân nặng có thể quá cao nếu béo phì'):(num(S.age)&&p.dw&&num(S.cr))?'Tuổi hoặc creatinin không hợp lý: kiểm tra đơn vị (µmol/L hay mg/dL)':'mL/phút · nhập tuổi, cân nặng, creatinin')}
+ const warn=p.bad.length?'Kiểm tra lại: '+p.bad.join('; ')+'. Chưa tính CrCl và liều theo cân nặng. ':'';
+ $('crNote').classList.toggle('bad',!!warn);$('crNote').textContent=warn||(S.hd?'Liều theo lọc máu':(p.cl!=null?`mL/phút · Cockcroft-Gault, theo ${p.dwn} ${p.dw.toFixed(1)} kg`+(p.h?'':' · chưa nhập chiều cao: CrCl và liều theo cân nặng có thể quá cao nếu béo phì'):(num(S.age)&&p.dw&&num(S.cr))?'Tuổi hoặc creatinin không hợp lý: kiểm tra đơn vị (µmol/L hay mg/dL)':'mL/phút · nhập tuổi, cân nặng, creatinin'))}
 
 // ---------- preparation & infusion rate ----------
 const fmtR=x=>x<10?(Math.round(x*10)/10).toString().replace('.',','):String(Math.round(x));
@@ -378,7 +382,7 @@ const PREP={
   const one=(lab,x)=>{const b=bag(x,5),t=Math.max(60,Math.ceil(x/10/10)*10);return row(`${lab} ${x} mg`,`Hoà mỗi lọ 1 g với 20 mL nước cất, pha vào ${b} mL NaCl 0,9% hoặc glucose 5% (≤5 mg/mL), truyền ${t} phút (≤10 mg/phút)`,b+x/50,t)};
   if(ld)r.push(one('Liều nạp',ld));if(md)r.push(one('Liều duy trì',md));
   return {r,n:(ld?'':'Nhập cân nặng để tính thể tích và tốc độ. ')+'Truyền nhanh gây hội chứng người đỏ.'}},
- amk:()=>{const d=mgk({v:15},50);return {r:d?[row(`${d} mg`,`Rút ${fmtR(d/250)} mL (ống 250 mg/mL), pha vào 100 mL NaCl 0,9%, truyền 30–60 phút (tính theo 60 phút)`,100+d/250,60)]:[],n:d?'':'Nhập cân nặng để tính.'}},
+ amk:()=>{const d=mgk({v:15},50,1500);return {r:d?[row(`${d} mg`,`Rút ${fmtR(d/250)} mL (ống 250 mg/mL), pha vào 100 mL NaCl 0,9%, truyền 30–60 phút (tính theo 60 phút)`,100+d/250,60)]:[],n:d?'':'Nhập cân nặng để tính.'}},
  amp:()=>({r:[row('2 g','Hoà 2 g với 10 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30 phút',110,30)],n:'Không pha bằng glucose; dùng sớm sau khi pha.'}),
  sxtM:()=>{const d=mgk({v:5},20);if(!d)return {r:[],n:'Nhập cân nặng để tính.'};const a=d/80,v=Math.round(a*130);
   return {r:[row(`${d} mg TMP`,`${fmtR(a)} ống 5 mL (80 mg TMP/ống); mỗi ống pha vào 125 mL glucose 5% (hạn chế dịch: 75 mL), tổng ~${v} mL, truyền 90 phút (60–90 phút)`,v,90)],n:'Chỉ pha bằng glucose 5%; không trộn với thuốc/dịch khác. Pha 125 mL: dùng trong 6 giờ, không để tủ lạnh; pha 75 mL (hạn chế dịch): pha ngay, truyền trong 2 giờ. Lượng dịch lớn (~0,5 L mỗi liều): theo dõi quá tải dịch.'}},
