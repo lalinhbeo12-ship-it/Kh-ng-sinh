@@ -200,6 +200,7 @@ const D={
  croM:['Ceftriaxone',F('2 g TM mỗi 12 giờ (liều màng não)')],
  fep:['Cefepime',()=>R([[61,'2 g TM mỗi 8 giờ'],[30,'2 g TM mỗi 12 giờ'],[11,'2 g TM mỗi 24 giờ'],[0,'1 g TM mỗi 24 giờ']],'1 g TM mỗi 24 giờ, sau lọc; theo dõi bệnh não do cefepime')],
  caz:['Ceftazidime',()=>R([[51,'2 g TM mỗi 8 giờ'],[31,'2 g TM mỗi 12 giờ'],[16,'2 g TM mỗi 24 giờ'],[6,'1 g TM mỗi 24 giờ'],[0,'1 g TM mỗi 48 giờ']],'1 g liều nạp, sau đó 1 g TM sau mỗi lần lọc')],
+ tcc:['Ticarcillin-clavulanate (Combikit 3,2 g)',()=>R([[61,'3,2 g TM mỗi 6 giờ (nặng / nghi Pseudomonas: mỗi 4 giờ, tối đa theo nhãn)'],[31,'3,2 g TM mỗi 8 giờ'],[10,'1,6 g TM mỗi 8 giờ'],[0,'1,6 g TM mỗi 12 giờ']],'1,6 g TM mỗi 12 giờ, thêm 3,2 g sau mỗi lần lọc (theo nhãn Timentin)')],
  tzp:['Piperacillin-tazobactam',()=>R([[21,'4,5 g: liều đầu truyền 30 phút, sau đó 4,5 g truyền 4 giờ mỗi 8 giờ'],[0,'4,5 g: liều đầu truyền 30 phút, sau đó 4,5 g truyền 4 giờ mỗi 12 giờ']],'4,5 g: liều đầu truyền 30 phút, sau đó 4,5 g truyền 4 giờ mỗi 12 giờ')],
  mem:['Meropenem',()=>R([[51,'1 g TM mỗi 8 giờ (truyền kéo dài 3 giờ)'],[26,'1 g TM mỗi 12 giờ'],[10,'500 mg TM mỗi 12 giờ'],[0,'500 mg TM mỗi 24 giờ']],'500 mg TM mỗi 24 giờ, sau lọc')],
  memH:['Meropenem',()=>R([[51,'2 g TM mỗi 8 giờ (truyền kéo dài 3 giờ)'],[26,'2 g TM mỗi 12 giờ'],[10,'1 g TM mỗi 12 giờ'],[0,'1 g TM mỗi 24 giờ']],'1 g TM mỗi 24 giờ, sau lọc')],
@@ -338,6 +339,8 @@ function build(){
  if(al==='severe'&&(S.r.esbl_hx||(sev2&&f.esbl))&&['HAP','UTI','IAI','UNK'].includes(S.src)&&sub!=='cys'&&!o.some(x=>x.d.includes('amk')))o.push(O('Thêm vì nguy cơ ESBL',['amk'],'ESBL thuỷ phân aztreonam và thường kháng fluoroquinolone.','add'));
  if(f.cr&&!o.some(x=>x.c==='warn'&&/carbapenem|CRE/.test(x.t)))o.push(O('Từng nhiễm vi khuẩn kháng carbapenem',[],'Phác đồ trên không phủ CRE / Acinetobacter kháng carbapenem. Hội chẩn truyền nhiễm; chọn theo kháng sinh đồ trước đó.','warn'));
  if(f.mel&&!o.some(x=>/melioidosis/.test(x.t)))note.push('Nghi melioidosis: ceftazidime hoặc meropenem; ceftriaxone không có tác dụng.');
+ if(S.al==='none'){const ix=o.findIndex(x=>!x.c&&x.d.includes('tzp'));
+  if(ix>=0)o.splice(ix+1,0,O('Hoặc nếu khoa dùng Combikit',o[ix].d.map(k=>k==='tzp'?'tcc':k),'Ticarcillin-clavulanate thay piperacillin-tazobactam: cùng phổ (gram âm, kỵ khí), nhưng tác dụng trên Pseudomonas và Enterococcus kém hơn; không có trong hướng dẫn quốc tế mới. Nhiều natri.'))}
  return {title,o,note,dur,sub}}
 
 // ---------- render ----------
@@ -366,6 +369,7 @@ const PREP={
  cro:()=>({r:[row('1 g','Hoà 1 g với 10 mL nước cất pha tiêm, pha vào 100 mL NaCl 0,9% hoặc glucose 5% (tổng ~110 mL)',110,30),row('2 g','Hoà 2 g với 20 mL nước cất, pha vào 100 mL NaCl 0,9% (tổng ~120 mL)',120,30)],n:'Không pha hoặc truyền chung dây với dung dịch chứa calci (Ringer lactate, calci gluconat).'}),
  fep:()=>({r:[row('Liều đầu','Hoà lọ với 10 mL nước cất, pha vào 100 mL NaCl 0,9% (tổng ~110 mL), truyền 30 phút',110,30),row('Liều duy trì, truyền kéo dài','Cùng cách pha, truyền 3 giờ',110,180)],n:'Theo dõi bệnh não do cefepime khi suy thận.'}),
  caz:()=>({r:[row('Liều đầu','Hoà lọ 2 g với 10 mL nước cất (lọ sinh khí CO₂: lắc tan rồi xả khí), pha vào 100 mL NaCl 0,9%, truyền 30 phút',110,30),row('Liều duy trì, truyền kéo dài','Cùng cách pha, truyền 3 giờ',110,180)]}),
+ tcc:()=>({r:[row('3,2 g','Hoà lọ với 10 mL nước cất pha tiêm, pha vào 100 mL NaCl 0,9% hoặc glucose 5% (tổng ~110 mL), truyền 30 phút',110,30)],n:'Không tiêm bắp. Không pha chung với aminoglycosid. Mỗi lọ 3,2 g chứa khoảng 14 mmol natri (~330 mg): thận trọng ở suy tim, xơ gan cổ trướng, ăn hạn chế muối.'}),
  tzp:()=>({r:[row('Liều đầu','Hoà lọ 4,5 g với 20 mL nước cất hoặc NaCl 0,9%, pha vào 100 mL NaCl 0,9% (tổng ~120 mL), truyền 30 phút',120,30),row('Liều duy trì, truyền kéo dài','Cùng cách pha, truyền 4 giờ',120,240)],n:'Không pha chung với aminoglycosid. Chỉ một số chế phẩm tương hợp Ringer lactate: kiểm tra tờ hướng dẫn.'}),
  mem:()=>({r:[row('Truyền ngắn','Hoà 1 g với 20 mL nước cất (2 g: 40 mL), pha vào 100 mL NaCl 0,9%, truyền 30 phút',120,30),row('Truyền kéo dài','Cùng cách pha, truyền 3 giờ',120,180)],n:MEMN}),
  etp:()=>({r:[row('1 g','Hoà 1 g với 10 mL nước cất hoặc NaCl 0,9%, pha vào 50 mL NaCl 0,9%, truyền 30 phút',60,30)],n:'Không pha bằng dung dịch có glucose.'}),
