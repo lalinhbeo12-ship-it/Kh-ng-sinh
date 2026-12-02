@@ -189,8 +189,8 @@ function pt(){
 let pK=null,pC=null;const P=()=>{const k=[S.w,S.h,S.age,S.cr,S.cu,S.sex].join('|');if(k!==pK){pK=k;pC=pt()}return pC};
 // renal band dosing: bands [[minCrCl,text],...] descending; first band = full dose
 function R(bands,hdTxt){const c=P().cl,full=bands[0][1];
- if(S.hd)return {t:hdTxt,a:true};if(c==null)return {t:full,a:false,n:true};
- for(const [m,t] of bands)if(c>=m)return {t,a:t!==full};return {t:bands[bands.length-1][1],a:true}}
+ if(S.hd)return {t:hdTxt,a:true,full};if(c==null)return {t:full,a:false,n:true,full};
+ for(const [m,t] of bands)if(c>=m)return {t,a:t!==full,full};return {t:bands[bands.length-1][1],a:true,full}}
 const F=t=>()=>({t,a:false});
 const mgk=(k,step,max)=>{const p=P(),w=k.w==='a'?p.w:p.dw;if(!w)return null;let x=rnd(k.v*w,step);if(max)x=Math.min(x,max);return x};
 
@@ -227,6 +227,7 @@ const D={
  acv:['Acyclovir',()=>{const d=mgk({v:10},50),h=mgk({v:5},50),x=d?`${d} mg (10 mg/kg)`:'10 mg/kg',y=h?`${h} mg (5 mg/kg)`:'5 mg/kg';const r=R([[51,`${x} TM mỗi 8 giờ`],[26,`${x} mỗi 12 giờ`],[11,`${x} mỗi 24 giờ`],[0,`${y} mỗi 24 giờ`]],`${y} mỗi 24 giờ, dùng sau lọc`);const p=P();if(p.w&&!p.h&&p.w>90)r.t+=' · chưa nhập chiều cao: béo phì nên tính theo cân nặng hiệu chỉnh';return r}],
  dex:['Dexamethasone',F('10 mg TM mỗi 6 giờ × 4 ngày; liều đầu trước hoặc cùng liều kháng sinh đầu')],
  cfz:['Cefazolin',()=>R([[35,'2 g TM mỗi 8 giờ'],[11,'1 g TM mỗi 12 giờ'],[0,'1 g TM mỗi 24 giờ']],'1 g TM mỗi 24 giờ, sau lọc')],
+ cxmPo:['Cefuroxime axetil',()=>R([[30,'500 mg uống mỗi 12 giờ, sau ăn'],[10,'500 mg uống mỗi 24 giờ'],[0,'500 mg uống mỗi 48 giờ']],'500 mg uống sau mỗi lần lọc')],
  cfx:['Cephalexin',()=>R([[60,'500 mg uống mỗi 6 giờ'],[30,'500 mg uống mỗi 12 giờ (tối đa 1 g/ngày)'],[15,'250 mg uống mỗi 8–12 giờ'],[5,'250 mg uống mỗi 24 giờ'],[0,'250 mg uống mỗi 48 giờ']],'250 mg uống mỗi 24 giờ, sau lọc')],
  amx:['Amoxicillin',()=>R([[31,'1 g uống mỗi 8 giờ'],[10,'500 mg uống mỗi 12 giờ'],[0,'500 mg uống mỗi 24 giờ']],'500 mg uống mỗi 24 giờ; thêm 1 liều trong và 1 liều cuối buổi lọc')],
  amc:['Amoxicillin-clavulanate',()=>R([[30,'875/125 mg uống mỗi 12 giờ'],[10,'500/125 mg uống mỗi 12 giờ'],[0,'500/125 mg uống mỗi 24 giờ']],'500/125 mg uống mỗi 24 giờ; thêm 1 liều trong và 1 liều cuối buổi lọc')],
@@ -339,6 +340,16 @@ function build(){
  if(al==='severe'&&(S.r.esbl_hx||(sev2&&f.esbl))&&['HAP','UTI','IAI','UNK'].includes(S.src)&&sub!=='cys'&&!o.some(x=>x.d.includes('amk')))o.push(O('Thêm vì nguy cơ ESBL',['amk'],'ESBL thuỷ phân aztreonam và thường kháng fluoroquinolone.','add'));
  if(f.cr&&!o.some(x=>x.c==='warn'&&/carbapenem|CRE/.test(x.t)))o.push(O('Từng nhiễm vi khuẩn kháng carbapenem',[],'Phác đồ trên không phủ CRE / Acinetobacter kháng carbapenem. Hội chẩn truyền nhiễm; chọn theo kháng sinh đồ trước đó.','warn'));
  if(f.mel&&!o.some(x=>/melioidosis/.test(x.t)))note.push('Nghi melioidosis: ceftazidime hoặc meropenem; ceftriaxone không có tác dụng.');
+ if(S.src==='CAP')dur+=' Bộ Y tế (QĐ 2147/QĐ-BYT): thường 5–7 ngày nếu đáp ứng tốt sau 2–3 ngày; cá thể hoá theo căn nguyên, biến chứng, cơ địa.';
+ if(f.mel)dur='Nếu xác định melioidosis (Whitmore): tấn công tĩnh mạch ít nhất 14 ngày (dài hơn nếu viêm phổi nặng, ổ sâu, thần kinh, xương khớp), sau đó duy trì uống TMP-SMX ít nhất 3 tháng (QĐ 6101/QĐ-BYT). Nếu đã loại trừ melioidosis: '+dur;
+ if(f.preg){const PX=['dox','lvx','cip','mxf','sxt','sxtM'];
+  if(S.src==='CAP'&&sub.startsWith('out')){o=o.filter(x=>!x.d.some(k=>PX.includes(k)));
+   if(al==='mild')o.unshift(O('Có thai · dị ứng penicillin nhẹ',['cxmPo','azm'],'Cephalosporin uống (phản ứng chéo thấp khi dị ứng penicillin nhẹ) + azithromycin. Tránh doxycyclin (nửa sau thai kỳ) và fluoroquinolon.'));
+   else if(al==='severe')o.unshift(O('Có thai · dị ứng beta-lactam nặng',['azm'],'Không có phác đồ uống tương đương: phế cầu Việt Nam kháng macrolid cao. Cân nhắc nhập viện theo dõi, hội chẩn dị ứng và sản khoa.','warn'));
+   note.push('Có thai: đã loại doxycyclin, fluoroquinolon, TMP-SMX khỏi phác đồ ngoại trú.');
+   const top=o[0];if(top&&al!=='none'){const before=o.length;o=o.filter(x=>x===top||x.c!=='add'||!x.d.every(k=>top.d.includes(k)));if(o.length<before&&f.ric)note.push('Nghi sốt mò / Rickettsia / Leptospira: phác đồ đã có Azithromycin.')}}
+  else o.forEach(x=>{const bad=x.d.filter(k=>PX.includes(k));if(bad.length)x.w=(x.w?x.w+' ':'')+`Có thai: tránh ${bad.map(k=>D[k][0]).join(', ')} nếu có lựa chọn khác${bad.includes('dox')?' (doxycyclin tránh từ nửa sau thai kỳ)':''}${bad.some(k=>k.startsWith('sxt'))?' (TMP-SMX tránh 3 tháng cuối)':''}. Cân nhắc lợi ích – nguy cơ, hội chẩn sản khoa.`});
+  o.forEach(x=>{if(x.w)x.w=x.w.replace('Có thể dùng doxycycline thay azithromycin.','').trim()})}
  if(S.al==='none'){const ix=o.findIndex(x=>!x.c&&x.d.includes('tzp'));
   if(ix>=0)o.splice(ix+1,0,O('Hoặc nếu khoa dùng Combikit',o[ix].d.map(k=>k==='tzp'?'tcc':k),'Ticarcillin-clavulanate thay piperacillin-tazobactam: cùng phổ (gram âm, kỵ khí), nhưng tác dụng trên Pseudomonas và Enterococcus kém hơn; không có trong hướng dẫn quốc tế mới. Nhiều natri.'))}
  return {title,o,note,dur,sub}}
@@ -364,16 +375,27 @@ function rate(vol,min){const df=+(S.df||20),mlh=vol*60/min,g=mlh*df/60;
  return `<span class="rt">${fmtR(mlh)} mL/giờ · ${Math.round(g)} giọt/phút</span>`+(mlh<10?' (nên dùng bơm tiêm điện)':'')}
 const bag=(x,c)=>[50,100,250,500,1000].find(v=>v>=x/c)||1000;
 const row=(lab,how,vol,min)=>({lab,how,vol,min});
+// liều trong hướng dẫn pha lấy từ chính dòng liều đang hiển thị (đã chỉnh thận)
+const amt=t=>{if(!t)return null;const x=t.includes('sau đó')?t.split('sau đó')[1]:t;const m=x.match(/(\d+(?:,\d+)?)\s*(mg|g)(?![a-zA-Z])/);if(!m)return null;const v=parseFloat(m[1].replace(',','.'));return m[2]==='g'?Math.round(v*1000):Math.round(v)};
+const G=mg=>mg>=1000?String(Math.round(mg/100)/10).replace('.',',')+' g':mg+' mg';
+// BL: liều đầu luôn đủ; liều duy trì theo dòng liều. hoa(mg)->[cách hoà, thể tích]
+function blRows(r,hoa,ext){const fa=amt(r&&r.full),ma=amt(r&&r.t)||fa,out=[];if(!fa)return out;
+ const one=(lab,mg,min,tail)=>{const [how,vol]=hoa(mg);return row(lab,how+tail,vol,min)};
+ const adj=r.a&&ma&&ma!==fa;
+ out.push(one(adj?`Liều đầu (đủ, không giảm) ${G(fa)}`:`Liều đầu ${G(fa)}`,fa,30,', truyền 30 phút'));
+ if(adj)out.push(one(`Liều duy trì (đã chỉnh thận) ${G(ma)}`,ma,ext||30,ext?`, truyền kéo dài ${ext/60} giờ`:', truyền 30 phút'));
+ else if(ext)out.push(one(`Liều duy trì ${G(fa)}, truyền kéo dài`,fa,ext,`, truyền ${ext/60} giờ`));
+ return out}
 const MEMN='Nhãn FDA: dung dịch trong NaCl 0,9% chỉ ổn định 1 giờ ở ≤25°C (15 giờ ở 2–8°C); không pha glucose. Truyền kéo dài 3 giờ là dùng ngoài nhãn: pha ngay trước khi truyền, nồng độ ≤20 mg/mL, tránh nhiệt độ >25°C; nếu phòng nóng, chia liều thành 2 túi pha lần lượt (mỗi túi truyền 90 phút) hoặc theo quy định khoa dược.';
 const PREP={
  cro:()=>({r:[row('1 g','Hoà 1 g với 10 mL nước cất pha tiêm, pha vào 100 mL NaCl 0,9% hoặc glucose 5% (tổng ~110 mL)',110,30),row('2 g','Hoà 2 g với 20 mL nước cất, pha vào 100 mL NaCl 0,9% (tổng ~120 mL)',120,30)],n:'Không pha hoặc truyền chung dây với dung dịch chứa calci (Ringer lactate, calci gluconat).'}),
- fep:()=>({r:[row('Liều đầu','Hoà lọ với 10 mL nước cất, pha vào 100 mL NaCl 0,9% (tổng ~110 mL), truyền 30 phút',110,30),row('Liều duy trì, truyền kéo dài','Cùng cách pha, truyền 3 giờ',110,180)],n:'Theo dõi bệnh não do cefepime khi suy thận.'}),
- caz:()=>({r:[row('Liều đầu','Hoà lọ 2 g với 10 mL nước cất (lọ sinh khí CO₂: lắc tan rồi xả khí), pha vào 100 mL NaCl 0,9%, truyền 30 phút',110,30),row('Liều duy trì, truyền kéo dài','Cùng cách pha, truyền 3 giờ',110,180)]}),
- tcc:()=>({r:[row('3,2 g','Hoà lọ với 10 mL nước cất pha tiêm, pha vào 100 mL NaCl 0,9% hoặc glucose 5% (tổng ~110 mL), truyền 30 phút',110,30)],n:'Không tiêm bắp. Không pha chung với aminoglycosid. Mỗi lọ 3,2 g chứa khoảng 14 mmol natri (~330 mg): thận trọng ở suy tim, xơ gan cổ trướng, ăn hạn chế muối.'}),
+ fep:r=>({r:blRows(r,mg=>[`Hoà ${G(mg)} (lọ 1 g hoặc 2 g) với 10 mL nước cất, pha vào 100 mL NaCl 0,9% (tổng ~110 mL)`,110],180),n:'Theo dõi bệnh não do cefepime khi suy thận.'}),
+ caz:r=>({r:blRows(r,mg=>[`Hoà ${G(mg)} (lọ 1 g hoặc 2 g) với 10 mL nước cất (lọ sinh khí CO₂: lắc tan rồi xả khí), pha vào 100 mL NaCl 0,9%`,110],180)}),
+ tcc:r=>({r:blRows(r,mg=>[mg<3200?`Hoà lọ 3,2 g với 10 mL nước cất, rút ${G(mg)} (một nửa thể tích), pha vào 100 mL NaCl 0,9% hoặc glucose 5%`:`Hoà lọ 3,2 g với 10 mL nước cất pha tiêm, pha vào 100 mL NaCl 0,9% hoặc glucose 5% (tổng ~110 mL)`,mg<3200?105:110]),n:'Không tiêm bắp. Không pha chung với aminoglycosid. Mỗi lọ 3,2 g chứa khoảng 14 mmol natri (~330 mg): thận trọng ở suy tim, xơ gan cổ trướng, ăn hạn chế muối.'}),
  tzp:()=>({r:[row('Liều đầu','Hoà lọ 4,5 g với 20 mL nước cất hoặc NaCl 0,9%, pha vào 100 mL NaCl 0,9% (tổng ~120 mL), truyền 30 phút',120,30),row('Liều duy trì, truyền kéo dài','Cùng cách pha, truyền 4 giờ',120,240)],n:'Không pha chung với aminoglycosid. Chỉ một số chế phẩm tương hợp Ringer lactate: kiểm tra tờ hướng dẫn.'}),
- mem:()=>({r:[row('Truyền ngắn','Hoà 1 g với 20 mL nước cất (2 g: 40 mL), pha vào 100 mL NaCl 0,9%, truyền 30 phút',120,30),row('Truyền kéo dài','Cùng cách pha, truyền 3 giờ',120,180)],n:MEMN}),
- etp:()=>({r:[row('1 g','Hoà 1 g với 10 mL nước cất hoặc NaCl 0,9%, pha vào 50 mL NaCl 0,9%, truyền 30 phút',60,30)],n:'Không pha bằng dung dịch có glucose.'}),
- atm:()=>({r:[row('2 g','Hoà lọ với 10 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30 phút (20–60 phút)',110,30)]}),
+ mem:r=>({r:blRows(r,mg=>[`Hoà ${G(mg)} với ${mg/50} mL nước cất (20 mL mỗi 1 g), pha vào 100 mL NaCl 0,9%`,100+mg/50],180),n:MEMN}),
+ etp:r=>({r:blRows(r,mg=>[mg<1000?'Hoà lọ 1 g với 10 mL nước cất hoặc NaCl 0,9%, rút 5 mL (500 mg), pha vào 50 mL NaCl 0,9%':'Hoà 1 g với 10 mL nước cất hoặc NaCl 0,9%, pha vào 50 mL NaCl 0,9%',mg<1000?55:60]),n:'Không pha bằng dung dịch có glucose.'}),
+ atm:r=>({r:blRows(r,mg=>[`Hoà ${G(mg)}${mg<1000?' (rút một nửa lọ 1 g đã hoà)':''} với nước cất (10 mL mỗi lọ), pha vào 100 mL NaCl 0,9%`,110])}),
  lvx:()=>({r:[row('750 mg','Chai pha sẵn 5 mg/mL: 150 mL, truyền 90 phút',150,90),row('500 mg','100 mL, truyền 60 phút',100,60)],n:'Không truyền nhanh dưới 60 phút (hạ huyết áp).'}),
  cip:()=>({r:[row('400 mg','Chai pha sẵn 400 mg/200 mL, truyền 60 phút',200,60)]}),
  mxf:()=>({r:[row('400 mg','Chai pha sẵn 400 mg/250 mL, truyền 60 phút',250,60)]}),
@@ -382,36 +404,36 @@ const PREP={
  mtz:()=>({r:[row('500 mg','Chai pha sẵn 500 mg/100 mL, truyền 60 phút',100,60)]}),
  cli:()=>({r:[row('900 mg','Pha 900 mg (6 mL) vào 100 mL NaCl 0,9% hoặc glucose 5%, truyền 30 phút (≤30 mg/phút)',106,30)],n:'Không tiêm tĩnh mạch nhanh.'}),
  lzd:()=>({r:[row('600 mg','Chai pha sẵn 600 mg/300 mL, truyền 60 phút (30–120 phút)',300,60)]}),
- van:()=>{const ld=mgk({v:25,w:'a'},250,3000),md=mgk({v:15,w:'a'},250,2000),r=[];
+ van:dr=>{const lv=dr&&/theo nồng độ/.test(dr.t.split(';')[0]),ld=mgk({v:25,w:'a'},250,3000),md=lv?null:mgk({v:15,w:'a'},250,2000),r=[];
   const one=(lab,x)=>{const b=bag(x,5),t=Math.max(60,Math.ceil(x/10/10)*10);return row(`${lab} ${x} mg`,`Hoà mỗi lọ 1 g với 20 mL nước cất, pha vào ${b} mL NaCl 0,9% hoặc glucose 5% (≤5 mg/mL), truyền ${t} phút (≤10 mg/phút)`,b+x/50,t)};
   if(ld)r.push(one('Liều nạp',ld));if(md)r.push(one('Liều duy trì',md));
-  return {r,n:(ld?'':'Nhập cân nặng để tính thể tích và tốc độ. ')+'Truyền nhanh gây hội chứng người đỏ.'}},
+  return {r,n:(ld?'':'Nhập cân nặng để tính thể tích và tốc độ. ')+(lv?'Liều tiếp theo: theo nồng độ thuốc (không pha sẵn liều duy trì). ':'')+'Truyền nhanh gây hội chứng người đỏ.'}},
  amk:()=>{const d=mgk({v:15},50,1500);return {r:d?[row(`${d} mg`,`Rút ${fmtR(d/250)} mL (ống 250 mg/mL), pha vào 100 mL NaCl 0,9%, truyền 30–60 phút (tính theo 60 phút)`,100+d/250,60)]:[],n:d?'':'Nhập cân nặng để tính.'}},
  amp:()=>({r:[row('2 g','Hoà 2 g với 10 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30 phút',110,30)],n:'Không pha bằng glucose; dùng sớm sau khi pha.'}),
  sxtM:()=>{const d=mgk({v:5},20);if(!d)return {r:[],n:'Nhập cân nặng để tính.'};const a=d/80,v=Math.round(a*130);
   return {r:[row(`${d} mg TMP`,`${fmtR(a)} ống 5 mL (80 mg TMP/ống); mỗi ống pha vào 125 mL glucose 5% (hạn chế dịch: 75 mL), tổng ~${v} mL, truyền 90 phút (60–90 phút)`,v,90)],n:'Chỉ pha bằng glucose 5%; không trộn với thuốc/dịch khác. Pha 125 mL: dùng trong 6 giờ, không để tủ lạnh; pha 75 mL (hạn chế dịch): pha ngay, truyền trong 2 giờ. Lượng dịch lớn (~0,5 L mỗi liều): theo dõi quá tải dịch.'}},
- acv:()=>{const d=mgk({v:10},50);if(!d)return {r:[],n:'Nhập cân nặng để tính.'};const b=bag(d,7);
+ acv:r=>{const d=mgk({v:10},50)?amt(r&&r.t):null;if(!d)return {r:[],n:'Nhập cân nặng để tính.'};const b=bag(d,7);
   return {r:[row(`${d} mg`,`Hoà mỗi lọ 500 mg với 10 mL nước cất, pha vào ${b} mL NaCl 0,9% (≤7 mg/mL), truyền 60 phút`,b+d/50,60)],n:'Bù đủ dịch để tránh tổn thương thận do tinh thể.'}},
  dex:()=>({r:[],n:'Tiêm tĩnh mạch chậm 1–2 phút, hoặc pha 50 mL NaCl 0,9% truyền 15 phút.'}),
- cfz:()=>({r:[row('2 g','Hoà 2 g với 10 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30 phút',110,30)],n:'Có thể tiêm tĩnh mạch chậm 3–5 phút.'}),
+ cfz:r=>({r:blRows(r,mg=>[`Hoà ${G(mg)} với 10 mL nước cất, pha vào 100 mL NaCl 0,9%`,110]),n:'Có thể tiêm tĩnh mạch chậm 3–5 phút.'}),
  hc:()=>({r:[row('Truyền liên tục','100 mg pha trong 50 mL NaCl 0,9% qua bơm tiêm điện, truyền trong 12 giờ; thay bơm mỗi 12 giờ (tổng 200 mg/24 giờ)',50,720)],n:'Hoặc tiêm tĩnh mạch chậm 50 mg mỗi 6 giờ.'})};
 PREP.cro1=PREP.cro2=PREP.croM=PREP.cro;
-PREP.memH=()=>({r:[row('2 g, truyền ngắn','Hoà 2 lọ 1 g, mỗi lọ 20 mL nước cất, pha vào 100 mL NaCl 0,9% (tổng ~140 mL), truyền 30 phút',140,30),row('2 g, truyền kéo dài','Cùng cách pha, truyền 3 giờ',140,180)],n:MEMN});
-function prepHtml(k){const f=PREP[k];if(!f)return '';const x=f();
+PREP.memH=PREP.mem;
+function prepHtml(k,r){const f=PREP[k];if(!f)return '';const x=f(r);
  return `<details class="prep"><summary>Cách pha · tốc độ truyền</summary>${x.r.map(r=>`<div class="pr"><b>${esc(r.lab)}:</b> ${esc(r.how)}.<br>${rate(r.vol,r.min)}</div>`).join('')}${x.n?`<div class="nt">${esc(x.n)}</div>`:''}</details>`}
 function riskPills(f,p){const pills=[];if(S.hd)pills.push('Lọc máu');else if(p.cl!=null)pills.push('CrCl '+p.cl);
  if(f.mrsa)pills.push('Nguy cơ MRSA');if(f.psa)pills.push('Nguy cơ Pseudomonas');if(f.esbl)pills.push('Nguy cơ ESBL');if(f.cr)pills.push('Tiền sử kháng carbapenem');if(f.mel)pills.push('Melioidosis');if(f.ric)pills.push('Rickettsia');
  if(S.al!=='none')pills.push(S.al==='severe'?'Dị ứng nặng':'Dị ứng penicillin nhẹ');return pills}
 // one evaluation of each drug's dose function per render (was two)
 const doser=()=>{const m=new Map();return k=>{let r=m.get(k);if(!r){r=D[k][1]();m.set(k,r)}return r}};
-const drugLine=(k,dose)=>{const r=dose(k);return `<div class="drug"><b>${D[k][0]}</b> ${esc(r.t)}${r.a?` <span class="adj">đã chỉnh thận</span>`:''}${prepHtml(k)}</div>`};
+const drugLine=(k,dose)=>{const r=dose(k);return `<div class="drug"><b>${D[k][0]}</b> ${esc(r.t)}${r.a?` <span class="adj">đã chỉnh thận</span>`:''}${prepHtml(k,r)}</div>`};
 const firstOpt=b=>b.o.find(x=>x.d.length);
 let last=null,lastCard='',lastExtra='',lastSay=null;
 function render(){
  clearTimeout(rT);rT=0;
  const b=build(),f=flags(),p=P(),dose=doser();
  const pills=riskPills(f,p);
- const time=S.sev==='shock'?'Ngay, lý tưởng trong 1 giờ':S.sev==='sepsis'?'Trong 1 giờ nếu sepsis có khả năng; trong 3 giờ nếu chỉ "có thể" sepsis':'Không cần cấp cứu theo giờ; khảo sát trước';
+ const time=S.src==='MEN'?'Ngay khi nghi viêm màng não mủ, lý tưởng trong 1 giờ dù chưa có sepsis; cấy máu trước nhưng không trì hoãn kháng sinh để chờ CT hoặc chọc dò':S.sev==='shock'?'Ngay, lý tưởng trong 1 giờ':S.sev==='sepsis'?'Trong 1 giờ nếu sepsis có khả năng; trong 3 giờ nếu chỉ "có thể" sepsis':'Không cần cấp cứu theo giờ; khảo sát trước';
  const anyAdj=b.o.some(x=>x.d.some(k=>dose(k).a)),need=p.cl==null&&!S.hd;
  let card=`<div class="card"><header><h2 id="resTitle" tabindex="-1">${esc(b.title)}</h2><span>${SEV.find(x=>x[0]===S.sev)[1]} · ${SET.find(x=>x[0]===S.set)[1]}</span>${pills.length?`<div class="pills">${pills.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</header>
  <div class="in">${b.o.map(x=>`<div class="opt"><span class="tag ${x.c}">${esc(x.t)}</span>${x.d.map(k=>drugLine(k,dose)).join('')}${x.w?`<div class="why">${esc(x.w)}</div>`:''}</div>`).join('')}${anyAdj&&p.cl!=null&&p.cl<60?'<div class="why" style="padding-top:8px">CrCl Cockcroft-Gault kém chính xác khi creatinin chưa ổn định (tổn thương thận cấp).</div>':''}</div></div>`;
