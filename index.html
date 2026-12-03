@@ -23,6 +23,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam P
 .strip div{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
 .strip h1{margin:0;font-size:clamp(22px,5vw,30px);line-height:1.1}
 .strip span{font-size:14px;opacity:.85}
+.strip a.xl[hidden]{display:none}
 .strip a.xl{color:#fff;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
 .wrap{max-width:1240px;margin:auto;padding:0 max(4vw,14px) 40px;display:grid;grid-template-areas:"a" "r" "b";gap:0 40px}
 @media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:"a r" "b r"}#res{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}#jump{display:none!important}}
@@ -90,7 +91,7 @@ html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-be
 </style>
 </head>
 <body>
-<div class="strip"><div><h1>Kháng sinh kinh nghiệm</h1><span>Người lớn · theo hướng dẫn quốc tế · cập nhật 12/2026</span><a class="xl" href="abxalt.html">Tra thuốc · Thay thế kháng sinh →</a></div></div>
+<div class="strip"><div><h1>Kháng sinh kinh nghiệm</h1><span>Người lớn · theo hướng dẫn quốc tế · cập nhật 12/2026</span><a class="xl" id="toAlt" href="abxalt.html" hidden>Tra thuốc · Thay thế kháng sinh →</a><script>if(location.protocol==="file:"||/github\.io$/.test(location.hostname))document.getElementById("toAlt").hidden=false</script></div></div>
 <div class="wrap">
 <div id="A">
   <section>
@@ -517,5 +518,6 @@ document.addEventListener('focusout',()=>root.classList.remove('kbd'));
 addEventListener('pagehide',()=>{flush();saveNow()});document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();saveNow()}});
 }
 </script>
+<div class="credit" style="text-align:center;font-size:13px;color:var(--mut);padding:14px 16px calc(18px + env(safe-area-inset-bottom));line-height:1.5">Phát triển bởi <b style="color:var(--ink)">Lã Hoàng Linh</b> · BSNT HSCC<br>Powered by Claude (Anthropic)</div>
 </body>
 </html>
