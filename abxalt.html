@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thay thế kháng sinh</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical reference, quick to scan under pressure
+   IDEA: the pharmacy's spectrum wall chart, folded into three tabs: swap, spectrum, Vietnam resistance
+   PICTURE: the ranked replacement list with coverage bars and gap chips, directly under the drug picker
+   COLOUR and TYPE: white sheet, petrol strip (same family as the antibiotic app), coverage in blue/amber/grey, red for local resistance; Be Vietnam Pro
+   LAYOUT: tabs under the strip; one column on phones, two above 900px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1114);--ink:light-dark(#13181c,#e9edf0);--mut:light-dark(#5a6670,#98a4ad);
+--line:light-dark(#e1e6ea,#252c32);--soft:light-dark(#f3f6f8,#161b20);
+--acc:light-dark(#0d5c75,#6cc4e0);--strip:light-dark(#0d4a5e,#0b2a35);--amb:light-dark(#9a5800,#ffb547);--red:light-dark(#b3121f,#ff6b74);
+--c2:light-dark(#0d5c75,#6cc4e0);--c1:light-dark(#d9a23a,#b8862a);--c0:light-dark(#e1e6ea,#2a3138)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.strip{background:var(--strip);color:#fff;padding:14px max(4vw,14px) 0}
+.strip .t{max-width:1240px;margin:auto}
+.strip h1{margin:0;font-size:clamp(22px,5vw,30px);line-height:1.1}
+.strip p{margin:4px 0 10px;font-size:14px;opacity:.85}
+.strip a.xl{color:#fff;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.tabs{max-width:1240px;margin:auto;display:flex;gap:4px;overflow-x:auto}
+.tabs button{flex:none;font:inherit;font-size:15px;font-weight:600;min-height:46px;padding:8px 14px;border:0;border-radius:10px 10px 0 0;background:transparent;color:#fff;opacity:.75;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1240px;margin:auto;padding:16px max(4vw,14px) 40px}
+h2{font-size:18px;margin:0 0 10px}
+label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.org button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#062530);font-weight:600}
+.org{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.org button[aria-pressed=true]{background:light-dark(#e3f1f6,#12313c);border-color:var(--acc);font-weight:600}
+.org button[aria-pressed=true]::before{content:"✓ ";color:var(--acc)}
+.box{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:14px;margin:12px 0}
+.rg{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center;margin-bottom:8px}
+.rg .av{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;white-space:nowrap}
+.rg .av[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.rg .x{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--mut);font-size:20px;cursor:pointer}
+.addreg{font:inherit;font-weight:600;min-height:44px;width:100%;border-radius:10px;border:1px dashed var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+.keep{color:var(--mut);font-weight:500}
+.cand{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.cand.best{border:2px solid var(--acc)}
+.cand h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.cand h3 b{font-variant-numeric:tabular-nums;color:var(--acc);white-space:nowrap}
+.bar{height:8px;border-radius:4px;background:var(--c0);margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--c2)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tg{font-size:13px;padding:2px 8px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
+.tg.gap{border-color:var(--red);color:var(--red)}.tg.part{border-color:var(--c1);color:var(--amb)}.tg.wide{color:var(--mut)}.tg.vn{background:var(--red);border-color:var(--red);color:#fff}
+.note{font-size:14px;color:var(--mut);margin-top:6px}
+.cov{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cov div{padding:9px 12px;border-bottom:1px solid var(--line);font-size:15px}
+.dot{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}
+.dot::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c0);border:1px solid var(--line)}
+.dot.v2::before{background:var(--c2);border-color:var(--c2)}.dot.v1::before{background:var(--c1);border-color:var(--c1)}
+.mx{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.mx table{border-collapse:collapse;font-size:13px;min-width:900px}
+.mx th,.mx td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:center}
+.mx th{position:sticky;top:0;background:var(--soft);font-weight:600;vertical-align:bottom}
+.mx td:first-child,.mx th:first-child{text-align:left;position:sticky;left:0;background:var(--bg);white-space:nowrap;font-weight:600;z-index:1}
+.mx th:first-child{background:var(--soft)}
+.mx td i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c0)}.mx td i.v2{background:var(--c2)}.mx td i.v1{background:var(--c1)}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin:8px 0}
+table.vn{width:100%;border-collapse:collapse;font-size:14px}
+table.vn th,table.vn td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.vn td.p{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pb{display:block;height:6px;border-radius:3px;background:var(--c0);margin-top:4px;min-width:60px}.pb i{display:block;height:100%;border-radius:3px;background:var(--red)}
+.src{font-size:13px;color:var(--mut)}
+.src a{color:var(--acc)}
+.ic{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}.ic h3{margin:0 0 6px;font-size:16px}.ic ul{margin:0;padding-left:20px}.ic li{margin:3px 0}
+.rb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0;font-size:15px}.rb div{padding:6px 8px;border-top:1px solid var(--line)}.rb .on{background:light-dark(#e3f1f6,#12313c);font-weight:600}
+.pr{padding:8px 0;border-top:1px solid var(--line)}.pr:first-of-type{border-top:0}.rt{display:inline-block;margin-top:4px;font-weight:700;color:var(--acc)}
+.ic.ci{border-left:4px solid var(--red)}.calc summary{cursor:pointer;color:var(--acc);font-size:14px;min-height:44px;display:flex;align-items:center}
+.go{font:inherit;font-size:13px;font-weight:600;color:var(--acc);background:none;border:0;padding:6px 0;min-height:32px;cursor:pointer;text-decoration:underline}
+@media(min-width:900px){.two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:0 36px}}
+@media(max-width:600px){table.vn thead{display:none}table.vn tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:6px 0;border-bottom:1px solid var(--line)}table.vn td{border:0;padding:2px 0}table.vn td.s{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="strip"><div class="t"><h1>Thay thế kháng sinh</h1><p>Thay thế theo độ phủ · tra liều, cách pha · phổ · kháng thuốc tại Việt Nam</p><a class="xl" id="toEmp" href="./">← Kháng sinh kinh nghiệm</a><script>if(location.protocol==="file:")document.getElementById("toEmp").href="abx.html"</script></div>
+<div class="tabs" role="tablist"><button role="tab" data-tab="alt">Thay thế</button><button role="tab" data-tab="info">Tra thuốc</button><button role="tab" data-tab="spec">Phổ</button><button role="tab" data-tab="vn">Kháng tại VN</button></div></div>
+<main>
+<section id="alt" class="two">
+ <div>
+  <h2>Phác đồ đang định dùng</h2>
+  <div id="reg"></div>
+  <button type="button" class="addreg" id="addReg">+ Thêm thuốc vào phác đồ</button>
+  <div class="row" style="margin-top:12px">
+   <div><label for="route">Đường dùng thuốc thay</label><select id="route"><option value="iv">Tiêm truyền</option><option value="po">Uống</option><option value="all">Tất cả</option></select></div>
+  </div>
+  <label>Dị ứng</label>
+  <div class="seg" id="al" role="group" aria-label="Dị ứng"><button data-al="none">Không</button><button data-al="pen">Penicillin</button><button data-al="bl">Beta-lactam nặng</button></div>
+  <div style="margin-top:12px"><label for="site">Ổ nhiễm, giai đoạn bệnh</label><select id="site">
+   <option value="">Chưa rõ / ổ khác</option><option value="pneu">Viêm phổi</option><option value="cyst">Viêm bàng quang không biến chứng</option><option value="uti">NK tiết niệu có biến chứng, viêm thận bể thận</option><option value="cns">Viêm màng não</option><option value="iab">Ổ bụng</option><option value="ssti">Da, mô mềm</option><option value="bpA">Whitmore (melioidosis): giai đoạn tấn công</option><option value="bpM">Whitmore (melioidosis): giai đoạn duy trì</option></select></div>
+  <label style="margin-top:12px">Vi khuẩn cần phủ <span class="src">(tự chọn theo phổ của thuốc cần thay; chạm để bỏ hoặc thêm)</span></label>
+  <div class="org" id="need"></div>
+  <div class="box" id="altInfo"></div>
+ </div>
+ <div><h2>Lựa chọn thay thế</h2><div id="altList"></div></div>
+</section>
+<section id="info" hidden>
+ <div class="two"><div>
+  <h2>Tra thông tin kháng sinh</h2>
+  <label for="infoDrug">Kháng sinh</label><select id="infoDrug"></select>
+  <div class="row" style="margin-top:12px">
+   <div><label for="iw">Cân nặng (kg)</label><input id="iw" type="text" inputmode="decimal" autocomplete="off" placeholder="vd 60"></div>
+   <div><label for="icl">CrCl (mL/phút)</label><input id="icl" type="text" inputmode="decimal" autocomplete="off" placeholder="vd 45"></div>
+  </div>
+  <details class="calc"><summary>Tính CrCl từ creatinin (Cockcroft-Gault)</summary>
+   <div class="row" style="margin-top:10px">
+    <div><label for="iage">Tuổi</label><input id="iage" type="text" inputmode="numeric" autocomplete="off"></div>
+    <div><label for="icr">Creatinin (µmol/L)</label><input id="icr" type="text" inputmode="decimal" autocomplete="off"></div>
+    <div><label for="isex">Giới</label><select id="isex"><option value="m">Nam</option><option value="f">Nữ</option></select></div>
+   </div><div class="note" id="clOut"></div></details>
+  <label class="ck" style="display:flex;gap:10px;align-items:center;margin-top:10px;min-height:44px;color:var(--ink);font-size:15px"><input type="checkbox" id="ihd" style="width:20px;min-height:20px;flex:none;accent-color:var(--acc)">Đang lọc máu ngắt quãng</label>
+  <div style="margin-top:6px"><label for="idf">Bộ dây truyền (để tính giọt/phút)</label><select id="idf"><option value="20">20 giọt/mL (dây truyền dịch thường)</option><option value="15">15 giọt/mL</option><option value="60">60 giọt/mL (dây vi giọt)</option></select></div>
+  <div class="note" id="iwarn"></div>
+ </div><div id="infoOut"></div></div>
+ <p class="src">Liều người lớn, chức năng gan bình thường. CrCl ước tính theo Cockcroft-Gault. Nguồn tham khảo: Dược thư Quốc gia Việt Nam, Sanford Guide, tờ hướng dẫn sử dụng (FDA/EMA), IDSA AMR 2024, đồng thuận quốc tế polymyxin 2019. Biệt dược tại Việt Nam có thể khác hàm lượng, dung môi: luôn đối chiếu tờ hướng dẫn trong hộp thuốc. TM: tĩnh mạch.</p>
+</section>
+<section id="spec" hidden>
+ <div class="two"><div>
+  <h2>Phổ của một kháng sinh</h2>
+  <label for="specDrug">Kháng sinh</label><select id="specDrug"></select>
+  <div class="note" id="specNote"></div>
+  <div class="cov" id="specList" style="margin-top:12px"></div>
+ </div><div>
+  <h2>Bảng tổng hợp</h2>
+  <div class="leg"><span class="dot v2">Phủ tốt</span><span class="dot v1">Thay đổi / cần kháng sinh đồ</span><span class="dot">Không phủ</span></div>
+  <div class="mx" id="matrix"></div>
+ </div></div>
+ <p class="src">Phổ nội tại theo các tài liệu tham khảo chuẩn (đơn giản hoá thành 3 mức). Tỷ lệ kháng thực tế tại Việt Nam có thể rất cao dù thuốc nằm trong phổ: xem tab Kháng thuốc VN.</p>
+</section>
+<section id="vn" hidden>
+ <h2>Tỷ lệ kháng tại Việt Nam</h2>
+ <label>Vi khuẩn</label><div class="seg" id="vnOrg" role="group" aria-label="Vi khuẩn"></div>
+ <div class="box" id="vnNote"></div>
+ <table class="vn"><thead><tr><th>Kháng sinh / chỉ số</th><th>Kháng</th><th>Bối cảnh · nguồn</th></tr></thead><tbody id="vnBody"></tbody></table>
+ <h2 style="margin-top:24px">Nguồn</h2><div class="src" id="vnSrc"></div>
+ <p class="src">Số liệu từ các nghiên cứu khác nhau, bối cảnh khác nhau (cộng đồng / nội viện, người lớn / trẻ em) nên không so sánh trực tiếp. Kháng sinh đồ của chính bệnh viện bạn luôn ưu tiên hơn.</p>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='abx-alt-v1';
+let S;try{S=Object.assign({tab:'alt',missing:'tzp',route:'iv',al:'none',need:null,spec:'tzp',vn:'ab'},JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S={tab:'alt',missing:'tzp',route:'iv',al:'none',need:null,spec:'tzp',vn:'ab'}}
+if(S.uti&&S.site===undefined)S.site='cyst';delete S.uti;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+// ---------- organism groups ----------
+const ORG=[['mssa','MSSA'],['mrsa','MRSA'],['strep','Liên cầu, phế cầu'],['efs','E. faecalis'],['ent','Enterobacterales (E. coli, Klebsiella) không ESBL'],['esbl','Sinh ESBL'],['ampc','AmpC (Enterobacter, Citrobacter, Serratia)'],['cre','Kháng carbapenem (CRE)'],['pa','Pseudomonas aeruginosa'],['ab','Acinetobacter baumannii'],['ana','Kỵ khí (B. fragilis)'],['aty','Không điển hình (Mycoplasma, Legionella)'],['bp','B. pseudomallei (melioidosis)'],['lis','Listeria'],['ric','Sốt mò, Rickettsia']];
+const OS=Object.fromEntries(ORG.map(([k,t])=>[k,t]));
+const SHORT={mssa:'MSSA',mrsa:'MRSA',strep:'Liên cầu',efs:'E. faecalis',ent:'Enterobacterales',esbl:'ESBL',ampc:'AmpC',cre:'CRE',pa:'Pseudomonas',ab:'Acinetobacter',ana:'Kỵ khí',aty:'Không điển hình',bp:'Melioidosis',lis:'Listeria',ric:'Sốt mò'};
+// ---------- spectrum: 2 phủ tốt, 1 thay đổi, 0 không ----------
+// cls: pen, ceph, carb, mono, other ; r: iv/po/both
+const OK=ORG.map(o=>o[0]);
+const D=[
+ ['amx','Amoxicillin','pen','po',      [0,0,2,2,1,0,0,0,0,0,0,0,0,2,0]],
+ ['pen','Penicillin G','pen','iv',     [0,0,2,1,0,0,0,0,0,0,0,0,0,2,0]],
+ ['oxa','Oxacillin','pen','iv',        [2,0,1,0,0,0,0,0,0,0,0,0,0,0,0]],
+ ['clo','Cloxacillin','pen','both',    [2,0,1,0,0,0,0,0,0,0,0,0,0,0,0]],
+ ['amp','Ampicillin','pen','iv',       [0,0,2,2,1,0,0,0,0,0,0,0,0,2,0]],
+ ['amc','Amoxicillin-clavulanate','pen','both',[2,0,2,2,2,0,0,0,0,0,2,0,1,2,0]],
+ ['axs','Amoxicillin-sulbactam','pen','both',[2,0,2,2,2,0,0,0,0,0,2,0,0,2,0]],
+ ['sam','Ampicillin-sulbactam','pen','iv',[2,0,2,2,1,0,0,0,0,1,2,0,0,2,0]],
+ ['tzp','Piperacillin-tazobactam','pen','iv',[2,0,2,2,2,1,1,0,2,0,2,0,1,1,0]],
+ ['tcc','Ticarcillin-clavulanate (Combikit)','pen','iv',[2,0,1,1,2,1,1,0,1,0,2,0,0,0,0]],
+ ['cfz','Cefazolin','ceph','iv',       [2,0,2,0,1,0,0,0,0,0,0,0,0,0,0]],
+ ['cfx','Cephalexin','ceph','po',      [2,0,2,0,1,0,0,0,0,0,0,0,0,0,0]],
+ ['cfd','Cefadroxil','ceph','po',      [2,0,2,0,1,0,0,0,0,0,0,0,0,0,0]],
+ ['ccl','Cefaclor','ceph','po',        [1,0,1,0,1,0,0,0,0,0,0,0,0,0,0]],
+ ['cxm','Cefuroxime','ceph','both',    [2,0,2,0,1,0,0,0,0,0,0,0,0,0,0]],
+ ['fox','Cefoxitin','ceph','iv',       [2,0,2,0,2,1,0,0,0,0,1,0,0,0,0]],
+ ['cmz','Cefmetazole','ceph','iv',     [2,0,2,0,2,1,0,0,0,0,1,0,0,0,0]],
+ ['cdn','Cefdinir','ceph','po',        [2,0,2,0,1,0,0,0,0,0,0,0,0,0,0]],
+ ['cpd','Cefpodoxime','ceph','po',     [1,0,2,0,2,0,0,0,0,0,0,0,0,0,0]],
+ ['cfm','Cefixime','ceph','po',        [0,0,1,0,2,0,0,0,0,0,0,0,0,0,0]],
+ ['cxt','Cefotaxime','ceph','iv',      [1,0,2,0,2,0,0,0,0,0,0,0,0,0,0]],
+ ['cro','Ceftriaxone','ceph','iv',     [1,0,2,0,2,0,0,0,0,0,0,0,0,0,0]],
+ ['caz','Ceftazidime','ceph','iv',     [0,0,1,0,2,0,0,0,2,0,0,0,2,0,0]],
+ ['fep','Cefepime','ceph','iv',        [1,0,2,0,2,0,2,0,2,0,0,0,0,0,0]],
+ ['cps','Cefoperazone-sulbactam','ceph','iv',[1,0,1,0,2,1,1,0,1,1,1,0,1,0,0]],
+ ['cza','Ceftazidime-avibactam','ceph','iv',[0,0,0,0,2,2,2,1,2,0,0,0,1,0,0]],
+ ['czt','Ceftolozane-tazobactam','ceph','iv',[0,0,1,0,2,2,1,0,2,0,0,0,0,0,0]],
+ ['cpt','Ceftaroline','ceph','iv',     [2,2,2,0,2,0,0,0,0,0,0,0,0,0,0]],
+ ['etp','Ertapenem','carb','iv',       [2,0,2,0,2,2,2,0,0,0,2,0,0,0,0]],
+ ['imp','Imipenem','carb','iv',        [2,0,2,1,2,2,2,0,2,1,2,0,2,1,0]],
+ ['mem','Meropenem','carb','iv',       [2,0,2,0,2,2,2,0,2,1,2,0,2,1,0]],
+ ['dor','Doripenem','carb','iv',       [2,0,2,0,2,2,2,0,2,1,2,0,0,0,0]],
+ ['atm','Aztreonam','mono','iv',       [0,0,0,0,2,0,0,0,2,0,0,0,0,0,0]],
+ ['amk','Amikacin','other','iv',       [1,0,0,0,2,1,2,1,2,1,0,0,0,0,0]],
+ ['gen','Gentamicin','other','iv',     [1,0,0,0,2,1,2,0,1,1,0,0,0,0,0]],
+ ['tob','Tobramycin','other','iv',     [1,0,0,0,2,1,2,0,2,1,0,0,0,0,0]],
+ ['net','Netilmicin','other','iv',     [1,0,0,0,2,1,2,0,1,1,0,0,0,0,0]],
+ ['ofx','Ofloxacin','other','both',    [1,0,1,0,2,1,1,0,1,0,0,2,0,0,0]],
+ ['cip','Ciprofloxacin','other','both',[1,0,0,0,2,1,2,0,2,1,0,1,0,0,0]],
+ ['lvx','Levofloxacin','other','both', [1,0,2,1,2,1,2,0,1,1,0,2,0,0,0]],
+ ['mxf','Moxifloxacin','other','both', [1,0,2,1,2,1,2,0,0,1,1,2,0,1,0]],
+ ['azm','Azithromycin','other','both', [1,0,1,0,0,0,0,0,0,0,0,2,0,0,2]],
+ ['clr','Clarithromycin','other','both',[1,0,1,0,0,0,0,0,0,0,0,2,0,0,1]],
+ ['ery','Erythromycin','other','po',   [1,0,1,0,0,0,0,0,0,0,0,2,0,0,0]],
+ ['rxm','Roxithromycin','other','po',  [1,0,1,0,0,0,0,0,0,0,0,1,0,0,0]],
+ ['spi','Spiramycin','other','po',     [1,0,1,0,0,0,0,0,0,0,0,1,0,0,0]],
+ ['dox','Doxycycline','other','both',  [1,1,1,0,0,0,0,0,0,0,0,2,1,0,2]],
+ ['min','Minocycline','other','po',  [2,2,1,0,0,0,0,0,0,1,0,2,1,0,2]],
+ ['chl','Chloramphenicol','other','both',[1,0,2,0,1,0,0,0,0,0,2,1,1,1,2]],
+ ['sxt','Trimethoprim-sulfamethoxazole','other','both',[1,1,0,0,1,1,1,0,0,0,0,0,2,2,0]],
+ ['cli','Clindamycin','other','both',  [1,1,1,0,0,0,0,0,0,0,1,0,0,0,0]],
+ ['mtz','Metronidazole','other','both',[0,0,0,0,0,0,0,0,0,0,2,0,0,0,0]],
+ ['orn','Ornidazole','other','both',   [0,0,0,0,0,0,0,0,0,0,2,0,0,0,0]],
+ ['tnd','Tinidazole','other','po',     [0,0,0,0,0,0,0,0,0,0,2,0,0,0,0]],
+ ['van','Vancomycin','other','iv',     [1,2,2,2,0,0,0,0,0,0,0,0,0,0,0]],
+ ['tei','Teicoplanin','other','iv',    [1,2,2,2,0,0,0,0,0,0,0,0,0,0,0]],
+ ['lzd','Linezolid','other','both',    [2,2,2,2,0,0,0,0,0,0,0,0,0,1,0]],
+ ['dap','Daptomycin','other','iv',     [2,2,2,2,0,0,0,0,0,0,0,0,0,0,0]],
+ ['tgc','Tigecycline','other','iv',    [2,2,2,2,1,2,2,1,0,1,2,2,0,0,0]],
+ ['col','Colistin','other','iv',       [0,0,0,0,1,2,1,2,2,2,0,0,0,0,0]],
+ ['plb','Polymyxin B','other','iv',    [0,0,0,0,1,2,1,2,2,2,0,0,0,0,0]],
+ ['fsv','Fosfomycin (tĩnh mạch)','other','iv',[1,1,0,1,1,1,1,1,1,0,0,0,0,0,0]],
+ ['fos','Fosfomycin (uống)','other','po',[0,0,0,1,2,2,1,0,0,0,0,0,0,0,0]],
+ ['nit','Nitrofurantoin','other','po', [0,0,0,2,1,1,0,0,0,0,0,0,0,0,0]]].map(([k,n,c,r,v])=>({k,n,c,r,v:Object.fromEntries(OK.map((o,i)=>[o,v[i]]))}));
+const DK=Object.fromEntries(D.map(d=>[d.k,d]));
+const CARB=['etp','imp','mem','dor'];
+const NOTE={
+ pen:'Phế cầu Việt Nam giảm nhạy penicillin cao; không dùng theo kinh nghiệm cho viêm màng não.',oxa:'Chỉ MSSA và liên cầu; không phủ MRSA (khoảng 75% S. aureus nội viện ở Việt Nam).',clo:'Chỉ MSSA và liên cầu; dạng uống hấp thu kém, uống lúc đói.',
+ cfm:'Không phủ S. aureus; phế cầu nhạy kém. Chủ yếu nhiễm khuẩn tiết niệu, thương hàn đường uống.',ccl:'Phủ yếu H. influenzae, phế cầu; chỉ nhiễm khuẩn nhẹ.',
+ fox:'Ổn định với ESBL in vitro nhưng ít dữ liệu lâm sàng; B. fragilis kháng tăng.',cmz:'Có dữ liệu (Nhật) làm phác đồ tiết kiệm carbapenem cho ESBL nhiễm khuẩn tiết niệu, không nặng.',
+ czt:'Dự trữ cho Pseudomonas đa kháng/ESBL; không phủ kỵ khí (cần thêm metronidazol), không phủ CRE.',cpt:'Cephalosporin phủ MRSA; không phủ Pseudomonas, ESBL.',
+ dor:'Không dùng cho viêm phổi thở máy (FDA cảnh báo tăng tử vong ở liều thấp).',tob:'Hoạt tính Pseudomonas tốt hơn gentamicin.',ofx:'Phế cầu và Gram âm Việt Nam kháng quinolon cao; ưu tiên levofloxacin.',
+ clr:'Tương tác thuốc nhiều (CYP3A4), kéo dài QT.',ery:'Nhiều tác dụng phụ tiêu hoá; phế cầu Việt Nam kháng macrolid rất cao.',rxm:'Phế cầu Việt Nam kháng macrolid rất cao.',spi:'Phổ hẹp; không dùng cho viêm phổi nặng.',
+ min:'Ở Việt Nam chủ yếu dạng uống. Dạng tĩnh mạch (FDA duyệt cho Acinetobacter) chưa phổ biến; nếu khoa có, có thể phối hợp cho Acinetobacter đa kháng theo kháng sinh đồ.',chl:'Nguy cơ suy tuỷ, hội chứng xám ở trẻ sơ sinh; chỉ khi không có lựa chọn khác (sốt mò, thương hàn kháng thuốc).',
+ orn:'Tương đương metronidazol về phổ kỵ khí.',tnd:'Tương đương metronidazol về phổ kỵ khí.',dap:'Không dùng cho viêm phổi (bị surfactant bất hoạt). Theo dõi CK.',
+ plb:'Dự trữ; không cần chỉnh liều theo thận như colistin, ít độc thận hơn; không dùng cho nhiễm khuẩn tiết niệu.',fsv:'Dự trữ; luôn phối hợp (dễ kháng khi đơn trị). Klebsiella thường kháng tự nhiên một phần (gen fosA). Lượng natri cao.',atm:'Chung chuỗi bên với ceftazidime: tránh nếu dị ứng ceftazidime. Không phủ gram dương, kỵ khí.',tzp:'IDSA 2024: không dùng cho nhiễm khuẩn do ESBL (trừ viêm bàng quang) dù kháng sinh đồ báo nhạy; tránh trong nhiễm khuẩn nặng do vi khuẩn AmpC.',amc:'Melioidosis: chỉ là lựa chọn thứ hai giai đoạn duy trì.',nit:'Chỉ dùng cho viêm bàng quang; không dùng cho viêm thận – bể thận, nhiễm khuẩn huyết. Proteus, Morganella, Providencia kháng tự nhiên.',fos:'Dạng uống chỉ dùng cho viêm bàng quang; không dùng cho viêm thận – bể thận, nhiễm khuẩn huyết.',tgc:'Nồng độ trong máu và nước tiểu thấp: tránh dùng cho nhiễm khuẩn huyết, NKTN. FDA cảnh báo tăng tử vong. Không phủ Pseudomonas; Proteus, Morganella, Providencia kháng tự nhiên.',col:'Không dùng đơn trị cho CRE, Acinetobacter kháng carbapenem (IDSA). Độc thận, thấm phổi kém. Proteus, Morganella, Providencia, Serratia, Burkholderia kháng tự nhiên.',
+ cli:'Ức chế độc tố trong nhiễm khuẩn hoại tử. Tụ cầu: cần kháng sinh đồ (D-test kháng cảm ứng). B. fragilis kháng cao.',azm:'Phế cầu và S. aureus ở Việt Nam kháng macrolide rất cao.',cro:'Không có tác dụng với B. pseudomallei.',etp:'Không phủ Pseudomonas, Acinetobacter.',
+ cza:'Phối hợp aztreonam khi nghi chủng sinh metallo-beta-lactamase (IDSA 2024). Đơn độc không phủ chủng sinh NDM (metallo-beta-lactamase) – thường gặp ở Việt Nam; với NDM thường phối hợp thêm aztreonam theo hội chẩn.',amk:'B. pseudomallei kháng tự nhiên aminoglycosid.',van:'Kém beta-lactam với MSSA.',tcc:'Tác dụng trên Pseudomonas, Enterococcus kém hơn piperacillin-tazobactam. Đã ngừng ở nhiều nước; kiểm tra khoa dược còn cung ứng.',
+ cps:'Dùng nhiều ở Việt Nam; dữ liệu hướng dẫn quốc tế hạn chế.',sxt:'Melioidosis: dùng giai đoạn duy trì; giai đoạn cấp chỉ phối hợp, thuốc chính là ceftazidime hoặc meropenem.',dox:'Melioidosis: dùng giai đoạn duy trì.',sam:'Sulbactam có tác dụng với một phần Acinetobacter.'};
+// add-on drugs for combinations
+const ADDON_G=[['mtz','orn','tnd'],['van','tei','lzd'],['azm','clr'],['dox','min'],['amk','gen','tob'],['cli']];
+
+// ---------- Vietnam resistance data ----------
+const SRC={
+ s1:['VINARES 2016–2017, 13 bệnh viện (Vu và cs., ARIC 2021)','https://link.springer.com/article/10.1186/s13756-021-00937-4'],
+ s2:['Nhiễm khuẩn hô hấp dưới, 6 bệnh viện lớn, 2022–2023, 94% mắc tại viện (Dung và cs., 2025)','https://pmc.ncbi.nlm.nih.gov/articles/PMC12400722/'],
+ s3:['Nhiễm khuẩn E. coli theo nguồn mắc (IJID 2026)','https://www.ijidonline.com/article/S1201-9712(26)00308-5/pdf'],
+ s4:['S. aureus, bệnh viện đa khoa (Infect Drug Resist, 9/2024)','https://doaj.org/article/601098f1beb84d0698e49ed3630d8ee2'],
+ s5:['S. aureus ở người lớn nằm viện, 3 miền (JJID 2020)','https://www.jstage.jst.go.jp/article/yoken/73/3/73_JJID.2019.239/_article'],
+ s6:['S. aureus, BV Đa khoa tỉnh Bắc Ninh (Infect Drug Resist 2024)','https://www.dovepress.com/antimicrobial-susceptibility-profile-of-methicillin-resistant-staphylo-peer-reviewed-fulltext-article-IDR'],
+ s7:['Phế cầu ở trẻ viêm phổi nặng (Front Public Health 2023)','https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10294427/'],
+ s8:['ANSORP, phế cầu châu Á (AAC 2012)','https://pmc.ncbi.nlm.nih.gov/articles/3294909/'],
+ s9:['Enterococcus, BV Bệnh Nhiệt đới TP.HCM 2021–2023 (Tạp chí Y học Cộng đồng 2026)','https://tapchiyhcd.vn/index.php/yhcd/en/article/view/5995'],
+ s10:['B. pseudomallei miền Bắc (J Glob Antimicrob Resist 2019)','https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_miscellaneous_2179485860']};
+// [label, % resistant, n text, source, context, drug key for warnings (optional)]
+const VN={
+ ec:{n:'E. coli',note:'Kháng cephalosporin thế hệ 3 cao ngay cả ở nhiễm khuẩn mắc từ cộng đồng; carbapenem còn tác dụng tốt.',rows:[
+  ['Sinh ESBL',59,'4.085/6.953','s1','Nhiều bệnh viện, mọi bệnh phẩm'],
+  ['Cephalosporin thế hệ 3 – mắc tại cộng đồng',72.2,'39/54','s3','Nhiễm khuẩn có cấy dương tính','cro'],
+  ['Cephalosporin thế hệ 3 – liên quan chăm sóc y tế',71.4,'30/42','s3','',''],
+  ['Cephalosporin thế hệ 3 – mắc tại viện',66.7,'12/18','s3','',''],
+  ['Ceftazidime',62.9,'22/35','s2','Hô hấp dưới, chủ yếu tại viện','caz'],['Cefepime',50,'10/20','s2','','fep'],['Levofloxacin',75,'21/28','s2','','lvx'],
+  ['Piperacillin-tazobactam',34.2,'13/38','s2','','tzp'],['Imipenem',10.3,'4/39','s2','','imp'],['Meropenem',7.7,'2/26','s2','','mem'],['Ceftazidime-avibactam',7.7,'3/39','s2','','cza'],['Colistin',0,'0/32','s2','','col']]},
+ kp:{n:'K. pneumoniae',note:'Trong nhiễm khuẩn hô hấp mắc tại viện, khoảng 2/3 chủng kháng carbapenem; ceftazidime-avibactam còn tác dụng với khoảng 2/3.',rows:[
+  ['Sinh ESBL',40,'1.186/2.958','s1','Nhiều bệnh viện, mọi bệnh phẩm'],
+  ['Meropenem',69.8,'113/162','s2','Hô hấp dưới, chủ yếu tại viện','mem'],['Imipenem',64.3,'119/185','s2','','imp'],['Ceftazidime',73.7,'126/171','s2','','caz'],['Cefepime',73.2,'90/123','s2','','fep'],
+  ['Piperacillin-tazobactam',73.1,'136/186','s2','','tzp'],['Levofloxacin',76.1,'108/142','s2','','lvx'],['Ceftazidime-avibactam',34.4,'64/186','s2','','cza'],['Colistin',18.1,'25/138','s2','','col']]},
+ ab:{n:'A. baumannii',note:'Gần như toàn bộ chủng mắc tại viện kháng carbapenem; colistin là thuốc còn tác dụng ổn định.',rows:[
+  ['Carbapenem (Acinetobacter spp.)',79,'2.855/3.622','s1','Nhiều bệnh viện, 2016–2017'],
+  ['Meropenem',95.4,'461/483','s2','Hô hấp dưới, chủ yếu tại viện','mem'],['Imipenem',95.5,'471/493','s2','','imp'],['Ceftazidime',94.8,'470/496','s2','','caz'],['Cefepime',95.9,'441/460','s2','','fep'],
+  ['Piperacillin-tazobactam',87.5,'434/496','s2','','tzp'],['Levofloxacin',92.6,'426/460','s2','','lvx'],['Ceftazidime-avibactam',96.8,'149/154','s2','','cza'],['Colistin',2.8,'14/496','s2','','col']]},
+ pa:{n:'P. aeruginosa',note:'Khoảng một nửa chủng mắc tại viện kháng các beta-lactam chống Pseudomonas.',rows:[
+  ['Carbapenem',45,'1.514/3.376','s1','Nhiều bệnh viện, 2016–2017'],
+  ['Meropenem',56.5,'105/186','s2','Hô hấp dưới, chủ yếu tại viện','mem'],['Imipenem',56.7,'115/203','s2','','imp'],['Ceftazidime',49.5,'103/208','s2','','caz'],['Cefepime',47.8,'76/159','s2','','fep'],
+  ['Piperacillin-tazobactam',48.2,'96/199','s2','','tzp'],['Levofloxacin',60.6,'97/160','s2','','lvx'],['Ceftazidime-avibactam',29,'61/210','s2','','cza'],['Colistin',0.6,'1/156','s2','','col']]},
+ sa:{n:'S. aureus',note:'Phần lớn S. aureus ở bệnh viện là MRSA, cao hơn ở miền Nam; vancomycin và linezolid còn tác dụng.',rows:[
+  ['MRSA (kháng oxacillin)',74.6,'50/67','s2','Hô hấp dưới, chủ yếu tại viện'],['MRSA',77.2,'417 chủng','s4','Mọi bệnh phẩm'],
+  ['MRSA – miền Bắc',48.6,'','s5','Người lớn nằm viện'],['MRSA – miền Trung',58.7,'','s5',''],['MRSA – miền Nam',78.9,'','s5',''],
+  ['Azithromycin',83.2,'','s6','Mọi bệnh phẩm','azm'],['Erythromycin',70.2,'33/47','s2','Hô hấp dưới'],['Linezolid',2.3,'1/43','s2','','lzd'],['Vancomycin',0,'0/43','s2','','van']]},
+ sp:{n:'S. pneumoniae',note:'Kháng macrolide rất cao, không dùng macrolide đơn trị cho viêm phổi. Số liệu chủ yếu ở trẻ em.',rows:[
+  ['Erythromycin',96.6,'','s7','Trẻ em viêm phổi nặng','azm'],['Clarithromycin',88.8,'','s7',''],['Penicillin',98.9,'','s7','Trẻ em; tỷ lệ phụ thuộc ngưỡng (viêm màng não / không viêm màng não)'],
+  ['Ceftriaxone',16.9,'','s7','Trẻ em viêm phổi nặng','cro'],['Erythromycin',80.7,'','s8','ANSORP, khoảng 2009']]},
+ ent:{n:'Enterococcus',note:'VRE đáng kể ở bệnh viện tuyến cuối, nhất là E. faecium; linezolid là lựa chọn khi kháng vancomycin.',rows:[
+  ['Kháng vancomycin – chung',34.3,'216 bệnh nhân','s9','BV Bệnh Nhiệt đới 2021–2023','van'],['Kháng vancomycin – E. faecium',45.8,'','s9','']]},
+ bp:{n:'B. pseudomallei',note:'Còn nhạy tốt với ceftazidime, carbapenem, amoxicillin-clavulanate; TMP-SMX có khoảng 1/10 chủng kháng nguyên phát.',rows:[
+  ['Ceftazidime',0,'','s10','Miền Bắc','caz'],['Imipenem',0,'','s10','','imp'],['Amoxicillin-clavulanate',0,'','s10','','amc'],['TMP-SMX',10.9,'','s10','','sxt'],['Doxycycline',0.6,'','s10','','dox']]}};
+// which VN datasets warn which organism group
+const ORG2VN={ent:['ec','kp'],esbl:['kp'],pa:['pa'],ab:['ab'],mssa:['sa'],strep:['sp'],efs:['ent'],bp:['bp']};
+
+// ---------- helpers ----------
+const RESERVE=['col','cza','tgc','plb','fsv'];
+const regKeys=()=>S.reg.map(x=>x.k),offKeys=()=>S.reg.filter(x=>x.off).map(x=>x.k),keepKeys=()=>S.reg.filter(x=>!x.off&&!whyNot(x.k)).map(x=>x.k),badKeep=()=>S.reg.filter(x=>!x.off&&whyNot(x.k)).map(x=>x.k);
+const unionV=()=>{const v={};for(const o of OK)v[o]=Math.max(...S.reg.map(x=>DK[x.k].v[o]));return {v}};
+// ---------- ổ nhiễm, giai đoạn, dị ứng: áp dụng cho MỌI thuốc, kể cả thuốc giữ lại ----------
+const CNS_OK=['pen','amp','cro','cxt','caz','fep','mem','cza','atm','van','lzd','sxt','cip','lvx','mxf','chl','mtz','orn','dox','min','col'];
+const BP_A=['caz','mem','imp'],BP_M=['sxt','amc','dox'];
+const SITE_EX={
+ pneu:{dap:'bị chất diện hoạt phổi bất hoạt',fos:'chỉ dùng cho viêm bàng quang',nit:'chỉ dùng cho viêm bàng quang'},
+ cyst:{plb:'nồng độ trong nước tiểu thấp',tgc:'nồng độ trong nước tiểu thấp',mxf:'nồng độ trong nước tiểu thấp'},
+ uti:{plb:'nồng độ trong nước tiểu thấp',tgc:'nồng độ trong nước tiểu thấp',mxf:'nồng độ trong nước tiểu thấp',fos:'chỉ dùng cho viêm bàng quang không biến chứng',nit:'không đạt nồng độ ở nhu mô thận, máu'}};
+function whyNot(k){const d=DK[k],site=S.site||'';
+ if(S.al==='pen'&&d.c==='pen')return 'dị ứng penicillin';
+ if(S.al==='bl'&&['pen','ceph','carb'].includes(d.c))return 'dị ứng beta-lactam nặng';
+ if(S.al==='bl'&&k==='atm'&&regKeys().some(x=>['caz','cza'].includes(x)))return 'chung chuỗi bên với ceftazidim';
+ if(SITE_EX[site]&&SITE_EX[site][k])return SITE_EX[site][k];
+ if(['fos','nit'].includes(k)&&site!=='cyst')return 'chỉ dùng cho viêm bàng quang không biến chứng';
+ if(site==='cns'&&!CNS_OK.includes(k))return 'không đạt nồng độ đủ trong dịch não tuỷ';
+ return ''}
+const allowed=(d,need)=>{if(whyNot(d.k))return false;if(need&&RESERVE.includes(d.k)&&!need.some(o=>['cre','ab'].includes(o)))return false;
+ if(need&&d.k==='czt'&&!(need.includes('pa')&&need.includes('esbl'))&&!offKeys().includes('czt'))return false;
+ if(need&&d.k==='chl'&&!need.includes('ric')&&!offKeys().includes('chl'))return false;
+ if(S.route==='iv'&&d.r==='po')return false;if(S.route==='po'&&d.r==='iv')return false;return true};
+const AG=['amk','gen','tob','net'],NICHE=['bp','lis','ric','efs'];
+const autoNeed=m=>{let r=autoNeed0(m);if(['bpA','bpM'].includes(S.site)&&!r.includes('bp'))r=[...r,'bp'];if(['cyst','uti'].includes(S.site)&&!r.includes('ent'))r=[...r,'ent'];return r};
+const autoNeed0=m=>{const c2=OK.filter(o=>m.v[o]===2),a=c2.filter(o=>!NICHE.includes(o));if(a.length>=2)return a;if(c2.length)return c2;return OK.filter(o=>m.v[o]>=1&&!NICHE.includes(o))};
+// aminoglycosid: tính tối đa 'một phần' khi xếp hạng vì không khuyến cáo đơn trị (trừ NKTN)
+const cv=(k,o)=>{let x=DK[k].v[o];if(AG.includes(k))x=Math.min(x,1);if(o==='bp'){if(S.site==='bpA')x=BP_A.includes(k)?x:0;else if(S.site==='bpM')x=BP_M.includes(k)?x:0}return x};
+const covOf=ks=>{const v={};for(const o of OK)v[o]=Math.max(...ks.map(k=>cv(k,o)));if(ks.includes('cza')&&ks.includes('atm'))v.cre=2;return v};
+function vnWarn(ks,need){const out=[];for(const o of need){for(const ds of ORG2VN[o]||[]){for(const r of VN[ds].rows){if(r[5]&&ks.includes(r[5])&&r[1]>=25&&!out.some(x=>x.k===r[5]+ds))out.push({k:r[5]+ds,t:`VN: ${VN[ds].n} kháng ${DK[r[5]].n} ${String(r[1]).replace('.',',')}%`})}}}
+ if(need.includes('mssa')&&ks.every(k=>!DK[k].v.mrsa))out.push({k:'mrsa',t:'VN: ~75% S. aureus nội viện là MRSA'});return out}
+function rank(){const U=unionV(),keep=keepKeys(),reg=regKeys();const need=S.need||autoNeed(U);
+ const score=ks=>{const c=covOf(ks);let s=0;for(const o of need)s+=c[o];return need.length?s/(2*need.length):0};
+ const broad=ks=>{const c=covOf(ks);return OK.filter(o=>!need.includes(o)&&c[o]===2&&U.v[o]<2)};
+ const mk=(add,kp=keep)=>{const ks=[...kp,...add],s=score(ks),b=broad(ks);return {ks,add,kp,s,b,r:s-0.15*(add.length-1)-0.03*b.length-0.03*add.filter(k=>['tgc','col','atm','plb','fsv','czt','chl'].includes(k)).length-(need.includes('mrsa')?0.03:0.12)*add.filter(k=>['lzd','cpt','dap'].includes(k)).length-0.08*add.filter(k=>['fox','cmz','ofx','chl','ccl','spi','rxm','ery','net','tnd','axs'].includes(k)).length}};
+ const BAD=[['col','amk'],['col','gen'],['col','tob'],['col','net'],['plb','amk'],['plb','gen'],['plb','tob'],['plb','net'],['col','van'],['plb','van'],['van','lzd'],['lzd','cli'],['azm','dox'],['mtz','cli'],['van','cli'],['lvx','azm'],['mxf','azm'],['lvx','dox'],['mxf','dox'],['lvx','mxf'],['cip','lvx'],['cip','mxf'],['gen','amk'],['van','tei'],['lzd','tei']];
+ const isBL=k=>['pen','ceph','carb','mono'].includes(DK[k].c);
+ // aminoglycosid không được là thuốc Gram âm duy nhất (trừ NKTN đơn thuần)
+ const agOnly=ks=>!['cyst','uti'].includes(S.site)&&ks.some(k=>AG.includes(k))&&!ks.some(k=>!AG.includes(k)&&DK[k].v.ent>=1);
+ const GRP=[AG,['cip','lvx','mxf','ofx'],['azm','clr','ery','rxm','spi','dox','min'],['mtz','orn','tnd','cli'],['van','tei','lzd','dap','cpt','cli'],['col','plb']];
+ const bad=ks=>BAD.some(([a,b])=>ks.includes(a)&&ks.includes(b))||ks.filter(isBL).filter(k=>!(ks.includes('cza')&&ks.includes('atm')&&['cza','atm'].includes(k))).length+((ks.includes('cza')&&ks.includes('atm'))?1:0)>=2||agOnly(ks)||GRP.some(g=>ks.filter(k=>g.includes(k)).length>=2)||(ks.some(k=>['lvx','mxf','ofx'].includes(k))&&ks.some(k=>['azm','clr','ery','rxm','spi','dox','min'].includes(k)));
+ const redundant=add=>{const full=score([...keep,...add]);return add.some((k,i)=>score([...keep,...add.filter((_,j)=>j!==i)])>=full-1e-9)};
+ const cand=D.filter(d=>!reg.includes(d.k)&&allowed(d,need));
+ // colistin, polymyxin B, fosfomycin TM, tigecyclin: không đề xuất đơn trị (chính thẻ thuốc yêu cầu phối hợp)
+ const MC=['col','plb','fsv','tgc'],MCP=['mem','imp','tgc','fsv','min','sam','col','plb'];
+ let singles=cand.filter(d=>(!MC.includes(d.k)||keep.length)&&!bad([...keep,d.k])&&!redundant([d.k])).map(d=>mk([d.k]));
+ {const ncB=Math.max(0,...singles.filter(x=>!['carb','other'].includes(DK[x.add[0]].c)||x.add[0]==='lvx'||x.add[0]==='mxf'||x.add[0]==='cip').filter(x=>DK[x.add[0]].c!=='carb'&&!RESERVE.includes(x.add[0])).map(x=>x.s));
+  const cp1=['mem','imp','dor'].find(k=>!reg.includes(k));singles=singles.filter(x=>DK[x.add[0]].c!=='carb'||(x.s>ncB+1e-9&&(x.add[0]==='etp'||x.add[0]===cp1||(S.site==='bpA'&&BP_A.includes(x.add[0])))))}
+ const addons=ADDON_G.map(g=>g.find(a=>!reg.includes(a)&&allowed(DK[a],need)&&(!['lzd','van','tei'].includes(a)||need.includes('mrsa')))).filter(Boolean);
+ const fills=(a,b)=>{const c1=covOf([...keep,...a]),c2=covOf([...keep,...b]);return need.some(o=>c1[o]===0&&c2[o]>0)};
+ let combos=[];const base=singles.filter(x=>x.s<1&&x.s>=0.25).sort((a,b)=>b.s-a.s||b.r-a.r).slice(0,18);
+ for(const x of base)for(const a of addons){if(x.add.includes(a))continue;const add=[...x.add,a];if(bad([...keep,...add])||redundant(add)||!fills(x.add,add))continue;const c=mk(add);combos.push(c);
+  if(c.s<1&&!keep.length)for(const a2 of addons){if(add.includes(a2))continue;const a3=[...add,a2];if(bad(a3)||redundant(a3)||!fills(add,a3))continue;combos.push(mk(a3))}}
+ if(need.includes('cre')&&cand.some(d=>d.k==='cza')&&cand.some(d=>d.k==='atm')){const c=mk(['cza','atm']);c.mc=true;combos.push(c)}
+ if(!keep.length)for(const m of cand.filter(d=>MC.includes(d.k)))for(const pk of MCP){const pd=DK[pk];if(pk===m.k||reg.includes(pk)||!allowed(pd,need))continue;const add=[m.k,pk];if(bad(add)||!need.some(o=>cv(pk,o)>0))continue;const c=mk(add);c.mc=true;combos.push(c)}
+ const pick=(arr,n)=>{const seen=new Set(),out=[];for(const x of arr.filter(x=>x.s>0).sort((a,b)=>b.r-a.r||b.s-a.s)){const id=x.add.slice().sort().join('+');if(seen.has(id))continue;seen.add(id);out.push(x);if(out.length>=n)break}return out};
+ const one=pick(singles,4),best=one.length?one[0].s:0;
+ // phối hợp: luôn hiện, đa dạng (mỗi thuốc nền tối đa 1 phác đồ), ưu tiên phủ đủ và ít thuốc
+ // chỉ hiện phối hợp khi phủ tốt hơn đơn trị không-carbapenem tốt nhất (tránh phối hợp vô ích)
+ const bestNC=Math.max(0,...singles.filter(x=>DK[x.add[0]].c!=='carb'&&!RESERVE.includes(x.add[0])&&x.add[0]!=='czt').map(x=>x.s));
+ const two=[],usedBase=new Set(),seen2=new Set();
+ // 3 thuốc chỉ khi phủ hơn hẳn mọi phối hợp 2 thuốc
+ const max2=Math.max(0,...combos.filter(c=>c.add.length===2).map(c=>c.s));
+ for(const x of combos.filter(c=>c.s>=0.6&&(c.s>bestNC+1e-9||c.mc)&&(c.add.length<3||c.s>max2+1e-9)).sort((a,b)=>b.r-a.r||b.s-a.s)){const id=x.add.slice().sort().join('+');if(seen2.has(id)||usedBase.has(x.add[0]))continue;seen2.add(id);usedBase.add(x.add[0]);two.push(x);if(two.length>=5)break}
+ let whole=[];if(keep.length){whole=pick(cand.filter(d=>!MC.includes(d.k)&&!bad([d.k])).map(d=>mk([d.k],[])),3).filter(w=>w.s>=Math.max(best,0.5)-0.1)}
+ return {need,noCombo:!keep.length&&!two.length&&bestNC>=1,res:[...one.map(x=>({...x,g:keep.length?'Thêm 1 thuốc, giữ thuốc còn lại':'Đơn trị'})),...two.map(x=>({...x,g:keep.length?'Thêm 2 thuốc, giữ thuốc còn lại':'Phối hợp'})),...whole.map(x=>({...x,g:'Thay cả phác đồ'}))]}}
+
+const fmtR=x=>x<10?(Math.round(x*10)/10).toString().replace('.',','):String(Math.round(x));
+// ---------- tra cứu thuốc: liều người lớn, chỉnh thận, cách pha, chống chỉ định ----------
+// r: [[CrCl tối thiểu, nội dung], ...] giảm dần; hd: lọc máu ngắt quãng; p: [[nhãn, cách pha, thể tích mL, phút]] hoặc w=>[...]
+const CI_PEN='Dị ứng penicillin (phản vệ, mề đay, phù mạch).';
+const CI_CEPH='Dị ứng cephalosporin. Thận trọng nếu từng phản vệ với penicillin (phản ứng chéo thấp, khoảng 1–2%).';
+const CI_CARB='Dị ứng carbapenem. Thận trọng nếu từng phản vệ với beta-lactam khác.';
+const CI_FQ='Dị ứng quinolon; tiền sử viêm hoặc đứt gân do quinolon; dùng cùng tizanidin. Tránh ở phụ nữ có thai, trẻ em nếu có lựa chọn khác.';
+const W_FQ='Kéo dài QT, rối loạn đường huyết, viêm/đứt gân (người già, dùng corticoid), phình/tách động mạch chủ, nặng thêm nhược cơ. Uống cách xa thuốc kháng acid, sắt, canxi (2 giờ trước hoặc 6 giờ sau).';
+const CI_AG='Dị ứng aminoglycosid; nhược cơ nặng.';
+const W_AG='Độc thận và tai: dùng ngắn ngày (≤5–7 ngày), theo dõi creatinin; tránh phối hợp thuốc độc thận (vancomycin, colistin, furosemid liều cao, cản quang). Liều theo cân nặng hiệu chỉnh nếu béo phì.';
+const CI_TET='Dị ứng tetracyclin; phụ nữ có thai từ 3 tháng giữa; trẻ dưới 8 tuổi (trừ doxycyclin ngắn ngày cho sốt mò, bệnh nặng).';
+const W_TET='Uống với nhiều nước, ngồi thẳng 30 phút (loét thực quản); nhạy cảm ánh sáng; uống cách xa sữa, kháng acid, sắt, canxi.';
+const CI_MAC='Dị ứng macrolid; dùng cùng ergotamin, pimozid, cisaprid; QT kéo dài bẩm sinh.';
+const NOREN='Không cần chỉnh liều theo thận.';
+const INFO={
+ pen:{d:['Nhiễm khuẩn nặng: 2–4 triệu UI mỗi 4 giờ TM','Viêm màng não, viêm nội tâm mạc: 4 triệu UI mỗi 4 giờ'],r:[[50,'Liều thường'],[10,'75% liều, cùng khoảng cách'],[0,'20–50% liều, cùng khoảng cách']],hd:'Như CrCl <10, liều sau lọc',
+  p:[['4 triệu UI','Hoà mỗi lọ 1 triệu UI với 5 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30–60 phút (tính theo 30 phút)',100,30]],ci:CI_PEN,w:'Penicillin G kali chứa 1,7 mEq K⁺/1 triệu UI: tăng kali khi liều cao hoặc suy thận. Liều cao gây co giật.'},
+ oxa:{d:['2 g mỗi 4 giờ TM (nhiễm khuẩn huyết, viêm nội tâm mạc do MSSA)','Nhẹ hơn: 1–2 g mỗi 4–6 giờ'],r:null,
+  p:[['2 g','Hoà mỗi lọ 1 g với 10 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30 phút',100,30]],ci:CI_PEN,w:'Viêm gan, giảm bạch cầu hạt khi dùng kéo dài (theo dõi men gan, công thức máu mỗi tuần). Viêm tĩnh mạch.'},
+ clo:{d:['Tiêm: 1–2 g mỗi 4–6 giờ TM','Uống: 500 mg mỗi 6 giờ, lúc đói (1 giờ trước ăn)'],r:null,
+  p:[['2 g','Hoà mỗi lọ 1 g với 10 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30–40 phút; hoặc tiêm TM chậm 3–4 phút',100,30]],ci:CI_PEN,w:'Vàng da ứ mật (hiếm), viêm tĩnh mạch. Dạng uống hấp thu kém, không dùng cho nhiễm khuẩn nặng.'},
+ amx:{d:['500 mg–1 g mỗi 8 giờ uống','Viêm phổi cộng đồng: 1 g mỗi 8 giờ'],r:[[30,'Liều thường'],[10,'500 mg mỗi 12 giờ'],[0,'500 mg mỗi 24 giờ']],hd:'500 mg mỗi 24 giờ, ngày lọc uống sau lọc',
+  p:null,ci:CI_PEN+' Tăng bạch cầu đơn nhân nhiễm khuẩn (dễ nổi ban).',w:'Tiêu chảy; ban da không dị ứng.'},
+ amp:{d:['1–2 g mỗi 4–6 giờ TM','Viêm màng não, Listeria, E. faecalis: 2 g mỗi 4 giờ'],r:[[50,'Liều thường'],[30,'Mỗi 6–8 giờ'],[10,'Mỗi 8–12 giờ'],[0,'Mỗi 12 giờ']],hd:'Mỗi 12 giờ, dùng sau lọc',
+  p:[['2 g','Hoà 2 g với 10 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30 phút',110,30]],ci:CI_PEN,w:'Không pha bằng glucose; dùng sớm sau khi pha.'},
+ amc:{d:['TM: 1,2 g mỗi 8 giờ','Uống: 875/125 mg mỗi 12 giờ hoặc 500/125 mg mỗi 8 giờ'],r:[[30,'Liều thường'],[10,'TM: 1,2 g liều đầu, sau đó 600 mg mỗi 12 giờ. Uống: 500/125 mg mỗi 12 giờ (không dùng viên 875 mg)'],[0,'TM: 1,2 g liều đầu, sau đó 600 mg mỗi 24 giờ. Uống: 500/125 mg mỗi 24 giờ']],hd:'Như CrCl <10, thêm 1 liều sau lọc',
+  p:[['1,2 g','Hoà lọ với 20 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30–40 phút (tính theo 30 phút); hoặc tiêm TM chậm 3–4 phút',120,30]],ci:CI_PEN+' Tiền sử vàng da, rối loạn chức năng gan do amoxicillin-clavulanat.',w:'Không pha bằng glucose; dùng trong 4 giờ sau pha. Viêm gan ứ mật (người già, dùng kéo dài).'},
+ axs:{d:['TM: amoxicillin 1 g (kèm sulbactam 0,5 g) mỗi 8 giờ; nặng: 2 g mỗi 8 giờ','Uống: 500/250 mg mỗi 8–12 giờ','Sulbactam tối đa 4 g/ngày. Đối chiếu tờ hướng dẫn biệt dược'],r:[[30,'Liều thường'],[15,'Mỗi 12 giờ'],[0,'Mỗi 24 giờ']],hd:'Mỗi 24 giờ, dùng sau lọc',
+  p:[['1,5 g','Hoà lọ với 10 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30 phút; hoặc tiêm TM chậm 3–5 phút',110,30]],ci:CI_PEN,w:'Tiêu chảy, ban da.'},
+ sam:{d:['3 g mỗi 6 giờ TM','Acinetobacter (IDSA 2024): liều cao sulbactam 9 g/ngày (ampicillin-sulbactam 27 g/ngày), chia 3–4 lần, truyền kéo dài 4 giờ, luôn phối hợp'],r:[[30,'Liều thường'],[15,'Mỗi 12 giờ'],[0,'Mỗi 24 giờ']],hd:'Mỗi 24 giờ, dùng sau lọc',
+  p:[['3 g','Hoà lọ 1,5 g với 4 mL nước cất (lọ 3 g: 8 mL), pha vào 100 mL NaCl 0,9%, truyền 30 phút',110,30]],ci:CI_PEN,w:'Không pha bằng glucose.'},
+ tzp:{d:['4,5 g mỗi 6 giờ TM','Truyền kéo dài: 4,5 g mỗi 8 giờ, truyền 4 giờ (sau liều đầu truyền 30 phút)'],r:[[40,'Liều thường'],[20,'3,375 g mỗi 6 giờ'],[0,'2,25 g mỗi 6 giờ']],hd:'2,25 g mỗi 8 giờ, thêm 0,75 g sau lọc',
+  p:[['Liều đầu','Hoà lọ 4,5 g với 20 mL nước cất hoặc NaCl 0,9%, pha vào 100 mL NaCl 0,9%, truyền 30 phút',120,30],['Truyền kéo dài','Cùng cách pha, truyền 4 giờ',120,240]],ci:CI_PEN,w:'Tăng tổn thương thận cấp khi phối hợp vancomycin. Hạ kali, giảm tiểu cầu khi dùng kéo dài. Không dùng cho nhiễm khuẩn huyết do ESBL.'},
+ tcc:{d:['3,2 g mỗi 4–6 giờ TM'],r:[[60,'Liều thường'],[30,'2 g ticarcillin mỗi 4 giờ'],[10,'2 g mỗi 8 giờ'],[0,'2 g mỗi 12 giờ']],hd:'2 g mỗi 12 giờ, thêm 3,2 g sau lọc',
+  p:[['3,2 g','Hoà lọ với 10 mL nước cất pha tiêm, pha vào 100 mL NaCl 0,9% hoặc glucose 5%, truyền 30 phút',110,30]],ci:CI_PEN,w:'Lượng natri cao: thận trọng suy tim, phù. Hạ kali. Không pha chung aminoglycosid.'},
+ cfz:{d:['2 g mỗi 8 giờ TM (≥120 kg: 3 g mỗi 8 giờ)'],r:[[50,'Liều thường'],[10,'Liều đầy đủ mỗi 12 giờ'],[0,'Liều đầy đủ mỗi 24 giờ']],hd:'2 g sau mỗi lần lọc (3 lần/tuần)',
+  p:[['2 g','Hoà 2 g với 10 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30 phút; hoặc tiêm TM chậm 3–5 phút',110,30]],ci:CI_CEPH,w:'Không qua dịch não tuỷ: không dùng cho viêm màng não.'},
+ cfx:{d:['500 mg mỗi 6 giờ uống (tối đa 1 g mỗi 6 giờ)'],r:[[50,'Liều thường'],[10,'500 mg mỗi 8–12 giờ'],[0,'250–500 mg mỗi 12–24 giờ']],hd:'250–500 mg mỗi 24 giờ, sau lọc',p:null,ci:CI_CEPH,w:'Tiêu chảy.'},
+ cfd:{d:['500 mg–1 g mỗi 12 giờ uống'],r:[[50,'Liều thường'],[25,'500 mg mỗi 12 giờ'],[10,'500 mg mỗi 24 giờ'],[0,'500 mg mỗi 36 giờ']],hd:'500 mg sau lọc',p:null,ci:CI_CEPH,w:'Tiêu chảy.'},
+ ccl:{d:['250–500 mg mỗi 8 giờ uống'],r:[[10,'Liều thường'],[0,'Cân nhắc giảm 50% liều']],hd:'Cho liều sau lọc',p:null,ci:CI_CEPH,w:'Phản ứng giống bệnh huyết thanh (hiếm).'},
+ cxm:{d:['TM: 750 mg–1,5 g mỗi 8 giờ','Uống (cefuroxim axetil): 250–500 mg mỗi 12 giờ, sau ăn'],r:[[20,'Liều thường (uống: CrCl 10–29 dùng mỗi 24 giờ)'],[10,'TM 750 mg mỗi 12 giờ; uống mỗi 24 giờ'],[0,'TM 750 mg mỗi 24 giờ; uống mỗi 48 giờ']],hd:'Thêm 1 liều sau lọc',
+  p:[['1,5 g','Hoà lọ 750 mg với 6–8 mL nước cất (lọ 1,5 g: 15 mL), pha vào 100 mL NaCl 0,9%, truyền 30 phút; hoặc tiêm TM chậm 3–5 phút',115,30]],ci:CI_CEPH,w:'Dạng uống hấp thu tốt hơn khi ăn no.'},
+ fox:{d:['1–2 g mỗi 6–8 giờ TM; nặng 2 g mỗi 4 giờ'],r:[[50,'Liều thường'],[30,'1–2 g mỗi 8–12 giờ'],[10,'1–2 g mỗi 12–24 giờ'],[5,'0,5–1 g mỗi 12–24 giờ'],[0,'0,5–1 g mỗi 24–48 giờ']],hd:'1–2 g sau lọc',
+  p:[['2 g','Hoà mỗi lọ 1 g với 10 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30 phút; hoặc tiêm TM chậm 3–5 phút',120,30]],ci:CI_CEPH,w:'B. fragilis kháng ngày càng tăng.'},
+ cmz:{d:['1–2 g mỗi 8–12 giờ TM (tối đa 4 g/ngày theo tờ hướng dẫn)'],r:[[50,'Liều thường, mỗi 12 giờ'],[30,'Mỗi 16 giờ'],[10,'Mỗi 24 giờ'],[0,'Mỗi 48 giờ']],hd:'Liều sau lọc',
+  p:[['1 g','Hoà lọ với 10 mL nước cất hoặc NaCl 0,9%, pha vào 100 mL NaCl 0,9%, truyền 30–60 phút (tính theo 30 phút); hoặc tiêm TM chậm',110,30]],ci:CI_CEPH,w:'Nhóm N-methylthiotetrazol: giảm prothrombin (bổ sung vitamin K nếu ăn kém, dùng kéo dài), phản ứng giống disulfiram với rượu.'},
+ cdn:{d:['300 mg mỗi 12 giờ hoặc 600 mg mỗi 24 giờ uống'],r:[[30,'Liều thường'],[0,'300 mg mỗi 24 giờ']],hd:'300 mg cách ngày, ngày lọc uống sau lọc',p:null,ci:CI_CEPH,w:'Uống cách xa sắt, thuốc kháng acid 2 giờ. Phân có thể màu đỏ (với sắt).'},
+ cpd:{d:['100–200 mg mỗi 12 giờ uống (viêm phổi: 200 mg mỗi 12 giờ)'],r:[[30,'Liều thường'],[0,'Liều thường mỗi 24 giờ']],hd:'3 lần/tuần, sau lọc',p:null,ci:CI_CEPH,w:'Uống cùng bữa ăn; thuốc kháng acid, ức chế bơm proton làm giảm hấp thu.'},
+ cfm:{d:['400 mg/ngày uống (1 lần hoặc chia 2)','Thương hàn: 200–400 mg mỗi 12 giờ'],r:[[60,'Liều thường'],[21,'300 mg/ngày'],[0,'200 mg/ngày']],hd:'300 mg/ngày',p:null,ci:CI_CEPH,w:'Tiêu chảy. Không phủ S. aureus.'},
+ cxt:{d:['1–2 g mỗi 8 giờ TM; nặng 2 g mỗi 6 giờ','Viêm màng não: 2 g mỗi 4–6 giờ'],r:[[20,'Liều thường'],[0,'Giảm 50% liều, cùng khoảng cách']],hd:'Liều sau lọc',
+  p:[['2 g','Hoà mỗi lọ 1 g với 10 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30 phút; hoặc tiêm TM chậm 3–5 phút',120,30]],ci:CI_CEPH,w:'Tiêm TM nhanh dưới 1 phút qua catheter trung tâm có thể gây loạn nhịp.'},
+ cro:{d:['1–2 g mỗi 24 giờ TM','Viêm màng não: 2 g mỗi 12 giờ'],r:null,rn:'Không cần chỉnh theo thận. Suy cả gan và thận nặng: tối đa 2 g/ngày.',
+  p:[['1 g','Hoà 1 g với 10 mL nước cất pha tiêm, pha vào 100 mL NaCl 0,9% hoặc glucose 5%, truyền 30 phút',110,30],['2 g','Hoà 2 g với 20 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30 phút',120,30]],ci:CI_CEPH+' Trẻ sơ sinh vàng da, sơ sinh đang truyền dung dịch có canxi.',w:'Không pha bằng Ringer lactat hoặc dung dịch có canxi; không truyền chung dây với canxi. Bùn mật khi liều cao, kéo dài.'},
+ caz:{d:['2 g mỗi 8 giờ TM','Melioidosis giai đoạn cấp: 2 g mỗi 6–8 giờ'],r:[[50,'Liều thường'],[30,'2 g mỗi 12 giờ'],[10,'2 g mỗi 24 giờ'],[0,'1 g mỗi 24 giờ']],hd:'1 g sau mỗi lần lọc',
+  p:[['Liều đầu','Hoà lọ 2 g với 10 mL nước cất (lọ sinh khí CO₂: lắc tan rồi xả khí), pha vào 100 mL NaCl 0,9%, truyền 30 phút',110,30],['Truyền kéo dài','Cùng cách pha, truyền 3 giờ',110,180]],ci:CI_CEPH,w:'Bệnh não, co giật nếu không chỉnh liều khi suy thận.'},
+ fep:{d:['2 g mỗi 8 giờ TM (Pseudomonas, sốt giảm bạch cầu)','Nhẹ hơn: 1–2 g mỗi 12 giờ'],r:[[60,'Liều thường'],[30,'2 g mỗi 12 giờ'],[11,'2 g mỗi 24 giờ'],[0,'1 g mỗi 24 giờ']],hd:'1 g mỗi 24 giờ, ngày lọc dùng sau lọc',
+  p:[['Liều đầu','Hoà lọ với 10 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30 phút',110,30],['Truyền kéo dài','Cùng cách pha, truyền 3 giờ',110,180]],ci:CI_CEPH,w:'Bệnh não do cefepim (lú lẫn, giật cơ, co giật không co giật), nhất là khi suy thận không chỉnh liều. Không dùng cho ESBL.'},
+ cps:{d:['1–2 g (tỷ lệ 1:1) mỗi 12 giờ TM; nặng tối đa 8 g/ngày','Sulbactam tối đa 4 g/ngày'],r:[[30,'Liều thường'],[15,'Sulbactam tối đa 2 g/ngày (1 g mỗi 12 giờ)'],[0,'Sulbactam tối đa 1 g/ngày (0,5 g mỗi 12 giờ)']],hd:'Liều sau lọc',
+  p:[['2 g','Hoà mỗi lọ 1 g với 5–10 mL nước cất hoặc NaCl 0,9%, pha vào 100 mL NaCl 0,9%, truyền 30–60 phút (tính theo 30 phút)',110,30]],ci:CI_CEPH,w:'Giảm prothrombin, chảy máu (bổ sung vitamin K); phản ứng giống disulfiram với rượu. Suy gan, tắc mật: giảm liều cefoperazon.'},
+ cza:{d:['2,5 g mỗi 8 giờ TM, truyền 2 giờ','CRE sinh NDM: phối hợp aztreonam theo hội chẩn'],r:[[50,'Liều thường'],[31,'1,25 g mỗi 8 giờ'],[16,'0,94 g mỗi 12 giờ'],[6,'0,94 g mỗi 24 giờ'],[0,'0,94 g mỗi 48 giờ']],hd:'0,94 g mỗi 24–48 giờ, ngày lọc dùng sau lọc',
+  p:[['2,5 g','Hoà lọ với 10 mL nước cất, rút toàn bộ pha vào 100 mL NaCl 0,9%, truyền 2 giờ',110,120]],ci:CI_CEPH,w:'Thuốc dự trữ: dùng theo hội chẩn, kháng sinh đồ.'},
+ czt:{d:['1,5 g mỗi 8 giờ TM, truyền 1 giờ (ổ bụng, tiết niệu)','Viêm phổi bệnh viện, thở máy: 3 g mỗi 8 giờ'],r:[[50,'Liều thường'],[30,'Giảm 50% (1,5 g → 750 mg; 3 g → 1,5 g) mỗi 8 giờ'],[15,'Giảm 75% (1,5 g → 375 mg; 3 g → 750 mg) mỗi 8 giờ'],[0,'Như lọc máu']],hd:'Liều nạp 750 mg rồi 150 mg mỗi 8 giờ (liều 3 g: nạp 2,25 g rồi 450 mg mỗi 8 giờ)',
+  p:[['1,5 g','Hoà lọ với 10 mL nước cất hoặc NaCl 0,9%, pha vào 100 mL NaCl 0,9%, truyền 1 giờ',110,60]],ci:CI_CEPH,w:'Thuốc dự trữ. Không phủ kỵ khí: ổ bụng phải phối hợp metronidazol.'},
+ cpt:{d:['600 mg mỗi 12 giờ TM, truyền 60 phút','Nhiễm khuẩn nặng do MRSA: 600 mg mỗi 8 giờ (ngoài chỉ định)'],r:[[50,'Liều thường'],[31,'400 mg mỗi 12 giờ'],[15,'300 mg mỗi 12 giờ'],[0,'200 mg mỗi 12 giờ']],hd:'200 mg mỗi 12 giờ, ngày lọc dùng sau lọc',
+  p:[['600 mg','Hoà lọ với 20 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 60 phút',120,60]],ci:CI_CEPH,w:'Test Coombs dương tính, giảm bạch cầu khi dùng >2 tuần.'},
+ etp:{d:['1 g mỗi 24 giờ TM'],r:[[30,'Liều thường'],[0,'500 mg mỗi 24 giờ']],hd:'500 mg mỗi 24 giờ; nếu dùng trong 6 giờ trước lọc, thêm 150 mg sau lọc',
+  p:[['1 g','Hoà 1 g với 10 mL nước cất hoặc NaCl 0,9%, pha vào 50 mL NaCl 0,9%, truyền 30 phút',60,30]],ci:CI_CARB,w:'Không pha bằng glucose. Co giật (suy thận, bệnh thần kinh trung ương). Làm giảm mạnh nồng độ acid valproic: không dùng cùng.'},
+ imp:{d:['500 mg mỗi 6 giờ TM; nặng 1 g mỗi 6–8 giờ (tối đa 4 g/ngày)'],r:[[90,'Liều thường'],[60,'400 mg mỗi 6 giờ'],[30,'300 mg mỗi 6 giờ'],[15,'200 mg mỗi 6 giờ'],[0,'Không dùng, trừ khi lọc máu trong vòng 48 giờ']],hd:'200 mg mỗi 6 giờ, ngày lọc dùng sau lọc',
+  p:[['500 mg','Rút 10 mL từ chai 100 mL NaCl 0,9% hoà lọ, lắc kỹ, chuyển lại vào chai, truyền 30 phút (1 g: truyền 60 phút)',100,30]],ci:CI_CARB,w:'Nguy cơ co giật cao nhất nhóm carbapenem; không dùng cho viêm màng não. Không dùng cùng acid valproic.'},
+ mem:{d:['1 g mỗi 8 giờ TM','Viêm màng não, Pseudomonas, nặng: 2 g mỗi 8 giờ, có thể truyền kéo dài 3 giờ'],r:[[50,'Liều thường'],[26,'Liều thường mỗi 12 giờ'],[10,'Nửa liều mỗi 12 giờ'],[0,'Nửa liều mỗi 24 giờ']],hd:'Nửa liều mỗi 24 giờ, ngày lọc dùng sau lọc',
+  p:[['1 g, truyền ngắn','Hoà 1 g với 20 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30 phút',120,30],['1 g, truyền kéo dài','Cùng cách pha, truyền 3 giờ',120,180],['2 g, truyền ngắn','Hoà 2 lọ 1 g, mỗi lọ 20 mL nước cất, pha vào 100 mL NaCl 0,9% (tổng ~140 mL), truyền 30 phút',140,30]],ci:CI_CARB,w:'Truyền kéo dài: pha trong NaCl 0,9%, dùng hết trong 4 giờ ở nhiệt độ phòng. Không dùng cùng acid valproic.'},
+ dor:{d:['500 mg mỗi 8 giờ TM, truyền 1 giờ (hoặc 4 giờ)'],r:[[50,'Liều thường'],[30,'250 mg mỗi 8 giờ'],[10,'250 mg mỗi 12 giờ'],[0,'Chưa đủ dữ liệu']],hd:'Chưa đủ dữ liệu',
+  p:[['500 mg','Hoà lọ với 10 mL nước cất hoặc NaCl 0,9%, pha vào 100 mL NaCl 0,9%, truyền 1 giờ',110,60]],ci:CI_CARB,w:'Không dùng cho viêm phổi thở máy. Không dùng cùng acid valproic.'},
+ atm:{d:['2 g mỗi 8 giờ TM (Pseudomonas: 2 g mỗi 6–8 giờ)'],r:[[30,'Liều thường'],[10,'Liều đầu 2 g, sau đó 1 g mỗi 8 giờ'],[0,'Liều đầu 2 g, sau đó 500 mg mỗi 8 giờ']],hd:'Như CrCl <10, thêm 250 mg sau lọc',
+  p:[['2 g','Hoà lọ với 10 mL nước cất, pha vào 100 mL NaCl 0,9%, truyền 30 phút (20–60 phút)',110,30]],ci:'Dị ứng aztreonam. Thận trọng nếu dị ứng ceftazidim (chung chuỗi bên). Dùng được khi dị ứng penicillin.',w:'Không phủ Gram dương, kỵ khí.'},
+ amk:{d:['15–20 mg/kg mỗi 24 giờ TM (1 lần/ngày)'],r:[[60,'Liều thường mỗi 24 giờ'],[40,'Mỗi 36 giờ'],[20,'Mỗi 48 giờ'],[0,'Một liều, sau đó theo nồng độ thuốc']],hd:'5–7,5 mg/kg sau mỗi lần lọc',
+  p:w=>{const d=Math.round(w*15/50)*50;return [[`15 mg/kg = ${d} mg`,`Rút ${fmtR(d/250)} mL (ống 250 mg/mL; ống 500 mg/2 mL), pha vào 100 mL NaCl 0,9%, truyền 30–60 phút (tính theo 60 phút)`,100+d/250,60]]},ci:CI_AG,w:W_AG},
+ gen:{d:['5–7 mg/kg mỗi 24 giờ TM (1 lần/ngày)','Hiệp đồng (viêm nội tâm mạc): 1 mg/kg mỗi 8 giờ'],r:[[60,'Liều thường mỗi 24 giờ'],[40,'Mỗi 36 giờ'],[20,'Mỗi 48 giờ'],[0,'Một liều, sau đó theo nồng độ thuốc']],hd:'1,5–2 mg/kg sau mỗi lần lọc',
+  p:w=>{const d=Math.round(w*5/10)*10;return [[`5 mg/kg = ${d} mg`,`Rút ${fmtR(d/40)} mL (ống 80 mg/2 mL), pha vào 100 mL NaCl 0,9%, truyền 30–60 phút (tính theo 60 phút)`,100+d/40,60]]},ci:CI_AG,w:W_AG},
+ tob:{d:['5–7 mg/kg mỗi 24 giờ TM (1 lần/ngày)'],r:[[60,'Liều thường mỗi 24 giờ'],[40,'Mỗi 36 giờ'],[20,'Mỗi 48 giờ'],[0,'Một liều, sau đó theo nồng độ thuốc']],hd:'1,5–2 mg/kg sau mỗi lần lọc',
+  p:w=>{const d=Math.round(w*5/10)*10;return [[`5 mg/kg = ${d} mg`,`Rút ${fmtR(d/40)} mL (ống 80 mg/2 mL), pha vào 100 mL NaCl 0,9%, truyền 30–60 phút (tính theo 60 phút)`,100+d/40,60]]},ci:CI_AG,w:W_AG},
+ net:{d:['4–6 mg/kg mỗi 24 giờ TM (tối đa 7,5 mg/kg/ngày)'],r:[[60,'Liều thường mỗi 24 giờ'],[40,'Mỗi 36 giờ'],[20,'Mỗi 48 giờ'],[0,'Một liều, sau đó theo nồng độ thuốc']],hd:'2 mg/kg sau mỗi lần lọc',
+  p:w=>{const d=Math.round(w*5/10)*10;return [[`5 mg/kg = ${d} mg`,'Rút đủ liều (xem nồng độ trên ống), pha vào 100 mL NaCl 0,9%, truyền 30–60 phút (tính theo 60 phút)',100,60]]},ci:CI_AG,w:W_AG},
+ cip:{d:['TM: 400 mg mỗi 8–12 giờ (Pseudomonas: mỗi 8 giờ)','Uống: 500–750 mg mỗi 12 giờ'],r:[[50,'Liều thường'],[30,'TM 400 mg mỗi 12 giờ; uống 250–500 mg mỗi 12 giờ'],[0,'TM 400 mg mỗi 24 giờ; uống 500 mg mỗi 24 giờ']],hd:'Như CrCl <30, dùng sau lọc',
+  p:[['400 mg','Chai pha sẵn 400 mg/200 mL, truyền 60 phút',200,60]],ci:CI_FQ+' Dùng cùng tizanidin.',w:W_FQ+' Tăng nồng độ theophyllin.'},
+ lvx:{d:['750 mg mỗi 24 giờ TM hoặc uống'],r:[[50,'Liều thường'],[20,'750 mg mỗi 48 giờ'],[0,'750 mg liều đầu, sau đó 500 mg mỗi 48 giờ']],hd:'750 mg liều đầu, sau đó 500 mg mỗi 48 giờ',
+  p:[['750 mg','Chai pha sẵn 5 mg/mL: 150 mL, truyền 90 phút',150,90],['500 mg','100 mL, truyền 60 phút',100,60]],ci:CI_FQ,w:W_FQ+' Không truyền nhanh dưới 60 phút (hạ huyết áp).'},
+ mxf:{d:['400 mg mỗi 24 giờ TM hoặc uống'],r:null,
+  p:[['400 mg','Chai pha sẵn 400 mg/250 mL, truyền 60 phút',250,60]],ci:CI_FQ+' Suy gan nặng (Child-Pugh C); QT kéo dài, hạ kali chưa điều chỉnh.',w:W_FQ},
+ ofx:{d:['200–400 mg mỗi 12 giờ uống hoặc TM'],r:[[50,'Liều thường'],[20,'Liều thường mỗi 24 giờ'],[0,'Nửa liều mỗi 24 giờ']],hd:'Nửa liều mỗi 24 giờ',
+  p:[['200 mg','Chai pha sẵn 200 mg/100 mL, truyền ≥30 phút (400 mg: ≥60 phút)',100,30]],ci:CI_FQ+' Động kinh.',w:W_FQ},
+ azm:{d:['Viêm phổi: 500 mg mỗi 24 giờ TM hoặc uống, 3–5 ngày','Sốt mò: 500 mg ngày đầu, sau đó 250 mg/ngày × 4 ngày (hoặc 500 mg/ngày × 3 ngày)'],r:null,
+  p:[['500 mg','Hoà lọ với 4,8 mL nước cất (100 mg/mL), pha vào 250 mL NaCl 0,9% (2 mg/mL), truyền 60 phút',255,60]],ci:CI_MAC+' Tiền sử vàng da ứ mật do azithromycin.',w:'Kéo dài QT (thận trọng khi dùng cùng thuốc kéo dài QT, hạ kali). Không tiêm TM nhanh hoặc tiêm bắp.'},
+ clr:{d:['500 mg mỗi 12 giờ TM hoặc uống'],r:[[30,'Liều thường'],[0,'Giảm 50% liều']],hd:'Giảm 50%, ngày lọc dùng sau lọc',
+  p:[['500 mg','Hoà lọ với 10 mL nước cất (50 mg/mL), pha vào 250 mL NaCl 0,9% hoặc glucose 5% (~2 mg/mL), truyền 60 phút vào tĩnh mạch lớn',260,60]],ci:CI_MAC+' Dùng cùng simvastatin, lovastatin, ticagrelor; colchicin ở người suy gan/thận; hạ kali chưa điều chỉnh.',w:'Ức chế mạnh CYP3A4: nhiều tương tác (statin, chẹn canxi, warfarin, thuốc chống loạn nhịp). Kéo dài QT. Không tiêm TM nhanh hoặc tiêm bắp.'},
+ ery:{d:['250–500 mg mỗi 6 giờ uống'],r:null,p:null,ci:CI_MAC+' Dùng cùng simvastatin, lovastatin.',w:'Rối loạn tiêu hoá nhiều; kéo dài QT; ức chế CYP3A4.'},
+ rxm:{d:['150 mg mỗi 12 giờ uống, trước ăn (hoặc 300 mg/ngày)'],r:null,rn:'Thường không cần chỉnh; thận trọng khi suy thận nặng.',p:null,ci:CI_MAC,w:'Tương tác CYP3A4 (nhẹ hơn erythromycin).'},
+ spi:{d:['3 triệu UI mỗi 8–12 giờ uống (6–9 triệu UI/ngày)'],r:null,p:null,ci:'Dị ứng spiramycin hoặc macrolid.',w:'Tan máu ở người thiếu G6PD (hiếm). Phổ hẹp.'},
+ dox:{d:['100 mg mỗi 12 giờ uống hoặc TM (có thể nạp 200 mg)','Sốt mò: 100 mg mỗi 12 giờ × 7 ngày'],r:null,
+  p:[['100 mg','Hoà lọ với 10 mL nước cất, pha vào 250 mL NaCl 0,9% hoặc glucose 5%, truyền ít nhất 60 phút',260,60]],ci:CI_TET,w:W_TET+' Tránh ánh sáng khi truyền.'},
+ min:{d:['Uống 200 mg liều đầu, sau đó 100 mg mỗi 12 giờ'],r:null,rn:'Không cần chỉnh; suy thận tối đa 200 mg/ngày.',p:null,ci:CI_TET,w:W_TET+' Chóng mặt, tăng sắc tố da; lupus do thuốc.'},
+ tgc:{d:['Liều nạp 100 mg, sau đó 50 mg mỗi 12 giờ TM','Acinetobacter, CRE: liều cao 200 mg nạp, sau đó 100 mg mỗi 12 giờ (phối hợp)'],r:null,rn:'Không cần chỉnh theo thận. Suy gan Child-Pugh C: nạp như thường, duy trì giảm 50%.',
+  p:[['100 mg','Hoà mỗi lọ 50 mg với 5,3 mL NaCl 0,9% hoặc glucose 5%, pha vào 100 mL, truyền 30–60 phút (tính theo 60 phút)',110,60]],ci:CI_TET,w:'FDA cảnh báo tăng tử vong toàn bộ: chỉ dùng khi không có lựa chọn khác. Nồng độ máu, nước tiểu thấp: không dùng đơn trị cho nhiễm khuẩn huyết, tiết niệu. Buồn nôn, viêm tuỵ.'},
+ sxt:{d:['Nhiễm khuẩn nặng: 8–10 mg/kg/ngày (theo TMP) chia mỗi 6–12 giờ','Pneumocystis: 15–20 mg/kg/ngày chia mỗi 6–8 giờ','Uống: viên 800/160 mg, 1–2 viên mỗi 12 giờ'],r:[[30,'Liều thường'],[15,'Giảm 50%'],[0,'Không khuyến cáo (nếu bắt buộc: giảm 50%, theo dõi kali)']],hd:'Giảm 50%, dùng sau lọc',
+  p:w=>{const d=Math.round(w*5/20)*20,a=d/80,v=Math.round(a*130);return [[`5 mg/kg TMP = ${d} mg (mỗi 8 giờ)`,`${fmtR(a)} ống 5 mL (80 mg TMP/ống); mỗi ống pha vào 125 mL glucose 5% (hạn chế dịch: 75 mL), tổng ~${v} mL, truyền 60–90 phút (tính theo 90 phút)`,v,90]]},
+  ci:'Dị ứng sulfonamid; thiếu máu hồng cầu to do thiếu folat; suy gan nặng; thai 3 tháng cuối; trẻ dưới 2 tháng.',w:'Tăng kali, tăng creatinin (giả); tan máu ở người thiếu G6PD; hội chứng Stevens-Johnson. Tương tác warfarin, methotrexat. Chỉ pha bằng glucose 5%.'},
+ cli:{d:['TM: 600–900 mg mỗi 8 giờ','Uống: 300–450 mg mỗi 6–8 giờ'],r:null,
+  p:[['900 mg','Pha 900 mg (6 mL) vào 100 mL NaCl 0,9% hoặc glucose 5%, truyền 30 phút (≤30 mg/phút)',106,30]],ci:'Dị ứng clindamycin, lincomycin; tiền sử viêm đại tràng giả mạc.',w:'Nguy cơ C. difficile cao. Không tiêm TM nhanh.'},
+ mtz:{d:['500 mg mỗi 8 giờ TM hoặc uống'],r:null,rn:'Không cần chỉnh theo thận. Suy gan nặng: giảm 50%.',
+  p:[['500 mg','Chai pha sẵn 500 mg/100 mL, truyền 60 phút',100,60]],ci:'Dị ứng nitroimidazol; dùng disulfiram trong 2 tuần trước; 3 tháng đầu thai kỳ (tương đối).',w:'Kiêng rượu trong thời gian dùng và 72 giờ sau. Tăng INR với warfarin. Bệnh thần kinh ngoại biên khi dùng kéo dài.'},
+ orn:{d:['TM: 500 mg–1 g mỗi 12 giờ (hoặc 1 g/ngày)','Uống: 500 mg mỗi 12 giờ'],r:null,
+  p:[['500 mg','Chai pha sẵn 500 mg/100 mL, truyền 15–30 phút (tính theo 30 phút)',100,30]],ci:'Dị ứng nitroimidazol; bệnh lý thần kinh trung ương (động kinh, xơ cứng rải rác).',w:'Chóng mặt, buồn ngủ. Nên kiêng rượu.'},
+ tnd:{d:['Uống 2 g ngày đầu, sau đó 1 g mỗi 24 giờ'],r:null,p:null,ci:'Dị ứng nitroimidazol; 3 tháng đầu thai kỳ; rối loạn tạo máu; bệnh thần kinh thực thể.',w:'Kiêng rượu trong thời gian dùng và 72 giờ sau.'},
+ van:{d:['Liều nạp 25–30 mg/kg (bệnh nặng)','Duy trì 15–20 mg/kg mỗi 8–12 giờ; chỉnh theo AUC hoặc nồng độ đáy'],r:[[50,'15–20 mg/kg mỗi 12 giờ'],[20,'15 mg/kg mỗi 24 giờ'],[0,'Liều nạp, sau đó theo nồng độ thuốc']],hd:'Nạp 25 mg/kg, sau đó 500–1000 mg sau mỗi lần lọc',
+  p:w=>{const one=(lab,x)=>{const b=[100,250,500].find(v=>v>=x/5)||500,t=Math.max(60,Math.ceil(x/10/10)*10);return [`${lab} ${x} mg`,`Hoà mỗi lọ 1 g với 20 mL nước cất, pha vào ${b} mL NaCl 0,9% hoặc glucose 5% (≤5 mg/mL), truyền ${t} phút (≤10 mg/phút)`,b+x/50,t]};
+   return [one('Nạp 25 mg/kg =',Math.min(3000,Math.round(w*25/250)*250)),one('Duy trì 15 mg/kg =',Math.min(2000,Math.round(w*15/250)*250))]},ci:'Dị ứng vancomycin.',w:'Tổn thương thận cấp (nhất là khi phối hợp piperacillin-tazobactam, aminoglycosid). Truyền nhanh gây hội chứng người đỏ.'},
+ tei:{d:['Liều nạp 6–12 mg/kg mỗi 12 giờ × 3–5 liều (nặng: 12 mg/kg)','Duy trì 6–12 mg/kg mỗi 24 giờ'],r:[[80,'Liều thường'],[30,'Liều nạp như thường; từ ngày 5 giảm 50% (hoặc liều thường cách ngày)'],[0,'Liều nạp như thường; từ ngày 5 dùng 1/3 liều (hoặc liều thường mỗi 3 ngày)']],hd:'Như CrCl <30',
+  p:w=>{const d=Math.round(w*12/100)*100;return [[`Nạp 12 mg/kg = ${d} mg`,'Bơm ống nước kèm theo vào lọ, lăn nhẹ cho tan (không lắc, tránh bọt); pha vào 100 mL NaCl 0,9%, truyền 30 phút (hoặc tiêm TM 3–5 phút)',100,30]]},ci:'Dị ứng teicoplanin.',w:'Ít độc thận hơn vancomycin; có dị ứng chéo một phần với vancomycin.'},
+ lzd:{d:['600 mg mỗi 12 giờ TM hoặc uống'],r:null,
+  p:[['600 mg','Chai pha sẵn 600 mg/300 mL, truyền 60 phút (30–120 phút)',300,60]],ci:'Dùng thuốc ức chế MAO (hoặc trong 2 tuần trước).',w:'Hội chứng serotonin khi dùng cùng SSRI, SNRI. Giảm tiểu cầu, thiếu máu khi dùng >10–14 ngày. Nhiễm toan lactic; hạ đường huyết ở người dùng thuốc tiểu đường.'},
+ dap:{d:['6 mg/kg mỗi 24 giờ TM','Nhiễm khuẩn huyết, viêm nội tâm mạc: 8–10 mg/kg mỗi 24 giờ'],r:[[30,'Liều thường'],[0,'Liều thường mỗi 48 giờ']],hd:'Liều thường mỗi 48 giờ, sau lọc',
+  p:w=>{const d=Math.round(w*6/50)*50;return [[`6 mg/kg = ${d} mg`,'Hoà lọ 500 mg với 10 mL NaCl 0,9% (50 mg/mL), để yên 10 phút rồi xoay nhẹ; pha vào 50 mL NaCl 0,9%, truyền 30 phút',50+d/50,30]]},ci:'Dị ứng daptomycin.',w:'Không dùng cho viêm phổi. Tăng CK, tiêu cơ vân: theo dõi CK mỗi tuần, tạm ngưng statin. Viêm phổi tăng bạch cầu ái toan. Không pha bằng glucose.'},
+ col:{d:['Liều nạp 9 triệu UI (300 mg colistin base), duy trì sau 12–24 giờ','Duy trì theo CrCl (đồng thuận quốc tế 2019), chia mỗi 12 giờ. Luôn phối hợp'],r:[[90,'10,9 triệu UI/ngày'],[50,'7,4–10,3 triệu UI/ngày'],[30,'5,9–6,7 triệu UI/ngày'],[10,'4,85–5,3 triệu UI/ngày'],[0,'3,95–4,4 triệu UI/ngày']],hd:'3,95 triệu UI/ngày; ngày lọc thêm 1,2–1,6 triệu UI sau lọc',
+  p:[['4,5 triệu UI','Hoà mỗi lọ với 10 mL nước cất hoặc NaCl 0,9% (lắc nhẹ, tránh bọt), pha vào 100 mL NaCl 0,9%, truyền 30–60 phút (tính theo 60 phút)',100,60]],ci:'Dị ứng polymyxin; nhược cơ.',w:'Độc thận (theo dõi creatinin hằng ngày), độc thần kinh, ức chế thần kinh cơ (liệt hô hấp). Tránh phối hợp aminoglycosid, vancomycin. Thuốc dự trữ.'},
+ plb:{d:['Liều nạp 2–2,5 mg/kg (20.000–25.000 UI/kg) truyền 2 giờ','Sau 12 giờ: 1,25–1,5 mg/kg mỗi 12 giờ, truyền 1 giờ (1 mg = 10.000 UI)'],r:null,rn:'Không chỉnh liều theo thận (đồng thuận quốc tế 2019).',
+  p:w=>{const d=Math.round(w*2.5/5)*5,m=Math.round(w*1.5/5)*5;return [[`Nạp 2,5 mg/kg = ${d} mg`,'Hoà mỗi lọ 500.000 UI (50 mg) với 10 mL nước cất, pha vào 250 mL glucose 5% hoặc NaCl 0,9%, truyền 2 giờ',250,120],[`Duy trì 1,5 mg/kg = ${m} mg`,'Cùng cách pha, truyền 1 giờ',250,60]]},ci:'Dị ứng polymyxin; nhược cơ.',w:'Độc thận, độc thần kinh, ức chế thần kinh cơ. Không dùng cho nhiễm khuẩn tiết niệu (thải qua nước tiểu thấp). Thuốc dự trữ.'},
+ fsv:{d:['12–24 g/ngày TM chia 2–3 lần (mỗi lần tối đa 8 g). Luôn phối hợp'],r:[[50,'Liều thường'],[40,'70% liều/ngày'],[30,'60% liều/ngày'],[20,'40% liều/ngày'],[10,'20% liều/ngày'],[0,'Theo hội chẩn']],hd:'Theo hội chẩn',
+  p:[['4 g','Hoà lọ 4 g, pha vào 100 mL glucose 5% hoặc nước cất, truyền 30 phút (8 g: 200 mL, truyền 60 phút)',100,30]],ci:'Dị ứng fosfomycin.',w:'Chứa 14,4 mEq natri mỗi gam: tăng natri, quá tải dịch, hạ kali. Theo dõi điện giải. Thuốc dự trữ.'},
+ fos:{d:['Viêm bàng quang: 3 g (1 gói) uống liều duy nhất, lúc đói, hoà với nước'],r:[[10,'Liều thường'],[0,'Không dùng']],hd:'Không dùng',p:null,ci:'Dị ứng fosfomycin; CrCl <10.',w:'Chỉ cho viêm bàng quang, không dùng cho viêm thận bể thận.'},
+ nit:{d:['Viêm bàng quang: 100 mg (dạng macrocrystal) mỗi 12 giờ × 5 ngày, uống cùng bữa ăn'],r:[[30,'Liều thường'],[0,'Không dùng']],hd:'Không dùng',p:null,ci:'CrCl <30; thai 38–42 tuần, sơ sinh; thiếu G6PD.',w:'Độc phổi, viêm gan, bệnh thần kinh khi dùng kéo dài. Chỉ cho viêm bàng quang.'},
+ chl:{d:['50 mg/kg/ngày TM hoặc uống, chia mỗi 6 giờ (tối đa 4 g/ngày)'],r:null,rn:'Không cần chỉnh theo thận. Suy gan: giảm liều, theo dõi nồng độ nếu có.',
+  p:[['1 g','Hoà lọ 1 g với 10 mL nước cất, pha vào 100 mL NaCl 0,9% hoặc glucose 5%, truyền 30 phút; hoặc tiêm TM chậm ≥1 phút',110,30]],ci:'Tiền sử suy tuỷ hoặc phản ứng độc với chloramphenicol; trẻ sơ sinh (hội chứng xám); thai gần đủ tháng, đang cho con bú.',w:'Suy tuỷ không hồi phục (không phụ thuộc liều) và ức chế tuỷ phụ thuộc liều: theo dõi công thức máu 2 lần/tuần. Chỉ dùng khi không có lựa chọn khác.'}
+};
+
+const num=v=>{const x=parseFloat(String(v||'').replace(',','.'));return isFinite(x)?x:null};
+function rateTxt(vol,min){const df=+(S.idf||20),mlh=vol*60/min,g=mlh*df/60;return `<span class="rt">${fmtR(mlh)} mL/giờ · ${Math.round(g)} giọt/phút</span>`+(mlh<10?' (nên dùng bơm tiêm điện)':'')}
+function crcl(){let w=num(S.iw),cl=num(S.icl);const warn=[];if(w!=null&&(w<25||w>300)){warn.push('Cân nặng ngoài khoảng 25–300 kg: kiểm tra lại.');w=null}
+ const age=num(S.iage),cr=num(S.icr);let calc=null;
+ if(w&&age&&cr){if(age<15||age>110||cr<20||cr>2000)warn.push('Tuổi hoặc creatinin ngoài khoảng hợp lý.');else calc=Math.round((140-age)*w/(0.815*cr)*(S.isex==='f'?0.85:1))}
+ if(cl==null&&calc!=null)cl=calc;if(cl!=null&&(cl<0||cl>250)){warn.push('CrCl ngoài khoảng 0–250: kiểm tra lại.');cl=null}
+ return {w,cl,calc,warn}}
+function renderInfo(){if(!INFO[S.info])S.info='tzp';$('infoDrug').innerHTML=drugOpts(S.info);
+ for(const id of ['iw','icl','iage','icr'])if(document.activeElement!==$(id))$(id).value=S[id]||'';$('isex').value=S.isex||'m';$('ihd').checked=!!S.ihd;$('idf').value=S.idf||'20';
+ const d=DK[S.info],x=INFO[S.info],c=crcl();
+ $('clOut').textContent=c.calc!=null?`CrCl ước tính ${c.calc} mL/phút${num(S.icl)!=null?' (đang dùng giá trị nhập tay)':''}`:'Nhập cân nặng ở trên, tuổi và creatinin.';
+ $('iwarn').textContent=c.warn.join(' ');
+ const route={iv:'Tiêm truyền',po:'Uống',both:'Tiêm truyền và uống'}[d.r];
+ const good=OK.filter(o=>d.v[o]===2).map(o=>SHORT[o]),part=OK.filter(o=>d.v[o]===1).map(o=>SHORT[o]);
+ let ren;if(S.ihd&&x.r)ren=`<div class="rb"><div class="on">Lọc máu</div><div class="on">${esc(x.hd)}</div></div>`;
+ else if(!x.r)ren=`<p style="margin:0">${esc(x.rn||NOREN)}</p>`;
+ else{const on=c.cl==null?-1:x.r.findIndex(b=>c.cl>=b[0]);
+  ren=`<div class="rb">${x.r.map((b,i)=>{const lab=i===0?`≥${b[0]}`:`${b[0]}–${x.r[i-1][0]-1}`;const cls=i===on?' class="on"':'';return `<div${cls}>${b[0]===0&&i>0?`<${x.r[i-1][0]}`:lab}</div><div${cls}>${esc(b[1])}</div>`}).join('')}<div>Lọc máu</div><div>${esc(x.hd||'')}</div></div>`+(c.cl!=null?`<div class="note">CrCl ${c.cl} mL/phút: dòng được tô đậm.</div>`:'<div class="note">Nhập CrCl hoặc creatinin để tô đậm mức phù hợp. Liều đầu tiên thường không cần giảm.</div>')}
+ let prep='';if(x.p){const rows=typeof x.p==='function'?(c.w?x.p(c.w):null):x.p;
+  prep=rows?rows.map(r=>`<div class="pr"><b>${esc(r[0])}:</b> ${esc(r[1])}.<br>${rateTxt(r[2],r[3])}</div>`).join(''):'<p style="margin:0">Liều tính theo cân nặng: nhập cân nặng để tính thể tích và tốc độ.</p>'}
+ else prep='<p style="margin:0">Chỉ có dạng uống.</p>';
+ $('infoOut').innerHTML=`<div class="ic"><h3>${esc(d.n)}</h3><div class="note" style="margin:0">${route} · ${{pen:'Penicillin',ceph:'Cephalosporin',carb:'Carbapenem',mono:'Monobactam',other:'Nhóm khác'}[d.c]}</div>
+  <div class="tags">${good.map(t=>`<span class="tg">${esc(t)}</span>`).join('')}${part.map(t=>`<span class="tg part">Một phần: ${esc(t)}</span>`).join('')}</div><button type="button" class="go" data-go="spec">Xem phổ chi tiết</button></div>
+ <div class="ic"><h3>Liều người lớn</h3><ul>${x.d.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+ <div class="ic"><h3>Chỉnh liều theo thận (CrCl mL/phút)</h3>${ren}</div>
+ <div class="ic"><h3>Cách pha, tốc độ truyền</h3>${prep}</div>
+ <div class="ic ci"><h3>Chống chỉ định</h3><p style="margin:0">${esc(x.ci)}</p></div>
+ <div class="ic"><h3>Thận trọng, tương tác</h3><p style="margin:0">${esc(x.w)}</p>${NOTE[d.k]?`<p class="note">${esc(NOTE[d.k])}</p>`:''}</div>`}
+
+// ---------- render ----------
+const CLS=[['pen','Penicillin'],['ceph','Cephalosporin'],['carb','Carbapenem'],['mono','Monobactam'],['other','Nhóm khác']];
+const drugOpts=(sel,used=[])=>CLS.map(([c,t])=>`<optgroup label="${t}">`+D.filter(d=>d.c===c).map(d=>`<option value="${d.k}"${d.k===sel?' selected':used.includes(d.k)?' disabled':''}>${esc(d.n)}</option>`).join('')+'</optgroup>').join('');
+function renderAlt(){const U=unionV();if(!S.need)S.need=autoNeed(U);
+ $('reg').innerHTML=S.reg.map((x,i)=>`<div class="rg"><select data-i="${i}" aria-label="Thuốc ${i+1}">${drugOpts(x.k,regKeys())}</select><button type="button" class="av" data-av="${i}" aria-pressed="${x.off}">${x.off?'Không có':'Có sẵn'}</button><button type="button" class="x" data-rm="${i}" aria-label="Bỏ thuốc ${i+1}"${S.reg.length<2?' disabled style="opacity:.4"':''}>×</button></div>`).join('');
+ $('addReg').hidden=S.reg.length>=3;$('route').value=S.route;$('site').value=S.site||'';
+ for(const b of $('al').children)b.setAttribute('aria-pressed',b.dataset.al===S.al);
+ $('need').innerHTML=ORG.map(([k,t])=>`<button type="button" data-o="${k}" aria-pressed="${S.need.includes(k)}"${k==='bp'&&['bpA','bpM'].includes(S.site)?' aria-disabled="true" title="Bắt buộc khi đã chọn giai đoạn Whitmore"':''}>${esc(SHORT[k])}${k==='bp'&&['bpA','bpM'].includes(S.site)?' (bắt buộc)':''}</button>`).join('');
+ const off=offKeys(),keep=keepKeys();
+ $('altInfo').innerHTML=`<b>Phác đồ</b> ${S.reg.map(x=>esc(DK[x.k].n)).join(' + ')} phủ tốt: ${OK.filter(o=>U.v[o]===2).map(o=>SHORT[o]).join(', ')||'–'}.`+
+  (off.length?`<br>Thiếu: <b>${off.map(k=>esc(DK[k].n)).join(', ')}</b>${keep.length?` · giữ: ${keep.map(k=>esc(DK[k].n)).join(', ')}`:''}.`:'<br><span style="color:var(--red)">Bấm "Có sẵn" → "Không có" ở thuốc bị thiếu.</span>')+
+  S.reg.map(x=>NOTE[x.k]?`<br>${esc(DK[x.k].n)}: ${esc(NOTE[x.k])}`:'').join('');
+ const bk=badKeep(),warns=[];
+ if(bk.length)warns.push(`<b>Không giữ ${bk.map(k=>esc(DK[k].n)).join(', ')}</b>: ${bk.map(k=>esc(whyNot(k))).join('; ')}. Đã loại khỏi phác đồ trước khi tính${S.al!=='none'?' (TT 51/2017/TT-BYT: tránh dùng lại thuốc nghi gây phản vệ)':''}.`);
+ if(off.some(k=>['fos','nit'].includes(k))&&S.site!=='cyst')warns.push('Thuốc thiếu chỉ dùng cho viêm bàng quang không biến chứng: chọn ổ nhiễm nếu đúng là viêm bàng quang.');
+ if(S.site==='bpA')warns.push('Whitmore giai đoạn tấn công: chỉ ceftazidim, meropenem hoặc imipenem được tính là phủ B. pseudomallei (QĐ 6101/QĐ-BYT). Ca nặng (viêm phổi nặng, ổ sâu, thần kinh, xương khớp) phối hợp thêm TMP-SMX.');
+ if(S.site==='bpM')warns.push('Whitmore giai đoạn duy trì: TMP-SMX là lựa chọn chính; amoxicillin-clavulanat, doxycyclin là thay thế kém hơn.');
+ if(warns.length)$('altInfo').innerHTML+=warns.map(w=>`<div style="margin-top:8px;padding:8px 10px;border-left:3px solid var(--red);background:var(--bg)">${w}</div>`).join('');
+ if(!off.length&&!bk.length){$('altList').innerHTML='<div class="box">Chưa có thuốc nào được đánh dấu "Không có".</div>';return}
+ if(S.need&&S.need.includes('bp')&&!['bpA','bpM'].includes(S.site)){$('altList').innerHTML='<div class="box" style="border-left:3px solid var(--red)"><b>Đã chọn Melioidosis (Whitmore).</b> Chọn giai đoạn ở ô “Ổ nhiễm, giai đoạn bệnh” (tấn công hoặc duy trì) trước khi xếp hạng: thuốc hai giai đoạn khác nhau (QĐ 6101/QĐ-BYT).</div>';return}
+ let {need,res,noCombo}=rank();
+ if(['bpA','bpM'].includes(S.site)&&need.includes('bp'))res=res.filter(x=>covOf(x.ks).bp>0);
+ if(!need.length){$('altList').innerHTML='<div class="box">Chọn ít nhất một nhóm vi khuẩn cần phủ.</div>';return}
+ const weak=res.length&&Math.max(...res.map(x=>x.s))<0.6?'<div class="box" style="border-left:3px solid var(--red)"><b>Không có lựa chọn tương đương.</b> Các thuốc dưới đây phủ dưới 60% nhóm vi khuẩn cần thiết: hội chẩn truyền nhiễm hoặc dược lâm sàng, dựa vào kháng sinh đồ.</div>':'';
+ $('altList').innerHTML=weak+(res.length?res.map((x,i)=>{const hd=(i===0||res[i-1].g!==x.g)?`<h3 style="font-size:15px;color:var(--mut);margin:14px 0 4px">${x.g}</h3>`:'';const c=covOf(x.ks);const gaps=need.filter(o=>c[o]===0),part=need.filter(o=>c[o]===1);const w=vnWarn(x.ks,need);
+  return hd+`<div class="cand${i===0&&x.s===1?' best':''}"><h3><span>${x.add.map(k=>esc(DK[k].n)).join(' + ')}${x.kp&&x.kp.length?` <span class="keep">+ giữ ${x.kp.map(k=>esc(DK[k].n)).join(', ')}</span>`:''}</span><b>${Math.round(x.s*100)}%</b></h3><div class="bar"><i style="width:${Math.round(x.s*100)}%"></i></div>
+   <div class="tags">${gaps.map(o=>`<span class="tg gap">Không phủ ${SHORT[o]}</span>`).join('')}${part.map(o=>`<span class="tg part">Một phần: ${SHORT[o]}</span>`).join('')}${x.b.length?`<span class="tg wide">Rộng hơn: ${x.b.map(o=>SHORT[o]).join(', ')}</span>`:''}${w.map(z=>`<span class="tg vn">${esc(z.t)}</span>`).join('')}</div>
+   ${x.ks.some(k=>CARB.includes(k))&&!need.includes('esbl')?'<div class="note">Carbapenem: cân nhắc dành cho ESBL hoặc nhiễm khuẩn nặng; ưu tiên phác đồ không carbapenem nếu phủ đủ.</div>':''}${x.add.map(k=>NOTE[k]?`<div class="note">${esc(DK[k].n)}: ${esc(NOTE[k])}</div>`:'').join('')}<div>${x.add.map(k=>`<button type="button" class="go" data-go="info" data-k="${k}">Liều, cách pha ${esc(DK[k].n)}</button>`).join(' · ')}</div></div>`}).join('')+(noCombo?'<h3 style="font-size:15px;color:var(--mut);margin:14px 0 4px">Phối hợp</h3><div class="note">Không cần phối hợp: đã có đơn trị (không carbapenem) phủ đủ 100%.</div>':'')+'<p class="src">% = mức phủ các nhóm vi khuẩn đã chọn (phủ tốt 2 điểm, một phần 1 điểm). Xếp ưu tiên: phủ đủ, ít thuốc, phổ không rộng hơn mức cần. Thuốc dự trữ (colistin, polymyxin B, fosfomycin tĩnh mạch, ceftazidime-avibactam, tigecycline) chỉ hiện khi cần phủ CRE hoặc Acinetobacter; ceftolozane-tazobactam khi cần phủ cả Pseudomonas và ESBL; chloramphenicol khi cần phủ sốt mò. Aminoglycosid chỉ tính “một phần” và phải đi cùng một thuốc Gram âm khác (trừ nhiễm khuẩn tiết niệu). Phối hợp chỉ hiện khi phủ tốt hơn đơn trị không carbapenem tốt nhất. E. faecalis, Melioidosis, Listeria, sốt mò không tự chọn: chạm để thêm khi cần. Liều: xem app Kháng sinh kinh nghiệm.</p>'
+  :'<div class="box">Không có thuốc phù hợp với bộ lọc hiện tại. Thử đổi đường dùng hoặc dị ứng.</div>')}
+function renderSpec(){$('specDrug').innerHTML=drugOpts(S.spec);const d=DK[S.spec];
+ $('specNote').textContent=NOTE[d.k]||'';
+ $('specList').innerHTML=ORG.map(([k,t])=>`<div>${esc(t)}</div><div><span class="dot v${d.v[k]}">${['Không','Một phần','Tốt'][d.v[k]]}</span></div>`).join('');
+ $('matrix').innerHTML=`<table><thead><tr><th>Kháng sinh</th>${ORG.map(([k])=>`<th>${esc(SHORT[k])}</th>`).join('')}</tr></thead><tbody>${D.map(x=>`<tr><td>${esc(x.n)}</td>${OK.map(o=>`<td><i class="v${x.v[o]}" title="${['Không','Một phần','Tốt'][x.v[o]]}"></i></td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function renderVN(){$('vnOrg').innerHTML=Object.entries(VN).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${k===S.vn}">${esc(v.n)}</button>`).join('');
+ const v=VN[S.vn];$('vnNote').textContent=v.note;
+ $('vnBody').innerHTML=v.rows.map(r=>`<tr><td>${esc(r[0])}${r[2]?` <span class="src">(${esc(r[2])})</span>`:''}</td><td class="p">${String(r[1]).replace('.',',')}%<span class="pb"><i style="width:${r[1]}%"></i></span></td><td class="s src">${esc(r[4]?r[4]+' · ':'')}${esc(SRC[r[3]][0])}</td></tr>`).join('');
+ $('vnSrc').innerHTML=Object.values(SRC).map(([t,u])=>`<div>• <a href="${esc(u)}">${esc(t)}</a></div>`).join('')}
+function tab(){for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.tab===S.tab);
+ for(const id of ['alt','info','spec','vn'])$(id).hidden=id!==S.tab;
+ if(S.tab==='alt')renderAlt();if(S.tab==='spec')renderSpec();if(S.tab==='info')renderInfo();if(S.tab==='vn')renderVN();save()}
+
+// ---------- events ----------
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;tab()});
+$('reg').addEventListener('change',e=>{const i=e.target.dataset.i;if(i===undefined)return;S.reg[+i].k=e.target.value;S.need=null;tab()});
+$('reg').addEventListener('click',e=>{const a=e.target.closest('[data-av]'),r=e.target.closest('[data-rm]');
+ if(a){const x=S.reg[+a.dataset.av];x.off=!x.off;tab()}else if(r&&S.reg.length>1){S.reg.splice(+r.dataset.rm,1);S.need=null;tab()}});
+$('addReg').addEventListener('click',()=>{const used=regKeys();const k=['mtz','van','azm','amk','cro'].find(x=>!used.includes(x))||'mtz';S.reg.push({k,off:false});S.need=null;tab()});
+$('route').addEventListener('change',()=>{S.route=$('route').value;tab()});
+$('site').addEventListener('change',()=>{S.site=$('site').value;if(S.need&&['bpA','bpM'].includes(S.site)&&!S.need.includes('bp'))S.need=[...S.need,'bp'];if(S.site==='bpA')S.route='iv';if(S.site==='bpM')S.route='po';tab()});
+$('al').addEventListener('click',e=>{const b=e.target.closest('[data-al]');if(!b)return;S.al=b.dataset.al;tab()});
+$('need').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;if(o==='bp'&&['bpA','bpM'].includes(S.site)&&S.need.includes('bp'))return;S.need=S.need.includes(o)?S.need.filter(x=>x!==o):[...S.need,o];tab()});
+$('specDrug').addEventListener('change',()=>{S.spec=$('specDrug').value;tab()});
+$('infoDrug').addEventListener('change',()=>{S.info=$('infoDrug').value;tab()});
+for(const id of ['iw','icl','iage','icr'])$(id).addEventListener('input',()=>{S[id]=$(id).value;renderInfo();save()});
+$('isex').addEventListener('change',()=>{S.isex=$('isex').value;tab()});$('ihd').addEventListener('change',()=>{S.ihd=$('ihd').checked;tab()});$('idf').addEventListener('change',()=>{S.idf=$('idf').value;tab()});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;if(g.dataset.k){S.info=g.dataset.k}else if(S.tab==='info'){S.spec=S.info}S.tab=g.dataset.go;tab();scrollTo(0,0)});
+$('vnOrg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.vn=b.dataset.v;tab()});
+if(!Array.isArray(S.reg)||!S.reg.length)S.reg=[{k:DK[S.missing]?S.missing:'tzp',off:true}];S.reg=S.reg.filter(x=>DK[x.k]);if(!S.reg.length)S.reg=[{k:'tzp',off:true}];if(!DK[S.spec])S.spec='tzp';if(!VN[S.vn])S.vn='ab';
+tab();
+}
+</script>
+</body>
+</html>
