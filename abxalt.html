@@ -85,7 +85,7 @@ table.vn td.p{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
 </style>
 </head>
 <body>
-<div class="strip"><div class="t"><h1>Thay thế kháng sinh</h1><p>Thay thế theo độ phủ · tra liều, cách pha · phổ · kháng thuốc tại Việt Nam</p><a class="xl" id="toEmp" href="./" hidden>← Kháng sinh kinh nghiệm</a><script>(function(a){if(location.protocol==="file:"){a.href="abx.html";a.hidden=false}else if(/github\.io$/.test(location.hostname))a.hidden=false})(document.getElementById("toEmp"))</script></div>
+<div class="strip"><div class="t"><h1>Thay thế kháng sinh</h1><p>Thay thế theo độ phủ · tra liều, cách pha · phổ · kháng thuốc tại Việt Nam</p><a class="xl" id="toEmp" href="./" hidden>← Kháng sinh kinh nghiệm</a></div>
 <div class="tabs" role="tablist"><button role="tab" data-tab="alt">Thay thế</button><button role="tab" data-tab="info">Tra thuốc</button><button role="tab" data-tab="spec">Phổ</button><button role="tab" data-tab="vn">Kháng tại VN</button></div></div>
 <main>
 <section id="alt" class="two">
@@ -584,6 +584,9 @@ $('vnOrg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(
 if(!Array.isArray(S.reg)||!S.reg.length)S.reg=[{k:DK[S.missing]?S.missing:'tzp',off:true}];S.reg=S.reg.filter(x=>DK[x.k]);if(!S.reg.length)S.reg=[{k:'tzp',off:true}];if(!DK[S.spec])S.spec='tzp';if(!VN[S.vn])S.vn='ab';
 tab();
 }
+
+// liên kết giữa hai công cụ: chỉ hiện trong APK và GitHub Pages
+try{(function(a){if(location.protocol==="file:"){a.href="abx.html";a.hidden=false}else if(/github\.io$/.test(location.hostname))a.hidden=false})(document.getElementById("toEmp"))}catch(e){}
 </script>
 <style>.credit{text-align:center;padding:26px 16px calc(28px + env(safe-area-inset-bottom));color:var(--mut)}
 .credit .ecg{display:block;width:132px;height:18px;margin:0 auto 10px;color:var(--acc,var(--strip));opacity:.85}
