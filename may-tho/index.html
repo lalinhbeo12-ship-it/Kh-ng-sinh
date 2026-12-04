@@ -85,6 +85,7 @@ body:not(.m1) .mini,body.p1vis .mini{display:none!important}
 #panel1{scroll-margin-top:70px}
 .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px 10px;flex-wrap:wrap}
 .ph h2{font-size:24px}
+.newc{margin-left:auto;border:1.5px solid var(--pri);background:none;color:var(--pri);font-weight:650;border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer;font-size:14px}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--ambbg);color:var(--amb)}
 .card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh)}
 .f{display:grid;gap:12px}
@@ -105,7 +106,7 @@ select{width:100%;height:48px;font-size:15px;padding:0 12px;border:1.5px solid v
 input:focus,select:focus{border-color:var(--pri);background:var(--card);outline:none}
 input.bad{border-color:var(--red);background:var(--redbg)}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:3px;gap:3px}
-.seg button{border:0;background:none;height:42px;border-radius:9px;cursor:pointer;font-weight:650;color:var(--mute)}
+.seg button{border:0;background:none;min-height:42px;line-height:1.2;padding:4px 6px;border-radius:9px;cursor:pointer;font-weight:650;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--pri);box-shadow:var(--sh)}
 .phs{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(9em,100%),1fr))}
 .phs button{display:flex;gap:8px;align-items:center;text-align:left;min-height:52px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-size:14px;font-weight:600;line-height:1.25}
@@ -129,7 +130,8 @@ details.more[open]{padding-bottom:12px}
 .err{color:var(--red);font-size:14px;margin:0}
 </style>
 <section class="view" id="v-cai-dat" aria-labelledby="t1">
-  <div class="ph"><h2 id="t1">Bệnh nhân X</h2><span class="pill" id="sampleNote">Ca mẫu — thay số liệu thật</span></div>
+  <div class="ph"><h2 id="t1">Bệnh nhân X</h2><span class="pill" id="sampleNote">Ca mẫu — thay số liệu thật</span><button type="button" class="newc" id="newCase">+ Ca mới</button></div>
+  <div class="note warn" id="idWarn" hidden style="margin:0 0 10px"></div>
   <div class="grid1">
     <form class="card f" id="caseForm" autocomplete="off">
       <div class="grp">
@@ -380,10 +382,77 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
 .wkey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:650;margin:2px 0 10px}
 .wkey i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .wq{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.45}.wq li{margin-bottom:6px}
+.mon{position:relative;background:#071014;border-radius:16px;padding:8px;margin-bottom:12px;box-shadow:var(--sh)}
+.mnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(3.1em,100%),1fr));gap:4px;margin-bottom:6px}
+.mnum div{background:#0e1d23;border-radius:8px;padding:4px 6px;line-height:1.15}
+.mnum span{display:block;font-size:10px;color:#8fb3c2;font-weight:650}
+.mnum b{font-size:17px;color:#eaf6fa;font-variant-numeric:tabular-nums}
+.mcv{position:relative;height:230px}
+.mcv canvas{display:block;width:100%;height:100%;border-radius:8px}
+.mcv i{position:absolute;left:6px;font-style:normal;font-size:10px;font-weight:700;margin-top:3px;pointer-events:none;opacity:.9}
+.mpp{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#eaf6fa;font-size:13px;cursor:pointer}
+.qbar{display:flex;justify-content:space-between;font-size:13px;font-weight:650;color:var(--mute);margin:0 2px 6px}
+.qprog{height:4px;background:var(--soft);border-radius:4px;overflow:hidden;margin-bottom:12px}.qprog i{display:block;height:100%;background:var(--pri)}
+.qcase{margin-bottom:12px}.qcase p{margin:6px 0 0;font-size:15px;line-height:1.5}
+.qq h3{margin-bottom:10px}
+.qopts{display:grid;gap:8px}
+.qopt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:15px;line-height:1.4;min-height:48px}
+.qopt b{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--soft);font-size:12px;color:var(--mute)}
+.qopt.ok{border-color:#1f9d6b;background:rgba(31,157,107,.12)}.qopt.ok b{background:#1f9d6b;color:#fff}
+.qopt.no{border-color:var(--red);background:var(--redbg)}.qopt.no b{background:var(--red);color:#fff}
+.qopt:disabled{cursor:default;color:inherit}
+.qfb{margin-top:12px;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}.qfb.g{background:rgba(31,157,107,.12)}.qfb.r{background:var(--redbg)}
+.qact{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.qact .wgo{margin:0}.qact .qnext{margin-left:auto}
+.qend{text-align:center}.qbig{font-size:44px;font-weight:800;color:var(--pri);line-height:1.1}
+.trule ol{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.5}.trule li{margin-bottom:6px}
+.tstep{display:grid;gap:3px;width:100%;text-align:left;border:0;cursor:pointer;margin-bottom:10px;font:inherit;color:inherit}
+.tstep .tw{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pri)}
+.tstep b{font-size:16px;line-height:1.3}.tstep small{font-size:13px;color:var(--mute);line-height:1.4}
+.tbar{display:block;height:4px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:6px}.tbar i{display:block;height:100%;background:var(--pri)}
+.tback{border:0;background:none;color:var(--pri);font-weight:650;font-size:15px;padding:6px 2px;cursor:pointer;min-height:40px}
+.tt{margin:2px 2px 10px;font-size:18px;line-height:1.3}
+.tlist{display:grid;gap:8px}
+.tli{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;cursor:pointer;font-size:15px;min-height:52px;color:inherit}
+.tli span{flex:1;line-height:1.35}.tli small{display:block;font-size:12px;color:var(--mute)}.tli b{color:var(--mute);font-size:18px}
+.tli.done b{color:#1f9d6b}
+.tbrief{font-size:14px;line-height:1.5;margin-bottom:12px}
+.tnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(4.4em,100%),1fr));gap:6px;margin:-4px 0 12px}
+.tnum div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 8px;line-height:1.2}
+.tnum span{display:block;font-size:11px;color:var(--mute);font-weight:650}.tnum b{font-size:18px;font-variant-numeric:tabular-nums}
+.tnum div.bad{border-color:var(--red);background:var(--redbg)}
+.tgoal ul{list-style:none;margin:6px 0 0;padding:0;font-size:14px;line-height:1.4}
+.tgoal li{position:relative;padding:5px 0 5px 28px}.tgoal li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.tgoal li.ok::before{background:#1f9d6b;border-color:#1f9d6b}.tgoal li.ok::after{content:"✓";position:absolute;left:4px;top:4px;color:#fff;font-size:12px;font-weight:800}
+.tgoal .wgo{margin:10px 0 0}.thint{font-size:14px;line-height:1.5;margin:8px 0 0;color:var(--mute)}
+.twin{margin-top:10px;background:rgba(31,157,107,.12);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}
+.tset .tmode{margin:8px 0 10px}
+.tctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.2em,100%),1fr));gap:8px}
+.tsp{border:1px solid var(--line);border-radius:12px;padding:6px 8px;display:grid;gap:2px}
+.tsp .lb{font-size:12px;color:var(--mute);font-weight:650}
+.tsp div{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.tsp button{flex:none;width:38px;height:38px;border-radius:10px;border:0;background:var(--soft);color:var(--ink);font-size:20px;font-weight:700;cursor:pointer}
+.tsp output{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;min-width:0}
+.tsp i{font-style:normal;font-size:11px;color:var(--mute);text-align:center}
+.tpend{font-size:13px;color:var(--pri);margin:8px 0 0}
+.tact{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.tact button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:40px;padding:0 12px;font-weight:600;font-size:14px;cursor:pointer}
+.tmsg{min-height:1.4em;font-size:14px;color:var(--pri);margin:6px 2px 10px;line-height:1.4}
+.tsig{padding:0;overflow:hidden}.tsig>summary{padding:12px 16px;font-weight:650;cursor:pointer}.tsigb{padding:0 16px 12px;font-size:14px;line-height:1.5}.tsigb p{margin:0}
+.tdeep{width:100%;margin:0 0 10px}
+#trainHost .mon{padding:6px}
+#trainHost .mcv{height:180px}
+.tstick{background:var(--bg);margin:0 -4px;padding:4px 4px 0}
+.tstick .tnum{grid-template-columns:repeat(auto-fit,minmax(min(3.9em,100%),1fr));gap:4px;margin:0 0 8px}.tstick .tnum div{padding:3px 6px}.tstick .tnum b{font-size:16px}
+@media (min-height:640px){.tstick{position:sticky;top:59px;z-index:5}}
+.tcd{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin:0 0 10px}.tcd i{display:block;height:100%;width:100%;background:var(--red);transition:width .05s linear}
+.gopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9em,100%),1fr));gap:8px;margin-top:8px}
+.gopts .qopt{justify-content:center;text-align:center}
 .eqm{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;margin-top:10px;overflow-wrap:anywhere}
 </style>
 <section class="view" id="v-song" aria-labelledby="t5">
   <div class="ph"><h2 id="t5">Đọc sóng máy thở</h2></div>
+  <div class="seg" id="wSeg" role="group" aria-label="Chế độ" style="margin-bottom:12px"><button type="button" data-w="lib" aria-pressed="true">Thư viện sóng</button><button type="button" data-w="train" aria-pressed="false">Luyện tập</button></div>
+  <div id="wLib">
   <div class="card">
     <h3>Cách đọc trong 5 câu hỏi</h3>
     <div class="wkey" style="margin-top:8px"><span><i style="background:#e3a008"></i>Áp lực</span><span><i style="background:#14a37f"></i>Lưu lượng</span><span><i style="background:#3b7bd8"></i>Thể tích</span></div>
@@ -400,6 +469,8 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
     <p class="wsrc" style="margin:8px 0 0" id="wIntroSrc"></p>
   </div>
   <div id="wavesHost"></div>
+  </div>
+  <div id="wTrain" hidden><div id="trainHost"></div></div>
 </section>
 <style>
 .src{padding-left:20px;font-size:14px;line-height:1.45}.src li{margin-bottom:8px}
@@ -436,7 +507,7 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
   <div class="cr-n">BSNT. Lã Hoàng Linh</div>
   <div class="cr-s">Chuyên ngành Hồi sức cấp cứu · VinUni</div>
   <div class="cr-p">Dự án cá nhân · cùng Claude (Anthropic)</div>
-  <div class="cr-v">Máy thở ED v0.9</div>
+  <div class="cr-v">Máy thở ED v1.2</div>
 </footer>
 </main>
 <button class="mini" id="mini" type="button" aria-label="Xem cài đặt gợi ý"></button>
@@ -450,7 +521,7 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
     <h2 id="dt">Trước khi dùng</h2>
     <p style="margin:0">App gợi ý cài đặt máy thở theo guideline và thử nghiệm đã trích dẫn. Đây là công cụ hỗ trợ quyết định và học tập, <b>không thay thế đánh giá lâm sàng</b>. Mọi con số cần bác sĩ kiểm tra lại trên bệnh nhân và trên máy.</p>
     <p style="margin:0;font-size:14px">Tác giả: <b>BSNT. Lã Hoàng Linh</b> · Chuyên ngành Hồi sức cấp cứu · VinUni</p>
-    <p style="margin:0;color:var(--mute);font-size:14px">Bản 0.9 — các quy tắc chưa được duyệt lâm sàng đầy đủ (xem tab Nguồn).</p>
+    <p style="margin:0;color:var(--mute);font-size:14px">Bản 1.2 — các quy tắc chưa được duyệt lâm sàng đầy đủ (xem tab Nguồn).</p>
     <button class="btn" id="discOk" type="button">Tôi hiểu</button>
   </div>
 </div>
@@ -468,6 +539,7 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
     ardsnet: { t: 'ARDSNet ARMA. NEJM 2000;342:1301–1308', u: 'https://pubmed.ncbi.nlm.nih.gov/10793162/' },
     alveoli: { t: 'ARDSNet ALVEOLI. NEJM 2004;351:327–336', u: 'https://pubmed.ncbi.nlm.nih.gov/15269312/' },
     ats2024: { t: 'ATS 2024 – Qadir et al. AJRCCM 2024;209:24–36', u: 'https://pubmed.ncbi.nlm.nih.gov/38032683/' },
+    esicm2020: { t: 'Robba et al. Thở máy ở tổn thương não cấp — đồng thuận ESICM. Intensive Care Med 2020;46:2397–2410', u: 'https://pubmed.ncbi.nlm.nih.gov/?term=Robba+mechanical+ventilation+acute+brain+injury+ESICM+consensus' },
     esicm2023: { t: 'ESICM 2023 – Grasselli et al. Intensive Care Med 2023;49:727–759', u: 'https://link.springer.com/doi/10.1007/s00134-023-07050-7' },
     globaldef: { t: 'Định nghĩa ARDS toàn cầu – Matthay et al. AJRCCM 2024;209:37–47', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10870872/' },
     proseva: { t: 'PROSEVA – Guérin et al. NEJM 2013;368:2159–2168', u: 'https://pubmed.ncbi.nlm.nih.gov/23688302/' },
@@ -554,8 +626,8 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
     if (retainer) {
       spo2 = [88, 92];
       const h = c.hco3 || (c.ph && c.paco2 ? hco3From(c.ph, c.paco2) : null);
-      if (h && h > 26) { const base = 40 + (h - 24) / 0.35; paco2 = [base - 5, base + 5]; paNote = `PaCO2 nền ước từ HCO3 ${r1(h)}: 40 + (HCO3 − 24) / 0,35 ≈ ${Math.round(base)} mmHg`; }
-      phText = 'PaCO2 về mức nền của bệnh nhân, pH 7,30–7,40; tránh kiềm hóa sau tăng CO2';
+      if (h && h > 26) { const base = 40 + (h - 24) / 0.35; paco2 = [base - 5, base + 5]; paNote = `PaCO2 nền ước từ HCO3 ${r1(h)}: 40 + (HCO3 − 24) / 0,35 ≈ ${Math.round(base)} mmHg`; phText = 'PaCO2 về mức nền của bệnh nhân, pH 7,30–7,40; tránh kiềm hóa sau tăng CO2'; }
+      else { paco2 = null; paNote = 'Chưa có HCO3 nền (nhập ở Module 1): chưa xác lập được PaCO2 đích — chỉnh thông khí theo pH 7,30–7,45, không kéo PaCO2 về 40'; phText = 'Chưa biết PaCO2 nền: chỉnh theo pH 7,30–7,45, không kéo PaCO2 về 40'; }
     }
     if (brain) {
       if (retainer) {
@@ -567,7 +639,8 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
     }
     if (c.pregnant) { paco2 = [30, 32]; spo2 = [Math.max(95, spo2[0]), Math.max(98, spo2[1])]; phText = 'Thai kỳ: PaCO2 30–32 mmHg'; conflict = null; }
     // Đích PaO2 tương ứng (dùng khi chưa có SpO2)
-    const pao2 = c.pheno === 'ards' ? [55, 80] : retainer && !brain ? [55, 75] : [60, 100];
+    const pao2 = brain && !retainer ? [80, 120] : c.pheno === 'ards' ? [55, 80] : retainer && !brain ? [55, 75] : [60, 100];
+    if (brain && !retainer) paNote = (paNote ? paNote + '. ' : '') + 'Tổn thương não cấp: PaO2 80–120 mmHg (ESICM 2020, bằng chứng hạn chế)';
     return { spo2, paco2, pao2, phText, paNote, conflict };
   }
 
@@ -624,7 +697,7 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
     const T = targets(c);
     why.targets = {
       text: `Đích SpO2 ${T.spo2[0]}–${T.spo2[1]}%. ` + (c.pheno === 'copd' || c.chronicCO2 ? 'Giữ CO2 mạn: SpO2 88–92% để tránh tăng CO2 do oxy. ' : '') + (c.pheno === 'normal' && c.postArrest ? 'Sau ngừng tim: tránh cả thiếu oxy và thừa oxy. ' : '') + (c.icp || c.pheno === 'tbi' ? 'CTSN: tránh SpO2 < 90% và tránh PaCO2 thấp kéo dài. ' : '') + (T.paNote ? T.paNote + '.' : ''),
-      src: c.pheno === 'tbi' || c.icp ? ['btf'] : c.pheno === 'normal' && c.postArrest ? ['erc2021'] : c.pheno === 'metab' ? ['winter'] : c.pheno === 'ards' ? ['ardsnet'] : ['ukrox']
+      src: c.pheno === 'tbi' || c.icp ? ['btf', 'esicm2020'] : c.pheno === 'normal' && c.postArrest ? ['erc2021'] : c.pheno === 'metab' ? ['winter'] : c.pheno === 'ards' ? ['ardsnet'] : ['ukrox']
     };
 
     const mv = vt * rr / 1000;
@@ -680,6 +753,11 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
 
   function flag(level, key, text) { return { level, key, text }; }
   const SET_LIM = { vt: [100, 1200], rr: [6, 35], peep: [0, 24], fio2: [0.21, 1], flow: [20, 120] };
+  /* Giới hạn dùng chung cho mọi tab: PEEP tối đa 24 (cuối bảng ARDSNet) ở ARDS, 20 ngoài ARDS */
+  function limFor(c, k) { const l = SET_LIM[k].slice(); if (k === 'peep' && c && c.pheno !== 'ards') l[1] = 20; return l; }
+  function capSet(c, k, v) { const l = limFor(c, k); return Math.min(l[1], Math.max(l[0], v)); }
+  /* Severinghaus: SpO2 dự kiến từ PaO2 (pH 7,40, 37 °C) */
+  function spo2FromPao2(p) { return 100 / (1 + 23400 / (p * p * p + 150 * p)); }
   const DIR_WORD = { vt: 'Vt', rr: 'RR', peep: 'PEEP', fio2: 'FiO2', flow: 'lưu lượng' };
 
   function reassess(c, s, m, opts) {
@@ -700,6 +778,7 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
     if (pplat !== null && pplat < peepTot) { out.data.push(`Pplat ${pplat} thấp hơn PEEP tổng ${peepTot}: không thể đúng về sinh lý. Đo lại (bệnh nhân tự thở, rò khí, chưa giữ đủ lâu). App bỏ qua Pplat này.`); pplat = null; }
     if (pplat !== null && has(m.ppeak) && pplat > m.ppeak) { out.data.push('Pplat lớn hơn Ppeak: đo lại. App bỏ qua Pplat này.'); pplat = null; }
     if (has(m.ph) && (m.ph < 6.9 || m.ph > 7.7)) out.data.push(`pH ${m.ph} rất cực đoan: kiểm tra lại mẫu khí máu (bọt khí, nhầm mẫu tĩnh mạch).`);
+    if (!has(m.ph) && !has(m.paco2)) out.missing.push('Chưa có khí máu (pH, PaCO2): chưa đánh giá được thông khí.');
     if (has(m.ph) !== has(m.paco2)) out.missing.push(has(m.ph) ? 'Có pH nhưng thiếu PaCO2: chưa chỉnh được thông khí.' : 'Có PaCO2 nhưng thiếu pH: chưa chỉnh được thông khí.');
     if (!has(m.spo2) && !has(m.pao2)) out.missing.push('Chưa có SpO2 hoặc PaO2: chưa đánh giá được oxy hóa.');
     if (!has(m.pplat) && !has(m.ppeak)) out.missing.push('Chưa có Ppeak/Pplat: chưa đánh giá được cơ học phổi.');
@@ -741,7 +820,7 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
       const item = { cat, lvl, text, why, src: src || [], change: null };
       if (change) {
         const keys = Object.keys(change).filter(k => Math.abs(change[k] - s[k]) > E9);
-        const bad = keys.filter(k => change[k] < SET_LIM[k][0] - E9 || change[k] > SET_LIM[k][1] + E9);
+        const bad = keys.filter(k => change[k] < limFor(c, k)[0] - E9 || change[k] > limFor(c, k)[1] + E9);
         const wrong = dir ? keys.filter(k => dir[k] && Math.sign(change[k] - s[k]) !== dir[k]) : [];
         const clash = keys.filter(k => touch.has(k) && dirOf[k] !== Math.sign(change[k] - s[k]));
         if (bad.length || wrong.length) {
@@ -749,8 +828,8 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
           out.sugg.push(item); return;
         }
         if (clash.length) { clash.forEach(k => out.conflict.push(`${DIR_WORD[k]}: một quy tắc muốn ${dirOf[k] > 0 ? 'tăng' : 'giảm'}, quy tắc khác muốn ${dirOf[k] > 0 ? 'giảm' : 'tăng'}`)); item.lvl = 'red'; item.text += ' (XUNG ĐỘT với gợi ý trước — không áp dụng.)'; out.sugg.push(item); return; }
-        if (!keys.length) { out.sugg.push(item); return; }
-        if (canChange(keys)) { keys.forEach(k => { N[k] = change[k]; touch.add(k); dirOf[k] = Math.sign(change[k] - s[k]); }); item.change = change; out.sugg.push(item); }
+        if (!keys.length) { item.lvl = 'info'; item.text += ' (Giá trị này trùng cài đặt hiện tại — không có thay đổi.)'; item.change = null; out.sugg.push(item); return; }
+        if (canChange(keys)) { keys.forEach(k => { const d = Math.sign(change[k] - s[k]); N[k] = touch.has(k) ? (d > 0 ? Math.max(N[k], change[k]) : Math.min(N[k], change[k])) : change[k]; touch.add(k); dirOf[k] = d; }); item.change = change; out.sugg.push(item); }
         else out.later.push(item);
       } else out.sugg.push(item);
     }
@@ -781,17 +860,27 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
         add('A', 'red', `Pplat ${pplat} > 30: giảm Vt xuống ${r1(vtN / W)} mL/kg (${vtN} mL)${rrTxt}.`, 'Pplat > 30 cmH2O làm tăng tổn thương phổi do máy thở. Giảm Vt từng bước 1 mL/kg, tối thiểu 4 mL/kg.', ['ardsnet'], ch, { vt: -1, rr: 1 });
       } else add('A', 'red', `Pplat ${pplat} > 30 mà Vt đã ≤ 4 mL/kg (${s.vt} mL): không giảm Vt thêm. Tìm nguyên nhân (Module 3: tràn khí, ống vào phế quản gốc, bẫy khí), xem driving pressure khi giảm PEEP 2, báo ICU.`, 'Dưới 4 mL/kg, giảm Vt thêm gây toan hô hấp nặng mà ít lợi; cần xử lý nguyên nhân làm phổi cứng.', ['ardsnet']);
     } else if (c.pheno === 'ards' && pplat !== null && pplat < 25 && vtKg < 5.95) {
-      const vtN = Math.min(round10(6 * W), round10((Math.floor(vtKg + E9) + 1) * W));
+      const vtN = Math.min(round10(6 * W), round10(s.vt + W));
       if (vtN > s.vt) add('A', 'info', `Pplat ${pplat} < 25 và Vt < 6 mL/kg: có thể tăng Vt lên ${r1(vtN / W)} mL/kg (${vtN} mL).`, 'Quy tắc ARDSNet: khi Pplat < 25 có thể nâng Vt về 6 mL/kg để giảm toan hô hấp và mất đồng bộ.', ['ardsnet'], { vt: vtN }, { vt: 1 });
     }
     if (has(M.dp) && M.dp > 15) add('A', 'warn', `Driving pressure ${M.dp} cmH2O > 15: xem lại Vt (còn dư địa nếu > 4 mL/kg) và đáp ứng của compliance khi đổi PEEP ± 2.`, 'Driving pressure cao liên quan tử vong trong ARDS, nhưng chiến lược nhắm driving pressure chưa chứng minh có lợi (STAMINA 2025): dùng để theo dõi, không phải đích cứng.', ['amato', 'stamina']);
     if (has(M.gap) && M.gap > 10) add('A', 'warn', `Ppeak − Pplat = ${M.gap} cmH2O: trở kháng đường thở tăng. Hút đờm, kiểm tra ống gập hoặc bị cắn, cân nhắc giãn phế quản.`, 'Chênh Ppeak − Pplat phản ánh áp lực để thắng trở kháng; bình thường < 10 cmH2O ở lưu lượng 60 L/phút.', ['hess']);
 
     // B. Oxy hóa — dùng SpO2 HOẶC PaO2
-    const lowS = has(m.spo2) && m.spo2 < T.spo2[0], lowP = has(m.pao2) && m.pao2 < T.pao2[0];
+    let disc = null;
+    if (has(m.spo2) && has(m.pao2)) {
+      const ex = spo2FromPao2(m.pao2);
+      if (ex - m.spo2 > 5 || (m.spo2 - ex > 5 && m.pao2 < 70)) disc = `SpO2 ${m.spo2}% và PaO2 ${m.pao2} mmHg không khớp nhau (PaO2 này tương ứng SpO2 ≈ ${Math.round(ex)}%)`;
+    }
+    if (disc) {
+      out.missing.push(disc + ': chưa chỉnh oxy hóa.');
+      add('B', 'warn', `${disc}. Chưa chỉnh FiO2/PEEP: kiểm tra đầu dò SpO2 (tưới máu, vị trí, sóng), thời điểm lấy khí máu so với lúc đọc SpO2, mẫu có phải động mạch, CO-oximetry nếu nghi CO/MetHb; rồi nhập lại.`, 'Đường cong phân ly oxy (Severinghaus, giả định pH 7,40 và 37 °C) cho phép ước SpO2 từ PaO2. Lệch > 5% gợi ý sai số đo, khác thời điểm hoặc hemoglobin bất thường; chỉnh máy theo số sai có thể gây hại.', ['hess']);
+    }
+    const lowS = !disc && has(m.spo2) && m.spo2 < T.spo2[0], lowP = !disc && has(m.pao2) && m.pao2 < T.pao2[0];
     const oxLow = lowS || lowP;
-    const oxHigh = !oxLow && (has(m.spo2) ? m.spo2 > T.spo2[1] : (has(m.pao2) && m.pao2 > T.pao2[1]));
-    const oxTxt = [lowS || (has(m.spo2) && oxHigh) ? `SpO2 ${m.spo2}%` : '', lowP || (!has(m.spo2) && has(m.pao2) && oxHigh) ? `PaO2 ${m.pao2} mmHg` : ''].filter(Boolean).join(', ');
+    const hiS = has(m.spo2) && m.spo2 > T.spo2[1], hiP = has(m.pao2) && m.pao2 > T.pao2[1];
+    const oxHigh = !disc && !oxLow && (hiS || hiP);
+    const oxTxt = [lowS || (oxHigh && hiS) ? `SpO2 ${m.spo2}%` : '', lowP || (oxHigh && hiP) ? `PaO2 ${m.pao2} mmHg` : ''].filter(Boolean).join(', ');
     const oxGoal = `SpO2 ${T.spo2[0]}–${T.spo2[1]}% / PaO2 ${T.pao2[0]}–${T.pao2[1]} mmHg`;
     if (oxLow) {
       if (opts.acute) add('B', 'red', 'Tụt oxy cấp: làm Bước 0 (DOPES) ở Module 3 trước khi chỉnh máy.', 'Tụt SpO2 đột ngột thường do ống, đờm, tràn khí hoặc thiết bị, không phải do cài đặt.', ['owens']);
@@ -803,11 +892,11 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
           : `${oxTxt} dưới đích (${oxGoal}): lên ${st.kind === 'within' ? 'trong cùng bước' : 'một bước'} bảng PEEP ${tn}: FiO2 ${fF(st.fio2)}, PEEP ${st.peep}.`;
         add('B', st.kind === 'end' ? 'red' : 'warn', txt, 'Chỉnh FiO2 và PEEP theo cặp trong bảng ARDSNet; bước có khoảng (ví dụ FiO2 1,0 với PEEP 18–24) được đi hết khoảng trước. Khi đi lên không bao giờ hạ FiO2. ' + (tabName === 'high' ? 'Bảng cao được ATS 2024 gợi ý cho ARDS vừa–nặng; ESICM 2023 không khuyến cáo bảng nào.' : 'Bảng thấp dùng khi P/F > 200.'), tabName === 'high' ? ['alveoli', 'ats2024', 'esicm2023'] : ['ardsnet'], st.kind === 'end' ? null : { fio2: st.fio2, peep: st.peep }, { fio2: 1, peep: 1 });
       } else if (s.fio2 >= 1 - E9) {
-        const canPeep = !p.obstr && s.peep < 20;
-        add('B', 'red', `${oxTxt} dưới đích dù FiO2 đã 1,0: không còn tăng FiO2 được. Làm Bước 0 (DOPES), kiểm tra đầu dò và khí máu.` + (canPeep ? ` Nếu HA ổn: tăng PEEP lên ${s.peep + 2}.` : p.obstr ? ' Bệnh tắc nghẽn: chỉ tăng PEEP khi đã đo auto-PEEP.' : ` PEEP đã ${s.peep}: không tăng tự động (trần 20 ngoài ARDS), nghĩ tới ARDS và báo ICU.`), 'Thiếu oxy khi đã FiO2 1,0 gợi ý shunt lớn hoặc nguyên nhân cơ học (ống, tràn khí, xẹp phổi).', ['owens', 'hess'], canPeep ? { peep: s.peep + 2 } : null, { peep: 1 });
+        const peepN = capSet(c, 'peep', s.peep + 2), canPeep = !p.obstr && peepN > s.peep;
+        add('B', 'red', `${oxTxt} dưới đích dù FiO2 đã 1,0: không còn tăng FiO2 được. Làm Bước 0 (DOPES), kiểm tra đầu dò và khí máu.` + (canPeep ? ` Nếu HA ổn: tăng PEEP lên ${peepN}.` : p.obstr ? ' Bệnh tắc nghẽn: chỉ tăng PEEP khi đã đo auto-PEEP.' : ` PEEP đã ${s.peep}: không tăng tự động (trần 20 ngoài ARDS), nghĩ tới ARDS và báo ICU.`), 'Thiếu oxy khi đã FiO2 1,0 gợi ý shunt lớn hoặc nguyên nhân cơ học (ống, tràn khí, xẹp phổi).', ['owens', 'hess'], canPeep ? { peep: peepN } : null, { peep: 1 });
       } else {
         const ch = { fio2: Math.min(1, r1(s.fio2 + 0.1)) };
-        if (s.fio2 > 0.6 && !p.obstr && s.peep < 20) ch.peep = s.peep + 2;
+        if (s.fio2 > 0.6 && !p.obstr && capSet(c, 'peep', s.peep + 2) > s.peep) ch.peep = capSet(c, 'peep', s.peep + 2);
         add('B', 'warn', `${oxTxt} dưới đích (${oxGoal}): tăng FiO2 lên ${fF(ch.fio2)}` + (ch.peep ? `, tăng PEEP lên ${ch.peep}.` : '.'), 'Ngoài ARDS, tăng FiO2 trước; thêm PEEP khi FiO2 đã > 0,6 (tối đa 20 trong app). Bệnh tắc nghẽn: không tăng PEEP khi chưa biết auto-PEEP.', ['hess'], ch, { fio2: 1, peep: 1 });
       }
     } else if (oxHigh) {
@@ -827,12 +916,12 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
     if (has(m.ph) && has(m.paco2)) {
       const rrFor = target => clamp(Math.round(s.rr * m.paco2 / target), 6, 35);
       if (T.conflict) add('C', 'warn', T.conflict, 'ESICM 2020: tổn thương não cấp nhắm PaCO2 35–45; bệnh nhân giữ CO2 mạn có PaCO2 nền cao. Hai đích không đồng thời thỏa được nên cần quyết định lâm sàng.', ['btf']);
-      else if (c.pheno === 'ards') {
+      else if (c.pheno === 'ards' && !T.paco2) {
+        const metNote = m.paco2 < 25 ? ` PaCO2 ${m.paco2} đã < 25: toan chủ yếu do chuyển hóa — điều trị nguyên nhân; tăng thông khí có thể ít hiệu quả.` : '';
         if (m.ph < 7.15) {
-          if (m.paco2 < 25) add('C', 'red', `pH ${m.ph} với PaCO2 ${m.paco2} < 25: toan chủ yếu do chuyển hóa — tăng RR không giúp thêm. Điều trị nguyên nhân, cân nhắc NaHCO3.`, 'ARDSNet chỉ tăng RR khi PaCO2 ≥ 25.', ['ardsnet']);
-          else if (blockUp) add('C', 'red', `pH ${m.ph} < 7,15 nhưng còn bẫy khí (auto-PEEP ${ap}): không tăng RR. Xử trí bẫy khí trước, cân nhắc NaHCO3.`, 'Tăng RR khi có bẫy khí làm auto-PEEP nặng hơn.', ['ardsnet', 'hess']);
-          else if (s.rr < 35) add('C', 'red', `pH ${m.ph} < 7,15: tăng RR lên 35; cân nhắc NaHCO3.`, 'Quy tắc ARDSNet cho toan nặng: tăng RR đến 35 trước, sau đó mới tăng Vt 1 mL/kg.', ['ardsnet'], { rr: 35 }, { rr: 1 });
-          else if (vtKg < 7.95) { const vtN = Math.min(round10(8 * W), round10((Math.floor(vtKg + E9) + 1) * W)); add('C', 'red', `pH ${m.ph} < 7,15 dù RR đã 35: tăng Vt lên ${vtN} mL (${r1(vtN / W)} mL/kg) dù Pplat có thể > 30; cân nhắc NaHCO3.`, 'Quy tắc ARDSNet: khi RR đã 35 có thể tăng Vt 1 mL/kg, tối đa 8 mL/kg.', ['ardsnet'], { vt: vtN }, { vt: 1 }); }
+          if (blockUp) add('C', 'red', `pH ${m.ph} < 7,15 nhưng còn bẫy khí (auto-PEEP ${ap}): không tăng RR. Xử trí bẫy khí trước, cân nhắc NaHCO3.`, 'Tăng RR khi có bẫy khí làm auto-PEEP nặng hơn.', ['ardsnet', 'hess']);
+          else if (s.rr < 35) add('C', 'red', `pH ${m.ph} < 7,15: tăng RR lên 35; cân nhắc NaHCO3.` + metNote, 'Thẻ ARDSNet, nhánh pH < 7,15: tăng RR đến 35 (điều kiện dừng PaCO2 < 25 chỉ thuộc nhánh pH 7,15–7,30). Nếu pH vẫn < 7,15 mới tăng Vt từng 1 mL/kg (có thể vượt Pplat 30).', ['ardsnet'], { rr: 35 }, { rr: 1 });
+          else if (vtKg < 7.95) { const vtN = Math.min(round10(8 * W), round10(s.vt + W)); add('C', 'red', `pH ${m.ph} < 7,15 dù RR đã 35: tăng Vt từ ${s.vt} lên ${vtN} mL (${r1(vtN / W)} mL/kg, +1 mL/kg) dù Pplat có thể > 30; cân nhắc NaHCO3.` + metNote, 'Quy tắc ARDSNet: khi RR đã 35 có thể tăng Vt 1 mL/kg, tối đa 8 mL/kg.', ['ardsnet'], { vt: vtN }, { vt: 1 }); }
           else add('C', 'red', `pH ${m.ph} < 7,15 dù RR 35 và Vt ≥ 8 mL/kg: không tăng thêm. Cân nhắc NaHCO3, lọc máu, báo ICU.`, 'Đã hết các bước thông khí của ARDSNet.', ['ardsnet']);
         } else if (m.ph < 7.30) {
           if (m.paco2 < 25) add('C', 'info', `pH ${m.ph} nhưng PaCO2 ${m.paco2} < 25: theo ARDSNet dừng tăng RR. Toan chủ yếu do chuyển hóa — điều trị nguyên nhân.`, 'ARDSNet: tăng RR cho đến khi pH > 7,30 hoặc PaCO2 < 25.', ['ardsnet']);
@@ -852,15 +941,21 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
         let tgt = null, why = '';
         if (c.pheno === 'metab') { const w = 1.5 * hco3 + 8; if (m.paco2 > w + 2) { tgt = w; why = `Winter: PaCO2 đích ≈ ${r1(w)} mmHg với HCO3 ${r1(hco3)}.`; } }
         else if (T.paco2 && (m.paco2 < T.paco2[0] || m.paco2 > T.paco2[1])) { tgt = (T.paco2[0] + T.paco2[1]) / 2; why = `PaCO2 đích ${Math.round(T.paco2[0])}–${Math.round(T.paco2[1])} mmHg.`; }
-        else if (!T.paco2 && c.pheno === 'copd' && m.ph > 7.45) { tgt = paco2ForPh(7.38, hco3); why = 'pH > 7,45 ở COPD: nguy cơ kiềm hóa sau tăng CO2; đưa PaCO2 về mức cho pH ≈ 7,38.'; }
-        else if (!T.paco2 && c.pheno === 'copd' && m.ph < 7.30) { tgt = paco2ForPh(7.32, hco3); why = 'COPD chưa biết PaCO2 nền: đưa pH về ≥ 7,30 thay vì kéo PaCO2 về 40.'; }
+        else if (!T.paco2 && (c.pheno === 'copd' || c.chronicCO2) && m.ph > 7.45) { tgt = paco2ForPh(7.38, hco3); why = 'Đích đã xác lập: chưa biết PaCO2 nền nên chỉnh theo pH. pH > 7,45 ở người giữ CO2 mạn: nguy cơ kiềm hóa sau tăng CO2; đưa PaCO2 về mức cho pH ≈ 7,38.'; }
+        else if (!T.paco2 && (c.pheno === 'copd' || c.chronicCO2) && m.ph < 7.30) { tgt = paco2ForPh(7.32, hco3); why = 'Đích đã xác lập: chưa biết PaCO2 nền nên chỉnh theo pH — đưa pH về ≥ 7,30 thay vì kéo PaCO2 về 40.'; }
+        else if (!T.paco2 && (c.pheno === 'copd' || c.chronicCO2)) add('C', 'info', `pH ${m.ph} trong khoảng 7,30–7,45: giữ RR. Chưa biết PaCO2 nền nên app không nhắm PaCO2 ${m.paco2} về 40.`, 'Người giữ CO2 mạn có HCO3 bù cao; kéo PaCO2 về 40 gây kiềm chuyển hóa. Nhập HCO3 nền ở Module 1 để app tính PaCO2 nền.', ['hess']);
         else if (c.pheno === 'asthma' && m.ph < 7.20) { tgt = paco2ForPh(7.22, hco3); why = 'Hen: chấp nhận pH ≥ 7,20; chỉ tăng RR khi không có bẫy khí.'; }
         if (tgt) {
-          const rrN = rrFor(tgt);
+          const rrRaw = Math.round(s.rr * m.paco2 / tgt), rrN = rrFor(tgt);
           if (rrN > s.rr && blockUp) add('C', 'warn', `PaCO2 ${m.paco2} cao nhưng còn bẫy khí (auto-PEEP ${ap}): KHÔNG tăng RR; chấp nhận tăng CO2, xử lý bẫy khí trước.`, 'Tăng RR khi có bẫy khí làm auto-PEEP nặng hơn, có thể gây tụt HA và tràn khí.', ['hess', 'owens']);
-          else if (rrN > s.rr && s.rr >= 35) {
-            if (c.pheno === 'metab' && vtKg < 7.95) { const vtN = Math.min(round10(8 * W), round10(s.vt + W)); add('C', 'warn', `PaCO2 ${m.paco2} cao hơn đích, RR đã 35: tăng Vt lên ${vtN} mL trong giới hạn Pplat ≤ 30.`, why, ['winter'], { vt: vtN }, { vt: 1 }); }
-            else add('C', 'warn', `PaCO2 ${m.paco2} cao hơn đích nhưng RR đã 35: không tăng thêm.`, why, ['hess']);
+          else if (rrRaw > s.rr && s.rr >= 35) {
+            const lim = `PaCO2 ${m.paco2} cao hơn đích (${why.replace(/\.$/, '')}) nhưng RR đã ở mức tối đa 35 của app.`;
+            const extra = ' Cân nhắc giảm khoảng chết (bỏ HME, ống nối thừa), kiểm tra auto-PEEP, điều trị nguyên nhân / NaHCO3, báo ICU.';
+            if (c.pheno === 'ards') add('C', 'warn', lim + ' ARDS: không tăng Vt khi pH ≥ 7,15.' + extra, why, ['ardsnet']);
+            else if (vtKg >= 7.95) add('C', 'warn', lim + ' Vt đã ≈ 8 mL/kg: không tăng thêm.' + extra, why, ['hess']);
+            else if (pplat === null) add('C', 'warn', lim + ' Có thể tăng Vt (tối đa 8 mL/kg) nếu Pplat ≤ 30 — đo Pplat trước khi tăng.' + extra, why, ['hess']);
+            else if (pplat > 28) add('C', 'warn', lim + ` Pplat ${pplat} đã sát 30: không tăng Vt.` + extra, why, ['hess']);
+            else { const vtN = Math.min(round10(8 * W), round10(s.vt + W)); add('C', 'warn', lim + ` Pplat ${pplat} còn dư địa: tăng Vt từ ${s.vt} lên ${vtN} mL (${r1(vtN / W)} mL/kg), đo lại Pplat sau 5–10 phút.` + extra, why, c.pheno === 'metab' ? ['winter'] : ['hess'], { vt: vtN }, { vt: 1 }); }
           } else if (rrN !== s.rr) add('C', rrN > s.rr ? 'warn' : 'info', `PaCO2 ${m.paco2}: ${rrN > s.rr ? 'tăng RR lên' : 'giảm RR xuống'} ${rrN}.`, `${why} RR mới = ${s.rr} × ${m.paco2} / ${r1(tgt)} (giả định Vt và khoảng chết không đổi).`, c.pheno === 'metab' ? ['winter'] : c.icp || c.pheno === 'tbi' ? ['btf'] : ['hess'], { rr: rrN }, { rr: Math.sign(rrN - s.rr) });
         }
       }
@@ -872,11 +967,13 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
       else if (out.missing.length) out.sugg.push({ cat: '', lvl: 'info', text: 'Các số đo đã nhập trong đích, nhưng chưa đánh giá đủ: ' + out.missing.join(' '), why: '', src: [] });
       else out.sugg.push({ cat: '', lvl: 'ok', text: 'Cơ học, oxy hóa và thông khí đều trong đích. Giữ cài đặt, đánh giá lại khi lâm sàng thay đổi.', why: '', src: [] });
     }
+    /* Gộp: một thông số chỉ có một giá trị cuối cùng */
+    out.sugg.forEach(it => { if (!it.change) return; Object.keys(it.change).forEach(k => { if (touch.has(k) && Math.abs(it.change[k] - N[k]) > E9) { it.text += ` (Gộp với quy tắc khác: ${DIR_WORD[k]} cuối cùng ${k === 'fio2' ? fF(N[k]) : N[k]}.)`; it.change = Object.assign({}, it.change, { [k]: N[k] }); } }); });
     out.changed = [...touch];
     out.next.vtKg = r1(out.next.vt / W);
     return out;
   }
-  const API = { fF, SOURCES, PHENO, TABLE_LOW, TABLE_HIGH, pbw, hco3From, paco2ForPh, validate, targets, initial, reassess, tableStep };
+  const API = { fF, SOURCES, PHENO, TABLE_LOW, TABLE_HIGH, pbw, hco3From, paco2ForPh, validate, targets, initial, reassess, tableStep, limFor, capSet, spo2FromPao2 };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.VentEngine = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
@@ -894,7 +991,7 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
     const eff = p.efforts.slice();
     const auto = p.auto.slice();
     let V = 0, Vd = 0, Vdel = 0, ph = 'exp', ts = -99, te = -p.lock, last = -99, peak = 0;
-    const out = { t: [], p: [], f: [], v: [], starts: [] };
+    const out = { t: [], p: [], f: [], v: [], starts: [], ends: [] };
     const pm = t => { let s = 0; for (const e of eff) { if (t >= e.t && t <= e.t + e.d) s += e.a * Math.sin(Math.PI * (t - e.t) / e.d); } return s; };
     const start = (t, who) => { ph = 'insp'; ts = t; last = who === 'time' ? t : t; Vdel = 0; peak = 0; if (!(t - te < 0.35 && out.starts.length && te > out.starts[out.starts.length - 1].t)) Vd = 0; out.starts.push({ t, who }); if (p.entrain && who !== 'pt') eff.push({ t: t + p.entrain.delay, a: p.entrain.a, d: p.entrain.d }); };
     const period = 60 / p.rr;
@@ -915,19 +1012,19 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
           F = p.flowShape === 'dec' ? p.flow * 2 * (1 - (t - ts) / (ti * 2) * 1) * 0.75 : p.flow;
           Paw = p.PEEP + p.R * F + Pel(V) - Pm;
           Vdel += F * p.dt;
-          if (Vdel >= p.Vt) { if (p.pause > 0) { ph = 'pause'; ts = t; } else { ph = 'exp'; te = t; } }
+          if (Vdel >= p.Vt) { if (p.pause > 0) { ph = 'pause'; ts = t; } else { ph = 'exp'; te = t; out.ends.push(t); } }
         } else {
           const Pset = p.PEEP + p.Pi * Math.min(1, (t - ts) / p.rise);
           F = (Pset + Pm - p.PEEP - Pel(V)) / p.R;
           Paw = Pset + (p.mode === 'PS' && Pm < 0 ? -Pm * 0.45 : 0);
           if (F > peak) peak = F;
           const el = t - ts;
-          if (p.mode === 'PC' && el >= p.Ti) { ph = 'exp'; te = t; }
-          if (p.mode === 'PS' && el > 0.12 && (F < p.cyc * peak || el > 3)) { ph = 'exp'; te = t; }
+          if (p.mode === 'PC' && el >= p.Ti) { ph = 'exp'; te = t; out.ends.push(t); }
+          if (p.mode === 'PS' && el > 0.12 && (F < p.cyc * peak || el > 3)) { ph = 'exp'; te = t; out.ends.push(t); }
         }
       } else if (ph === 'pause') {
         F = 0; Paw = p.PEEP + Pel(V) - Pm;
-        if (t - ts >= p.pause) { ph = 'exp'; te = t; }
+        if (t - ts >= p.pause) { ph = 'exp'; te = t; out.ends.push(t); }
       }
       if (ph === 'exp' && Paw === undefined) { Paw = p.PEEP - 0.25 * Math.max(0, Pm); if (F === undefined) F = (Pm - Pel(V)) / Rex; }
       if (ph === 'exp' && F === undefined) F = (Pm - Pel(V)) / Rex;
@@ -1083,7 +1180,599 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
       setTimeout(() => { const a = document.querySelector(`[data-a="${b.dataset.alarm}"]`); if (a) { a.click(); a.scrollIntoView({ block: 'center' }); } }, 40);
     });
   }
-  window.VentWaves = { sim, draw, GROUPS, mount };
+  window.VentWaves = { sim, draw, GROUPS, mount, COL };
+})();
+</script>
+<script>/* Máy thở ED — Lõi mô phỏng thời gian thực cho chế độ Luyện tập.
+   Phương trình chuyển động: Paw + Pmus = R·F + Pel(Vabs); Vabs là thể tích trên FRC ở ZEEP. */
+(function (root) {
+  'use strict';
+  const DEF = { mode: 'VC', vt: 450, flow: 50, rr: 15, peep: 5, pause: 0, pi: 15, ti: 1.0, ps: 10, cyc: 25, trig: 2 };
+  const LIM = { vt: [200, 900, 10], flow: [20, 120, 5], rr: [4, 40, 1], peep: [0, 24, 1], pause: [0, 1, 0.1], pi: [4, 40, 1], ti: [0.4, 2.5, 0.1], ps: [0, 30, 1], cyc: [5, 80, 5], trig: [0.5, 10, 0.5] };
+
+  function makeLung(L) {
+    if (L.type === 'sig') {
+      const { Vmax, c, d } = L;
+      return { Pel: V => { const x = Math.min(Math.max(V, 1e-4), Vmax * 0.995); return c - d * Math.log(Vmax / x - 1); }, V0: P => Vmax / (1 + Math.exp(-(P - c) / d)) };
+    }
+    return { Pel: V => V / L.C, V0: P => Math.max(0, P) * L.C };
+  }
+
+  class Sim {
+    constructor(scn, over) {
+      this.scn = scn;
+      this.pt = JSON.parse(JSON.stringify(scn.pt));
+      this.set = Object.assign({}, DEF, scn.set, over || {});
+      this.pend = null;
+      this.lung = makeLung(this.pt.lung);
+      this.R = this.pt.R; this.noise = this.pt.noise || 0; this.osc = this.pt.osc || 0; this.leak = this.pt.leak || 0;
+      this.t = 0; this.V = this.lung.V0(this.set.peep);
+      this.ph = 'exp'; this.tp = 0; this.te = -1; this.next = 0.4;
+      this.Vd = 0; this.Vdel = 0; this.peak = 0; this.cur = null; this.breaths = [];
+      this.ent = []; this.inst = []; this.ineff = []; this.autoTrig = [];
+      this.ihold = false; this.ehold = false; this.meas = {}; this.disc = 0; this.discT = 0;
+      this.map = this.pt.hemo ? this.pt.hemo.base : null;
+      this.setT = 0; this.discEnd = 0; this.lastStart = -9; this.lock = this.pt.lock || 0.3; this.msg = null; this.ver = 0;
+    }
+    refT() { return Math.max(this.setT, this.discEnd); }
+    /* Phép đo giữ máy chỉ còn giá trị nếu đo sau lần đổi cài đặt/can thiệp gần nhất */
+    fresh(k) { const T = k === 'pplat' ? this.meas.pplatT : this.meas.ptotT; return T !== undefined && T >= this.refT() && !this.pend && !this.disc; }
+    /* Kiểm tra Ti có vừa chu kỳ: thở ra ≥ 0,5 s và I:E không đảo quá 4:1 (giới hạn thường gặp của máy) */
+    tiCheck(p) {
+      const s = Object.assign({}, this.set, this.pend || {}, p || {});
+      if (s.mode === 'PS') return null;
+      const ti = s.mode === 'VC' ? s.vt / 1000 / (s.flow / 60) + s.pause : s.ti, per = 60 / s.rr;
+      const te = per - ti;
+      return (te < 0.5 || ti / te > 4) ? { ti, per, rr: s.rr } : null;
+    }
+    Rex() { return this.R * (this.pt.rexF || 1); }
+    apply(p) { this.pend = Object.assign({}, this.pend || {}, p); this.ver++; }
+    effective() { return Object.assign({}, this.set, this.pend || {}); }
+    pmus(t) {
+      let s = 0;
+      const E = this.pt.eff;
+      if (E) for (const e of E.list) {
+        const k = Math.floor((t - e.t) / E.per); if (k < 0) continue;
+        const x = t - (e.t + k * E.per);
+        if (x >= 0 && x <= e.d) s += e.a * Math.sin(Math.PI * x / e.d) * (this.pt.drive || 1);
+      }
+      for (const e of this.ent) if (t >= e.t && t <= e.t + e.d) s += e.a * Math.sin(Math.PI * (t - e.t) / e.d);
+      return s;
+    }
+    oscF(t) { return this.osc ? this.osc * Math.sin(2 * Math.PI * 1.25 * t) : 0; }
+    trackEfforts(t, dt) {
+      const E = this.pt.eff; if (!E) return;
+      for (const e of E.list) {
+        if (e.a <= 0) continue;
+        const k = Math.floor((t - e.t) / E.per); if (k < 0) continue;
+        const st = e.t + k * E.per, pk = st + e.d / 2, en = st + e.d;
+        if (t >= pk && t - dt < pk) this.inst.push({ st, en, ph: this.ph });
+      }
+      while (this.inst.length && this.inst[0].en <= t) {
+        const I = this.inst.shift();
+        const trig = this.lastStart >= I.st - 0.05 && this.lastStart <= I.en;
+        if (I.ph === 'exp' && !trig && !this.disc) this.ineff.push(I.st);
+      }
+      this.ineff = this.ineff.filter(x => x > t - 30);
+    }
+    closeBreath(t) {
+      const b = this.cur; if (!b) return;
+      b.dur = t - b.t0;
+      if (b.si.length > 12) b.SI = fitSI(b.si);
+      delete b.si;
+      this.breaths.push(b); if (this.breaths.length > 60) this.breaths.shift();
+      this.cur = null;
+    }
+    start(t, who) {
+      const prev = this.cur;
+      const stacked = !!(prev && this.te > prev.t0 && t - this.te < 0.35);
+      this.closeBreath(t);
+      if (this.pend) { this.set = Object.assign({}, this.set, this.pend); this.pend = null; this.setT = t; }
+      const s = this.set;
+      if (!stacked) this.Vd = 0;
+      this.ph = 'insp'; this.tp = t; this.Vdel = 0; this.peak = 0; this.lastStart = t;
+      this.next = t + (s.mode === 'PS' ? 20 : 60 / s.rr);
+      const ape = this.lung.Pel(this.V) - s.peep;
+      this.cur = { t0: t, who, mode: s.mode, pk: -1e9, vti: 0, vte: 0, vmax: 0, stacked, scoopRef: null, scoop: false, spike: false, early: false, late: false, si: [], plat: null, autopeep: ape, pset: null };
+      if (who === 'auto') this.autoTrig.push(t);
+      this.autoTrig = this.autoTrig.filter(x => x > t - 30);
+      if (this.pt.entrain && who !== 'pt') { const E = this.pt.entrain; this.ent.push({ t: t + E.delay, a: E.a, d: E.d }); this.ent = this.ent.filter(e => e.t + e.d > t - 1); }
+      if (this.map !== null) this.updMap(ape);
+    }
+    updMap(ape) { const h = this.pt.hemo; const target = h.base - h.k * Math.max(0, ape - 2); this.map += (target - this.map) * 0.35; }
+    toExp(t, Pm) {
+      if (this.cur) { this.cur.plEnd = this.lung.Pel(this.V); if (Pm > 2.5) this.cur.early = true; }
+      this.ph = 'exp'; this.te = t;
+    }
+    step(dt) {
+      const s = this.set, t = this.t, Pm = this.pmus(t), Pel = this.lung.Pel(this.V);
+      let F = 0, Paw = 0;
+      if (this.disc > 0) {
+        Paw = 0; F = (Pm - Pel) / this.Rex();
+        this.disc -= dt;
+        if (this.map !== null) { const h = this.pt.hemo; const tg = h.base - h.k * Math.max(0, Pel - 2); this.map += (tg - this.map) * dt * 0.5; }
+        if (this.disc <= 0) { this.disc = 0; this.discEnd = t; this.ph = 'exp'; this.te = t; this.next = t + 0.2; this.msg = 'Đã nối lại máy.'; }
+      } else if (this.ph === 'exp') {
+        F = (s.peep + Pm - Pel) / this.Rex();
+        Paw = s.peep - 0.25 * Math.max(0, Pm);
+        const Fm = F + this.oscF(t);
+        if (this.ehold && t >= this.next && s.mode !== 'PS') { this.ph = 'ehold'; this.tp = t; this.closeBreath(t); F = 0; Paw = Pel - Pm; }
+        else if (t - this.te > this.lock && Fm > s.trig / 60) this.start(t, Pm > 0.05 ? 'pt' : 'auto');
+        else if (t >= this.next) this.start(t, 'time');
+      } else if (this.ph === 'ehold') {
+        F = 0; Paw = Pel - Pm;
+        if (t - this.tp >= 2) { this.meas.ptot = Paw; this.meas.ape = Paw - s.peep; this.meas.apeT = t; this.meas.ptotT = t; this.ehold = false; this.msg = 'Giữ thở ra: PEEP tổng ' + r1(Paw) + ' → auto-PEEP ' + r1(Paw - s.peep) + ' cmH2O.'; this.start(t, 'time'); }
+      }
+      if (!this.disc && this.ph === 'insp') {
+        const el = t - this.tp, b = this.cur;
+        if (s.mode === 'VC') {
+          F = s.flow / 60; Paw = this.R * F + Pel - Pm;
+          if (el >= 0.06 && b.scoopRef === null) b.scoopRef = Paw;
+          if (b.scoopRef !== null && el > 0.15 && Paw < b.scoopRef - 1.5) b.scoop = true;
+          if (el >= 0.05 && !this.pt.eff && !this.pt.entrain) b.si.push([el, Paw]);
+          this.Vdel += F * dt;
+          if (this.Vdel >= s.vt / 1000) { if (s.pause > 0 || this.ihold) { this.ph = 'pause'; this.tp = t; } else this.toExp(t, Pm); }
+        } else {
+          const Pi = s.mode === 'PC' ? s.pi : s.ps;
+          const Pset = s.peep + Pi * Math.min(1, el / 0.08); b.pset = s.peep + Pi;
+          F = (Pset + Pm - Pel) / this.R;
+          Paw = Pset + (s.mode === 'PS' && Pm < 0 ? -Pm * 0.45 : 0);
+          if (Paw > s.peep + Pi + 1.5) b.spike = true;
+          if (Pm < -1) b.late = true;
+          if (F > this.peak) this.peak = F;
+          if (s.mode === 'PC' && el >= s.ti) { if (this.ihold) { this.ph = 'pause'; this.tp = t; } else this.toExp(t, Pm); }
+          if (s.mode === 'PS' && el > 0.12 && (F < s.cyc / 100 * this.peak || el > 3)) this.toExp(t, Pm);
+        }
+      } else if (!this.disc && this.ph === 'pause') {
+        F = 0; Paw = Pel - Pm;
+        const dur = this.ihold ? 2 : s.pause;
+        if (t - this.tp >= dur) {
+          if (this.cur) this.cur.plat = Paw;
+          if (this.ihold) { const ptot = this.fresh('ptot') ? this.meas.ptot : s.peep; this.meas.pplat = Paw; this.meas.pplatT = t; this.meas.dp = Paw - ptot; this.ihold = false; this.msg = 'Giữ hít vào: Pplat ' + r1(Paw) + ' cmH2O.'; }
+          this.toExp(t, Pm);
+        }
+      }
+      this.V = Math.max(0, this.V + F * dt);
+      const Fd = (F < 0 ? F * (1 - this.leak) : F) + this.oscF(t);
+      this.Vd += (F < 0 ? F * (1 - this.leak) : F) * dt;
+      const nz = this.noise ? (Math.sin(t * 2 * Math.PI * 9) > 0 ? 1 : -1) * this.noise * (Math.abs(F) > 0.03 ? 1 : 0.2) : 0;
+      const b = this.cur;
+      if (b) { if (Paw > b.pk) b.pk = Paw; if (F > 0) b.vti += F * dt; else b.vte += -F * (1 - this.leak) * dt; if (this.Vd > b.vmax) b.vmax = this.Vd; }
+      this.trackEfforts(t, dt);
+      this.t = t + dt;
+      return { p: Paw + nz * 1.2, f: (Fd + nz * 0.05) * 60, v: Math.max(-50, this.Vd * 1000) };
+    }
+    run(sec, dt) { dt = dt || 0.004; const n = Math.round(sec / dt), out = []; for (let i = 0; i < n; i++) out.push(this.step(dt)); return out; }
+    recent(n) { return this.breaths.slice(-n); }
+    readout() {
+      const B = this.recent(4), s = this.set;
+      if (!B.length) return null;
+      const b = B[B.length - 1];
+      const span = B.reduce((a, x) => a + x.dur, 0) / B.length;
+      const f = 60 / span, vte = B.reduce((a, x) => a + x.vte, 0) / B.length * 1000;
+      const ti = s.mode === 'VC' ? s.vt / 1000 / (s.flow / 60) + s.pause : s.mode === 'PC' ? s.ti : null;
+      return { pk: b.pk, plat: b.plat, peep: s.peep, vte: b.vte * 1000, vti: b.vti * 1000, vmax: b.vmax * 1000, f, mve: f * vte / 1000, ti, ie: ti ? (60 / s.rr - ti) / ti : null, SI: b.SI, map: this.map, ape: b.autopeep };
+    }
+    intervene(kind) {
+      const p = this.pt; let m;
+      if (kind === 'suction') { if (p.sec) { this.noise = 0; this.R = Math.max(p.R - p.sec, 8); p.sec = 0; m = 'Đã hút đờm: sóng trơn lại, trở kháng giảm.'; } else m = 'Hút đờm: không thấy nhiều đờm, sóng không đổi.'; }
+      else if (kind === 'drain') { if (this.osc) { this.osc = 0; m = 'Đã đổ nước dây: hết dao động nền.'; } else m = 'Dây khô, không thay đổi.'; }
+      else if (kind === 'cuff') { if (this.leak) { this.leak = 0; m = 'Đã bơm lại cuff (25 cmH2O): hết rò.'; } else m = 'Áp lực cuff bình thường, không thay đổi.'; }
+      else if (kind === 'bd') { if (p.bronch && this.R > p.Rmin) { this.R = Math.max(p.Rmin, this.R * 0.6); m = 'Giãn phế quản (mô phỏng rút ngắn thời gian): trở kháng giảm còn ' + Math.round(this.R) + '.'; } else m = 'Không có co thắt đáng kể, không thay đổi.'; }
+      else if (kind === 'disc') { this.disc = 20; this.closeBreath(this.t); this.ph = 'exp'; m = 'Tháo máy 20 giây: quan sát lưu lượng thở ra.'; }
+      this.setT = this.t; this.msg = m; return m;
+    }
+  }
+  const r1 = x => (Math.round(x * 10) / 10).toString().replace('.', ',');
+
+  function fitSI(pts) {
+    const p0 = pts[0][1];
+    let best = null;
+    for (let k = 1; k <= 40; k++) {
+      const c = p0 - 0.1 * k;
+      let sx = 0, sy = 0, sxx = 0, sxy = 0, n = 0;
+      for (const [t, p] of pts) { if (p - c <= 0) continue; const x = Math.log(t), y = Math.log(p - c); sx += x; sy += y; sxx += x * x; sxy += x * y; n++; }
+      if (n < 8) continue;
+      const b = (n * sxy - sx * sy) / (n * sxx - sx * sx), a = Math.exp((sy - b * sx) / n);
+      let e = 0; for (const [t, p] of pts) { const d = a * Math.pow(t, b) + c - p; e += d * d; }
+      if (!best || e < best.e) best = { e, b };
+    }
+    return best ? best.b : null;
+  }
+
+  /* Kịch bản bệnh nhân */
+  const SCN = {
+    normal: { name: 'Bình thường', pt: { R: 10, lung: { C: 0.05 } }, set: { mode: 'VC', vt: 450, flow: 50, rr: 15, peep: 5 }, modes: ['VC', 'PC'] },
+    res: { name: 'Trở kháng cao (co thắt, đờm, gập ống)', pt: { R: 30, bronch: true, Rmin: 12, lung: { C: 0.05 } }, set: { mode: 'VC', vt: 450, flow: 50, rr: 12, peep: 5, pi: 15, ti: 1.0 }, modes: ['VC', 'PC'] },
+    cmp: { name: 'Compliance thấp (ARDS, TKMP, ống vào phế quản gốc)', pt: { R: 10, lung: { C: 0.02 } }, set: { mode: 'VC', vt: 450, flow: 50, rr: 15, peep: 5, pi: 20, ti: 0.9 }, modes: ['VC', 'PC'] },
+    apeep: { name: 'Auto-PEEP / bẫy khí', pt: { R: 20, rexF: 2, bronch: true, Rmin: 10, lung: { C: 0.07 }, hemo: { base: 78, k: 3.5 } }, set: { mode: 'VC', vt: 500, flow: 48, rr: 22, peep: 5, pi: 18, ti: 1.0 }, modes: ['VC', 'PC'] },
+    leak: { name: 'Rò khí', pt: { R: 10, leak: 0.45, lung: { C: 0.05 } }, set: { mode: 'VC', vt: 450, flow: 50, rr: 15, peep: 5, pi: 15, ti: 1.0 }, modes: ['VC', 'PC'] },
+    sec: { name: 'Đờm / nước đọng trong dây', pt: { R: 16, sec: 6, noise: 0.6, lung: { C: 0.05 } }, set: { mode: 'VC', vt: 450, flow: 50, rr: 15, peep: 5, pi: 15, ti: 1.0 }, modes: ['VC', 'PC'] },
+    ie: { name: 'Nỗ lực không hiệu quả', pt: { R: 22, lung: { C: 0.06 }, eff: { per: 3.8, list: [{ t: 0.2, a: 8, d: 0.8 }, { t: 2.1, a: 5, d: 0.7 }] } }, set: { mode: 'PS', ps: 16, peep: 5, cyc: 25, trig: 2 }, modes: ['PS'] },
+    at: { name: 'Tự kích hoạt (auto-trigger)', pt: { R: 10, osc: 0.06, lung: { C: 0.05 } }, set: { mode: 'VC', vt: 450, flow: 50, rr: 12, peep: 5, trig: 2, pi: 15, ti: 1.0 }, modes: ['VC', 'PC'] },
+    dt: { name: 'Kích hoạt kép (double trigger)', pt: { R: 10, lung: { C: 0.045 }, lock: 0.12, pbw: 70, eff: { per: 60 / 14, list: [{ t: 0.25, a: 10, d: 1.4 }] } }, set: { mode: 'VC', vt: 400, flow: 54, rr: 14, peep: 8, trig: 2, pi: 12, ti: 0.8 }, modes: ['VC', 'PC'] },
+    rt: { name: 'Kích hoạt ngược (reverse triggering)', pt: { R: 10, lung: { C: 0.04 }, lock: 0.35, entrain: { delay: 0.55, a: 9, d: 0.9 } }, set: { mode: 'PC', pi: 14, ti: 0.9, rr: 18, peep: 5, trig: 3, vt: 420, flow: 50 }, modes: ['PC', 'VC'] },
+    fs: { name: 'Thiếu lưu lượng (flow starvation)', pt: { R: 10, lung: { C: 0.05 }, eff: { per: 4, list: [{ t: 0.22, a: 12, d: 1.0 }] } }, set: { mode: 'VC', vt: 450, flow: 30, rr: 12, peep: 5, trig: 2, pi: 15, ti: 1.0 }, modes: ['VC', 'PC'] },
+    pcy: { name: 'Chuyển thì sớm (premature cycling)', pt: { R: 10, lung: { C: 0.03 }, lock: 0.25, eff: { per: 3.2, list: [{ t: 0.2, a: 10, d: 1.0 }] } }, set: { mode: 'PS', ps: 10, peep: 5, cyc: 45, trig: 2, pi: 10, ti: 0.6, rr: 10 }, modes: ['PS', 'PC'] },
+    dcy: { name: 'Chuyển thì muộn (delayed cycling)', pt: { R: 20, lung: { C: 0.08 }, eff: { per: 4, list: [{ t: 0.2, a: 7, d: 0.6 }, { t: 0.85, a: -9, d: 0.9 }] } }, set: { mode: 'PS', ps: 16, peep: 5, cyc: 25, trig: 2 }, modes: ['PS'] },
+    ards: { name: 'ARDS — chỉnh PEEP theo stress index', pt: { R: 10, pbw: 60, lung: { type: 'sig', Vmax: 1.2, c: 18, d: 7 } }, set: { mode: 'VC', vt: 360, flow: 40, rr: 22, peep: 5, pi: 14, ti: 0.8 }, modes: ['VC'] }
+  };
+  Object.keys(SCN).forEach(k => SCN[k].id = k);
+
+  /* Thử thách cài đặt: điều kiện đạt dựa trên mô phỏng (≥ 3 nhịp liên tiếp sau lần chỉnh cuối) */
+  const lastN = (sim, n) => { if (sim.disc) return null; const B = sim.breaths.filter(b => b.t0 >= sim.refT()).slice(-n); return B.length >= n ? B : null; };
+  const quiet = (sim, w) => !sim.disc && sim.t - sim.refT() > w && sim.breaths.filter(b => b.t0 >= sim.refT()).length >= 3;
+  const CHAL = [
+    { id: 'c-apeep', scn: 'apeep', title: 'COPD tụt HA sau nối máy',
+      brief: 'Nam 68 tuổi đợt cấp COPD, PBW 70 kg. Sau nối máy HA tụt. Đưa auto-PEEP ≤ 2 cmH2O và MAP ≥ 65, vẫn giữ thông khí phút ≥ 5 L/ph.',
+      goals: [
+        ['Auto-PEEP ≤ 2 cmH2O', s => { const B = lastN(s, 3); return B && B.every(b => b.autopeep <= 2); }],
+        ['MAP ≥ 65 mmHg (đang thở máy)', s => !!lastN(s, 3) && s.map !== null && s.map >= 65],
+        ['Thông khí phút ≥ 5 L/ph', s => { const B = lastN(s, 3); if (!B) return false; const f = 60 / (B.reduce((a, x) => a + x.dur, 0) / B.length); return f * B.reduce((a, x) => a + x.vte, 0) / B.length >= 5; }]
+      ], hint: 'Kéo dài thời gian thở ra: giảm RR, tăng lưu lượng hít vào, có thể giảm Vt. Đo lại bằng nút Giữ thở ra.' },
+    { id: 'c-ards', scn: 'ards', title: 'ARDS — chỉnh PEEP theo stress index',
+      brief: 'Nữ 45 tuổi ARDS, đã giãn cơ, PBW 60 kg, VC Vt 360 (6 mL/kg). Tìm mức PEEP để đường áp lực hít vào thẳng (stress index 0,9–1,1), Pplat ≤ 30 và ΔP ≤ 15.',
+      goals: [
+        ['Đang ở VC, Vt ≤ 8 mL/kg (≤ 480 mL)', s => s.set.mode === 'VC' && s.set.vt <= 480],
+        ['Stress index 0,9–1,1', s => { const B = lastN(s, 3); return B && B.every(b => b.SI !== null && b.SI !== undefined && b.SI >= 0.9 && b.SI <= 1.1); }],
+        ['Pplat ≤ 30', s => { const B = lastN(s, 2); return B && B.every(b => b.plEnd <= 30); }],
+        ['ΔP ≤ 15 (Pplat − PEEP tổng)', s => { const B = lastN(s, 2); return B && B.every(b => b.plEnd - (s.set.peep + Math.max(0, b.autopeep)) <= 15); }]
+      ], hint: 'PEEP thấp: đường áp lực cong xuống (mở – đóng phế nang). PEEP quá cao: cong lên (căng giãn). Tăng hoặc giảm PEEP từng 2 cmH2O, chờ vài nhịp rồi xem.' },
+    { id: 'c-dt', scn: 'dt', title: 'ARDS thở gắng — kích hoạt kép',
+      brief: 'Nam 40 tuổi ARDS, PBW 70 kg, an thần nhẹ. Hết kích hoạt kép và giữ thể tích mỗi lần thở ≤ 8 mL/kg (≤ 560 mL).',
+      goals: [
+        ['Không còn nhịp cộng dồn (4 nhịp gần nhất)', s => { const B = lastN(s, 4); return B && B.every(b => !b.stacked); }],
+        ['Thể tích mỗi lần thở ≤ 560 mL', s => { const B = lastN(s, 4); return B && B.every(b => b.vmax * 1000 <= 560); }]
+      ], hint: 'Ti của máy đang ngắn hơn Ti của bệnh nhân. Kéo dài Ti (giảm lưu lượng, thêm pause) hoặc chuyển PC với Ti dài hơn, kiểm soát Vt.' },
+    { id: 'c-fs', scn: 'fs', title: 'Sốc nhiễm khuẩn vật vã — thiếu lưu lượng',
+      brief: 'Nam 30 tuổi toan chuyển hóa, thở gắng mạnh. Hết dấu hiệu thiếu lưu lượng mà không gây nhịp cộng dồn.',
+      goals: [
+        ['Không còn lõm áp lực thì hít vào (3 nhịp)', s => { const B = lastN(s, 3); return B && B.every(b => !b.scoop); }],
+        ['Không có nhịp cộng dồn', s => { const B = lastN(s, 3); return B && B.every(b => !b.stacked); }]
+      ], hint: 'Tăng lưu lượng đỉnh, hoặc chuyển PC để lưu lượng theo nhu cầu bệnh nhân.' },
+    { id: 'c-ie', scn: 'ie', title: 'COPD đang PS — nỗ lực không hiệu quả',
+      brief: 'Nam 72 tuổi COPD, PS 16 / PEEP 5. Nhiều nhịp gắng sức không được máy đáp ứng. Làm hết nỗ lực không hiệu quả trong 15 giây gần nhất.',
+      goals: [['Không có nỗ lực bị bỏ lỡ trong 15 giây', s => quiet(s, 15) && s.ineff.filter(x => x > s.t - 15).length === 0]],
+      hint: 'Hỗ trợ quá mức làm Vt lớn, thở ra không hết. Giảm PS, chỉnh trigger nhạy hơn.' },
+    { id: 'c-dcy', scn: 'dcy', title: 'COPD rặn cuối nhịp — chuyển thì muộn',
+      brief: 'Nam 70 tuổi COPD, PS 16, ngưỡng chuyển thì 25%. Làm mất gai áp lực cuối thì hít vào.',
+      goals: [['Không còn gai áp lực cuối hít vào (3 nhịp)', s => { const B = lastN(s, 3); return B && B.every(b => !b.spike); }]],
+      hint: 'Tăng ngưỡng chuyển thì (cycle %) để máy ngắt sớm hơn; giảm PS nếu Vt lớn.' },
+    { id: 'c-pcy', scn: 'pcy', title: 'Xơ phổi — chuyển thì sớm',
+      brief: 'Nữ 60 tuổi xơ phổi, PS 10, ngưỡng chuyển thì 45%. Kéo dài thì hít vào cho khớp với bệnh nhân.',
+      goals: [['Máy không ngắt khi bệnh nhân còn hít vào (3 nhịp)', s => { const B = lastN(s, 3); return B && B.every(b => !b.early && !b.stacked); }]],
+      hint: 'Thử giảm ngưỡng chuyển thì trước. Phổi cứng làm lưu lượng tắt rất nhanh nên hạ cycle thường chỉ đỡ một phần — khi đó chuyển PC và đặt Ti gần bằng Ti của bệnh nhân (nhìn độ dài nỗ lực).' },
+    { id: 'c-at', scn: 'at', title: 'Máy tự kích hoạt',
+      brief: 'Nữ 55 tuổi an thần sâu, VC RR 12, máy ghi tần số cao. Làm hết nhịp tự kích hoạt trong 20 giây.',
+      goals: [['Không có nhịp tự kích hoạt trong 20 giây', s => quiet(s, 20) && s.autoTrig.filter(x => x > s.t - 20).length === 0]],
+      hint: 'Tìm nguyên nhân (nước trong dây, rò khí) và giảm độ nhạy trigger.' },
+    { id: 'c-sec', scn: 'sec', title: 'Báo động áp lực cao, sóng răng cưa',
+      brief: 'Nam 66 tuổi viêm phổi thở máy ngày 2, máy báo áp lực cao. Xử trí để Ppeak về < 25 và sóng trơn.',
+      goals: [['Ppeak < 25 cmH2O', s => { const B = lastN(s, 2); return B && B.every(b => b.pk < 25); }], ['Sóng trơn, hết răng cưa', s => s.noise === 0 && !s.disc]],
+      hint: 'Răng cưa + áp lực đỉnh tăng: dịch trong đường thở.' }
+  ];
+
+  root.VentTrain = { Sim, SCN, CHAL, DEF, LIM, fitSI, makeLung };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* Máy thở ED — Giao diện Luyện tập: lộ trình 3 tuần, màn hình sóng sống, chỉnh máy, thử thách */
+(function () {
+  'use strict';
+  const T = window.VentTrain; if (!T) return;
+  const { Sim, SCN, CHAL, LIM } = T;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const vn = x => String(x).replace('.', ',');
+  const r0 = x => (x === null || x === undefined || !isFinite(x)) ? '–' : String(Math.round(x));
+  const r1 = x => (x === null || x === undefined || !isFinite(x)) ? '–' : vn((Math.round(x * 10) / 10).toFixed(1));
+  const KEY = 'vent-train';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } };
+  let P = load(); P.les = P.les || {}; P.chal = P.chal || {}; P.game = P.game || { n: 0, ok: 0, best: 0 };
+
+  /* Dấu hiệu theo mode */
+  const SIG = {
+    normal: { VC: 'Lưu lượng vuông, áp lực tăng đều, lưu lượng và thể tích về 0 trước nhịp sau.', PC: 'Áp lực vuông, lưu lượng giảm dần về 0 trước khi hết Ti.' },
+    res: { VC: 'Ppeak cao, Pplat bình thường → Ppeak − Pplat rộng. Đỉnh lưu lượng thở ra thấp, đuôi thở ra dài.', PC: 'Lưu lượng hít vào giảm chậm, không kịp về 0 khi hết Ti → Vt giảm. Thở ra kéo dài.' },
+    cmp: { VC: 'Ppeak và Pplat cùng cao, khoảng chênh hẹp. Thở ra nhanh.', PC: 'Lưu lượng hít vào về 0 rất sớm, Vt nhỏ.' },
+    apeep: { VC: 'Lưu lượng thở ra chưa về 0 thì nhịp sau đã đến. Giữ thở ra: PEEP tổng > PEEP cài.', PC: 'Như VC; thêm Vt giảm dần vì áp lực đẩy (Pinsp − auto-PEEP) nhỏ lại.' },
+    leak: { VC: 'Thể tích không về 0 cuối thì thở ra; Vte < Vt cài. Rò lớn có thể gây tự kích hoạt.', PC: 'Như VC; máy bù lưu lượng nên Vti lớn hơn Vte.' },
+    sec: { VC: 'Răng cưa trên lưu lượng (rõ ở thì thở ra), có thể cả trên áp lực; Ppeak tăng.', PC: 'Răng cưa trên lưu lượng; Vt giảm do trở kháng tăng.' },
+    ie: { PS: 'Giữa các nhịp có chỗ lưu lượng thở ra bị kéo lên về 0 kèm lõm áp lực nhỏ nhưng máy không cho nhịp.' },
+    at: { VC: 'Nhịp đến không đều, không có lõm áp lực/lưu lượng trước nhịp; tần số đo > tần số cài; lưu lượng nền dao động.', PC: 'Như VC.' },
+    dt: { VC: 'Hai nhịp sát nhau, giữa chúng gần như không thở ra; thể tích cộng dồn gần gấp đôi.', PC: 'Như VC nếu Ti máy < Ti bệnh nhân.' },
+    rt: { PC: 'Nhịp do máy (không lõm trước nhịp), giữa – cuối nhịp lưu lượng lại tăng do bệnh nhân hít theo.', VC: 'Áp lực hít vào bị lõm ở giữa – cuối nhịp máy; có thể kéo nhịp thứ hai.' },
+    fs: { VC: 'Đường áp lực hít vào lõm xuống như cái thìa thay vì tăng đều.', PC: 'Không còn lõm áp lực; lưu lượng và Vt tăng theo gắng sức của bệnh nhân.' },
+    pcy: { PS: 'Ngay sau khi chuyển sang thở ra, lưu lượng bị kéo ngược về 0 (bệnh nhân còn hít vào); có thể sinh nhịp kép.', PC: 'Như PS nếu Ti ngắn hơn nỗ lực của bệnh nhân.' },
+    dcy: { PS: 'Gai áp lực cuối thì hít vào; lưu lượng tụt gấp rồi mới chuyển thì.' },
+    ards: { VC: 'Chỉ đọc khi VC lưu lượng vuông, bệnh nhân thụ động: đường áp lực hít vào cong xuống (SI < 1), thẳng (≈ 1) hay cong lên (SI > 1).' }
+  };
+  const DEEP = {
+    normal: { mech: 'Paw = lưu lượng × R + Vt/C + PEEP. Ở VC máy cố định lưu lượng nên áp lực phản ánh cơ học phổi; ở PC máy cố định áp lực nên lưu lượng và Vt phản ánh cơ học phổi.', ed: 'Luôn nhìn 3 điểm: ai khởi động nhịp, lưu lượng thở ra có về 0 không, áp lực/Vt có đúng kỳ vọng không.', trap: 'Sóng đẹp không có nghĩa cài đặt đúng — vẫn phải kiểm tra Vt theo PBW, Pplat, khí máu.' },
+    res: { mech: 'Trở kháng tăng làm tăng phần áp lực "lưu lượng × R". Phần đàn hồi (Vt/C) không đổi nên Pplat bình thường.', vcpc: 'VC: áp lực báo động (Ppeak) — máy vẫn bơm đủ Vt. PC: áp lực không đổi nên không báo áp lực cao; thay vào đó lưu lượng không kịp về 0, Vt tụt → báo Vt thấp/thông khí phút thấp.', measure: 'Giữ hít vào 0,3–0,5 s: Pplat. Raw = (Ppeak − Pplat) / lưu lượng (L/s); bình thường < 10–15 cmH2O/L/s ở người đặt ống.', ed: '1) Luồn catheter hút qua ống: tắc, gập, cắn ống? 2) Hút đờm. 3) Giãn phế quản. 4) Kéo dài thời gian thở ra để tránh bẫy khí.', trap: 'Giảm lưu lượng để "chữa" Ppeak chỉ che số; nguyên nhân vẫn còn và Ti dài ra làm bẫy khí nặng hơn.' },
+    cmp: { mech: 'Compliance giảm làm phần đàn hồi Vt/C tăng: cả Ppeak và Pplat tăng, khoảng chênh không đổi.', vcpc: 'VC: Ppeak và Pplat cùng tăng. PC: Vt giảm, lưu lượng về 0 sớm.', measure: 'Cstat = Vt / (Pplat − PEEP). ΔP = Pplat − PEEP; mục tiêu ≤ 15.', ed: 'Đột ngột: nghĩ ống vào phế quản gốc phải, tràn khí màng phổi (nghe phổi, siêu âm, mốc ống), bụng chướng. Từ từ: ARDS, phù phổi, xẹp phổi. ARDS: Vt 4–6 mL/kg PBW, Pplat ≤ 30.', trap: 'Đừng tăng Vt để "cứu" SpO2 ở phổi cứng — làm Pplat và ΔP vượt ngưỡng.' },
+    apeep: { mech: 'Thời gian thở ra không đủ so với hằng số thời gian (R × C) nên khí chưa ra hết. Áp lực phế nang cuối thì thở ra > PEEP cài → giảm máu về tim, tụt HA, khó trigger.', vcpc: 'VC: Ppeak, Pplat tăng dần. PC: Vt giảm dần vì chênh áp đẩy khí nhỏ lại.', measure: 'Giữ thở ra 1–2 s khi bệnh nhân không tự thở: PEEP tổng − PEEP cài = auto-PEEP.', ed: 'Tụt HA + lưu lượng thở ra không về 0: tháo máy 20–30 s (vừa chẩn đoán vừa điều trị). Sau đó giảm RR, tăng lưu lượng hít vào (Ti ngắn), có thể giảm Vt; điều trị co thắt.', trap: 'Tăng RR khi PaCO2 cao làm bẫy khí nặng hơn — chấp nhận tăng CO2 cho phép.' },
+    leak: { mech: 'Một phần khí đi vào không quay về van thở ra: qua cuff, khớp nối, hoặc rò phế quản – màng phổi.', vcpc: 'VC: Vte thấp, có thể Ppeak giảm. PC: máy bù lưu lượng, Vti > Vte.', measure: 'So sánh Vti và Vte; nghe tiếng rò ở miệng; đo áp lực cuff.', ed: 'Kiểm tra áp lực cuff 20–30 cmH2O, mốc ống (ống tụt lên thanh môn?), các khớp nối, bẫy nước, dẫn lưu màng phổi.', trap: 'Bơm cuff liên tục mà không kiểm tra vị trí ống — ống tụt thì cuff nằm ở thanh môn.' },
+    sec: { mech: 'Dịch dao động trong ống hoặc dây làm lưu lượng và áp lực răng cưa; đờm còn làm tăng trở kháng.', ed: 'Hút đờm, đổ nước dây/bẫy nước, thay HME ướt, đánh giá lại Ppeak.', trap: 'Nhầm với dao động do tim (nhỏ, đều theo nhịp tim, thường lúc lưu lượng gần 0).' },
+    ie: { mech: 'Nỗ lực hít vào phải thắng auto-PEEP rồi mới tạo được lưu lượng chạm ngưỡng trigger. Hỗ trợ cao → Vt lớn → thở ra không hết → nỗ lực sau không trigger được.', measure: 'Đếm nhịp gắng sức trên lồng ngực/bụng so với số nhịp máy; nhìn lõm trên lưu lượng thở ra.', ed: 'Giảm PS hoặc Vt, giảm auto-PEEP (điều trị co thắt), trigger nhạy hơn; COPD tự thở: cân nhắc PEEP ngoài ~70–80% auto-PEEP; xem lại an thần.', trap: 'Tăng PS khi thấy bệnh nhân "mệt" làm nỗ lực không hiệu quả nặng hơn.' },
+    at: { mech: 'Dao động lưu lượng không do bệnh nhân (nước trong dây, rò khí, tim đập) vượt ngưỡng trigger.', ed: 'Đổ nước dây, xử trí rò, rồi giảm độ nhạy trigger (tăng ngưỡng lưu lượng). Đánh giá: bệnh nhân an thần sâu mà tần số cao.', trap: 'Tăng an thần để "chữa thở nhanh" — sai vì bệnh nhân không thở nhanh.' },
+    dt: { mech: 'Ti của máy ngắn hơn Ti thần kinh (hoặc nhu cầu cao): khi máy ngắt, bệnh nhân vẫn hít tiếp và trigger nhịp thứ hai, thể tích cộng dồn.', vcpc: 'VC: Vt mỗi nhịp đúng cài nhưng tổng 2 nhịp gần gấp đôi. PC: Vt tự do theo gắng sức — kéo dài Ti nhưng phải theo dõi Vt.', ed: 'Kéo dài Ti (giảm lưu lượng, thêm pause) hoặc chuyển PC Ti dài hơn; giảm nhu cầu (đau, sốt, toan). ARDS nặng còn cộng dồn: an thần sâu/giãn cơ.', trap: 'Bỏ qua vì "Vt cài vẫn 6 mL/kg" — Vt thực bệnh nhân nhận có thể 10–12 mL/kg.' },
+    rt: { mech: 'Nhịp máy kích thích phản xạ làm cơ hoành co theo (entrainment), hay gặp khi an thần sâu.', ed: 'Nhận diện: không lõm trước nhịp nhưng có gắng sức giữa – cuối nhịp. Chỉnh tần số máy, giảm an thần khi được; ARDS nặng có cộng dồn: cân nhắc giãn cơ.', trap: 'Nhầm với kích hoạt kép do bệnh nhân — điểm khác là nhịp đầu tiên do máy khởi động.' },
+    fs: { mech: 'Ở VC lưu lượng cố định: khi bệnh nhân hút mạnh hơn, Paw bị kéo xuống (Paw = R·F + V/C − Pmus).', vcpc: 'VC: lõm áp lực. PC: lưu lượng tăng theo nhu cầu, hết lõm — nhưng Vt có thể rất lớn.', ed: 'Tăng lưu lượng (60–80+ L/ph) và kéo dài Ti bằng pause để không gây nhịp kép, hoặc chuyển PC/VC+; điều trị nguyên nhân: đau, sốt, toan, lo âu.', trap: 'Tăng lưu lượng mà không chỉnh Ti → Ti quá ngắn → kích hoạt kép.' },
+    pcy: { mech: 'Máy chuyển sang thở ra khi lưu lượng giảm tới ngưỡng % lưu lượng đỉnh. Phổi cứng (hằng số thời gian ngắn) làm lưu lượng tắt rất nhanh, trước khi bệnh nhân ngừng hít.', ed: 'Giảm ngưỡng chuyển thì; nếu vẫn sớm, chuyển PC với Ti gần Ti bệnh nhân.', trap: 'Tăng PS không giải quyết được — lưu lượng vẫn tắt nhanh.' },
+    dcy: { mech: 'COPD có hằng số thời gian dài: lưu lượng giảm chậm tới ngưỡng 25%, bệnh nhân đã thở ra chủ động trong khi máy vẫn bơm.', ed: 'Tăng ngưỡng chuyển thì (40–50% ở COPD), giảm PS nếu Vt lớn.', trap: 'Để chuyển thì muộn kéo dài làm bẫy khí và tăng công thở thở ra.' },
+    ards: { mech: 'Đường P–V của phổi ARDS hình chữ S: PEEP thấp → vùng dưới, phế nang mở – đóng theo nhịp (cong xuống); PEEP cao → vùng trên, căng giãn (cong lên). Stress index = số mũ b trong P = a·tᵇ + c khi lưu lượng hằng định.', measure: 'SI < 0,9: cân nhắc tăng PEEP; > 1,1: giảm PEEP hoặc Vt. Đối chiếu Pplat, ΔP, SpO2, huyết động.', ed: 'Chỉ dùng khi VC lưu lượng vuông, bệnh nhân thụ động. Thay đổi PEEP từng 2 cmH2O, chờ vài nhịp.', trap: 'Đọc stress index khi bệnh nhân tự thở hoặc ở PC — không có giá trị.' }
+  };
+  const LESSONS = [
+    { id: 'normal', tip: 'Làm quen: VC thì lưu lượng vuông và nhìn áp lực; PC thì áp lực vuông và nhìn lưu lượng, Vt.' },
+    { id: 'res', tip: 'Ở VC thấy Ppeak tăng (bấm Giữ hít vào để thấy Pplat vẫn bình thường). Chuyển PC: lưu lượng hít vào không kịp về 0, Vt giảm.' },
+    { id: 'cmp', tip: 'Ở VC Ppeak và Pplat cùng tăng. Chuyển PC: lưu lượng về 0 rất sớm, Vt nhỏ.' },
+    { id: 'apeep', tip: 'Cả hai mode: lưu lượng thở ra không về 0. Bấm Giữ thở ra để đo auto-PEEP; thử tháo máy 20 giây và xem HA.' },
+    { id: 'leak', tip: 'Thể tích không về 0, Vte thấp. Thử nút Bơm cuff để hết rò.' }
+  ];
+  const GAME = ['normal', 'res', 'cmp', 'apeep', 'leak', 'sec', 'ie', 'at', 'dt', 'rt', 'fs', 'pcy', 'dcy'];
+  const SHORT = { normal: 'Bình thường', res: 'Trở kháng cao', cmp: 'Compliance thấp', apeep: 'Auto-PEEP', leak: 'Rò khí', sec: 'Đờm / nước trong dây', ie: 'Nỗ lực không hiệu quả', at: 'Tự kích hoạt', dt: 'Kích hoạt kép', rt: 'Kích hoạt ngược', fs: 'Thiếu lưu lượng', pcy: 'Chuyển thì sớm', dcy: 'Chuyển thì muộn', ards: 'Stress index' };
+
+  /* Màn hình sóng sống */
+  function LiveMon(host, sim, o) {
+    o = o || {};
+    const TR = ['p', 'f', 'v'], C = { p: '#ffc531', f: '#3ee0a1', v: '#6aa8ff' }, LB = { p: 'Paw cmH2O', f: 'Lưu lượng L/ph', v: 'Thể tích mL' };
+    host.innerHTML = `<div class="mon"><div class="mcv"><canvas></canvas>${TR.map((k, j) => `<i style="top:${j * 33.33}%;color:${C[k]}">${LB[k]}</i>`).join('')}</div><button type="button" class="mpp" aria-label="Tạm dừng">❚❚</button></div>`;
+    const cv = host.querySelector('canvas'), ctx = cv.getContext('2d'), btn = host.querySelector('.mpp');
+    const rng = { p: [-4, 40], f: [-90, 90], v: [-40, 700] };
+    const win = 8, dt = 0.004;
+    let Wp = 0, Hp = 0, dpr = 1, bh = 0, x = 0, tp = 0, raf = 0, last = null, run = true, prev = null;
+    const Y = (k, v) => { const j = TR.indexOf(k), [lo, hi] = rng[k]; return j * bh + bh - 6 * dpr - (v - lo) / (hi - lo) * (bh - 14 * dpr); };
+    const size = () => { dpr = window.devicePixelRatio || 1; Wp = Math.round((cv.clientWidth || 300) * dpr); Hp = Math.round((cv.clientHeight || 230) * dpr); cv.width = Wp; cv.height = Hp; bh = Hp / 3; band(0, Wp); };
+    function band(x0, x1) {
+      ctx.fillStyle = '#071014'; ctx.fillRect(x0, 0, x1 - x0, Hp);
+      ctx.strokeStyle = 'rgba(160,200,215,.2)'; ctx.lineWidth = dpr;
+      TR.forEach(k => { const y = Y(k, 0); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); });
+      ctx.strokeStyle = 'rgba(160,200,215,.12)'; for (let j = 1; j < 3; j++) { ctx.beginPath(); ctx.moveTo(x0, j * bh); ctx.lineTo(x1, j * bh); ctx.stroke(); }
+    }
+    function expand(s) {
+      let ch = false;
+      if (s.p > rng.p[1]) { rng.p[1] = Math.ceil(s.p * 1.25 / 10) * 10; ch = true; }
+      if (s.f > rng.f[1] || s.f < rng.f[0]) { const m = Math.ceil(Math.max(Math.abs(s.f), rng.f[1]) * 1.25 / 30) * 30; rng.f = [-m, m]; ch = true; }
+      if (s.v > rng.v[1]) { rng.v[1] = Math.ceil(s.v * 1.25 / 100) * 100; ch = true; }
+      if (ch) { band(0, Wp); prev = null; }
+    }
+    function push(samples) {
+      if (!samples.length) return;
+      const px = Wp / (win / dt);
+      const x0 = x;
+      let xe = x + px * samples.length;
+      band(Math.min(Wp, Math.ceil(x0 + 2 * dpr)), Math.min(Wp, Math.ceil(xe) + 14 * dpr));
+      if (xe > Wp) band(0, Math.min(Wp, Math.ceil(xe - Wp) + 14 * dpr));
+      ctx.lineWidth = 2 * dpr; ctx.lineJoin = 'round';
+      TR.forEach(k => {
+        ctx.strokeStyle = C[k]; ctx.beginPath();
+        let cx = x0, first = true;
+        if (prev) { ctx.moveTo(cx, Y(k, prev[k])); first = false; }
+        for (let i = 0; i < samples.length; i += 2) {
+          cx = x0 + px * (i + 1);
+          let X = cx; if (X >= Wp) { X -= Wp; if (cx - px * 2 < Wp) { ctx.stroke(); ctx.beginPath(); first = true; } }
+          const y = Y(k, samples[i][k]);
+          if (first) { ctx.moveTo(X, y); first = false; } else ctx.lineTo(X, y);
+        }
+        ctx.stroke();
+      });
+      prev = samples[samples.length - 1];
+      x = xe % Wp;
+    }
+    function advance(sec) {
+      const n = Math.round(sec / dt), out = [];
+      for (let i = 0; i < n; i++) { const s = sim.step(dt); expand(s); out.push(s); }
+      push(out);
+    }
+    function frame(ts) {
+      raf = 0;
+      if (!cv.isConnected) return;
+      if (cv.offsetParent === null) { last = null; return; }
+      if (last === null) last = ts;
+      const d = Math.min(0.1, (ts - last) / 1000); last = ts;
+      if (run && d > 0) { advance(d); if (o.onTick) o.onTick(); }
+      raf = requestAnimationFrame(frame);
+    }
+    btn.addEventListener('click', () => { run = !run; btn.textContent = run ? '❚❚' : '▶'; btn.setAttribute('aria-label', run ? 'Tạm dừng' : 'Chạy tiếp'); });
+    size();
+    if (o.prefill) { const s = []; for (let i = 0; i < Math.round(o.prefill / dt); i++) { const q = sim.step(dt); expand(q); s.push(q); } push(s); }
+    const start = () => { if (!raf) { last = null; raf = requestAnimationFrame(frame); } };
+    start();
+    return { start, stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }, pause(b) { run = !b; btn.textContent = run ? '❚❚' : '▶'; } };
+  }
+
+  /* Bảng điều khiển */
+  const CTRL = {
+    VC: [['vt', 'Vt', 'mL'], ['flow', 'Lưu lượng', 'L/ph'], ['rr', 'RR', 'l/ph'], ['peep', 'PEEP', 'cmH2O'], ['pause', 'Pause', 's'], ['trig', 'Trigger', 'L/ph']],
+    PC: [['pi', 'Pinsp (trên PEEP)', 'cmH2O'], ['ti', 'Ti', 's'], ['rr', 'RR', 'l/ph'], ['peep', 'PEEP', 'cmH2O'], ['trig', 'Trigger', 'L/ph']],
+    PS: [['ps', 'PS', 'cmH2O'], ['peep', 'PEEP', 'cmH2O'], ['cyc', 'Chuyển thì', '%'], ['trig', 'Trigger', 'L/ph']]
+  };
+  const fmt = (k, v) => (k === 'pause' || k === 'ti' || k === 'trig') ? vn(v.toFixed(1)) : String(Math.round(v));
+
+  let mon = null, cur = null, gameT = null;
+  const host = () => document.getElementById('trainHost');
+  function stopAll() { if (mon) { mon.stop(); mon = null; } if (gameT) { clearInterval(gameT); gameT = null; } cur = null; }
+
+  function home() {
+    stopAll();
+    const h = host(); if (!h) return;
+    const nl = LESSONS.filter(l => P.les[l.id]).length, nc = CHAL.filter(c => P.chal[c.id]).length, g = P.game;
+    h.innerHTML = `
+    <div class="card trule"><h3>3 nguyên tắc ở cấp cứu</h3><ol>
+      <li>Thở máy tụt HA và lưu lượng thở ra không về 0: nghĩ <b>auto-PEEP</b> trước tiên — tháo máy ra thử.</li>
+      <li>PIP tăng đột ngột: Pplat bình thường → <b>đường dẫn khí</b> (ống, đờm, co thắt); Pplat cũng tăng → <b>phổi/màng phổi</b>, loại trừ tràn khí màng phổi.</li>
+      <li>Bệnh nhân xấu đi đột ngột: tháo máy bóp bóng oxy 100%, đi <b>DOPES</b> trước khi chỉnh máy.</li></ol></div>
+    <div class="sec">LỘ TRÌNH LÊN EXPERT</div>
+    <button type="button" class="card tstep" data-go="w1"><span class="tw">Tuần 1</span><b>VC ↔ PC trên cùng một bệnh</b><small>Nắm chắc "VC nhìn áp lực, PC nhìn dòng". ${nl}/${LESSONS.length} bài</small><span class="tbar"><i style="width:${nl / LESSONS.length * 100}%"></i></span></button>
+    <button type="button" class="card tstep" data-go="w2"><span class="tw">Tuần 2</span><b>Gọi tên kịch bản trong 5 giây</b><small>Che dấu hiệu, tự nhận diện. Sau đó làm vậy với máy thật mỗi lần đi buồng. ${g.n ? `Đúng ${Math.round(g.ok / g.n * 100)}% · chuỗi dài nhất ${g.best}` : 'Chưa chơi'}</small></button>
+    <button type="button" class="card tstep" data-go="w3"><span class="tw">Tuần 3+</span><b>Thử thách: tự chỉnh máy cho bệnh nhân</b><small>Bất đồng bộ nâng cao, stress index, giữ hít vào/thở ra. ${nc}/${CHAL.length} đạt</small><span class="tbar"><i style="width:${nc / CHAL.length * 100}%"></i></span></button>
+    <button type="button" class="card tstep" data-go="free"><span class="tw">Tự do</span><b>Mô phỏng tự do</b><small>Chọn bệnh nhân, chọn mode, chỉnh bất kỳ thông số nào và xem sóng thay đổi.</small></button>`;
+  }
+  function list(kind) {
+    stopAll();
+    const h = host();
+    const items = kind === 'w1' ? LESSONS.map(l => ({ id: l.id, t: SCN[l.id].name, done: P.les[l.id] }))
+      : kind === 'w3' ? CHAL.map(c => ({ id: c.id, t: c.title, done: P.chal[c.id], sub: P.chal[c.id] ? 'Đạt sau ' + Math.round(P.chal[c.id]) + ' giây' : '' }))
+        : Object.keys(SCN).map(k => ({ id: k, t: SCN[k].name }));
+    const title = kind === 'w1' ? 'Tuần 1 · VC ↔ PC' : kind === 'w3' ? 'Tuần 3+ · Thử thách cài đặt' : 'Mô phỏng tự do';
+    h.innerHTML = `<button type="button" class="tback" data-go="home">← Lộ trình</button><h3 class="tt">${title}</h3>
+      ${kind === 'w3' ? '<p class="sample" style="margin:0 2px 10px">Mỗi ca có mục tiêu. Chỉnh máy hoặc can thiệp; thay đổi có hiệu lực từ nhịp sau. Đạt khi mọi mục tiêu giữ được vài nhịp liên tiếp.</p>' : ''}
+      <div class="tlist">${items.map(i => `<button type="button" class="tli${i.done ? ' done' : ''}" data-open="${kind}:${i.id}"><span>${esc(i.t)}${i.sub ? `<small>${esc(i.sub)}</small>` : ''}</span><b>${i.done ? '✓' : '›'}</b></button>`).join('')}</div>`;
+  }
+
+  function settingsHTML(sim, modes) {
+    const s = sim.effective();
+    return `<div class="tset"><div class="seg tmode" style="grid-template-columns:repeat(${modes.length},1fr)">${modes.map(m => `<button type="button" data-mode="${m}" aria-pressed="${s.mode === m}">${m}</button>`).join('')}</div>
+      <div class="tctl">${CTRL[s.mode].map(([k, l, u]) => `<div class="tsp"><span class="lb">${l}</span><div><button type="button" data-k="${k}" data-d="-1" aria-label="Giảm ${l}">−</button><output data-o="${k}">${fmt(k, s[k])}</output><button type="button" data-k="${k}" data-d="1" aria-label="Tăng ${l}">+</button></div><i>${u}</i></div>`).join('')}</div>
+      <p class="tpend" hidden>Thay đổi áp dụng từ nhịp sau.</p></div>`;
+  }
+  const ACT = [['ihold', 'Giữ hít vào'], ['ehold', 'Giữ thở ra'], ['suction', 'Hút đờm'], ['drain', 'Đổ nước dây'], ['cuff', 'Bơm cuff'], ['bd', 'Giãn phế quản'], ['disc', 'Tháo máy 20 s']];
+
+  function player(kind, id) {
+    stopAll();
+    const h = host();
+    let scn, brief = '', ch = null, les = null, modes;
+    if (kind === 'w3') { ch = CHAL.find(c => c.id === id); scn = SCN[ch.scn]; brief = ch.brief; modes = scn.modes; }
+    else { scn = SCN[id]; modes = kind === 'w1' ? ['VC', 'PC'] : (id === 'ards' ? ['VC'] : ['VC', 'PC', 'PS']); if (kind === 'w1') { les = LESSONS.find(l => l.id === id); brief = les.tip; } }
+    if (!modes.includes(scn.set.mode)) modes = [scn.set.mode].concat(modes);
+    const sim = new Sim(scn);
+    cur = { kind, id, sim, ch, les, seen: {}, okSince: null, won: !!(ch && P.chal[ch.id]), t0: null };
+    const showSI = scn.id === 'ards';
+    h.innerHTML = `<button type="button" class="tback" data-go="${kind === 'w1' ? 'w1' : kind === 'w3' ? 'w3' : 'free'}">← Danh sách</button>
+      <h3 class="tt">${esc(ch ? ch.title : scn.name)}</h3>
+      ${brief ? `<div class="card tbrief">${esc(brief)}</div>` : ''}
+      <div class="tstick"><div id="tMon"></div>
+      <div class="tnum">${[['pk', 'Ppeak'], ['plat', 'Pplat'], ['peep', 'PEEP'], ['ptot', 'PEEP tổng'], ['vte', 'Vte'], ['f', 'f'], ['mve', 'MVe'], ['ie', 'I:E']].concat(scn.pt.hemo ? [['map', 'MAP']] : []).concat(showSI ? [['si', 'Stress idx']] : []).map(([k, l]) => `<div><span>${l}</span><b data-r="${k}">–</b></div>`).join('')}</div></div>
+      ${ch ? `<div class="card tgoal"><h3>Mục tiêu</h3><ul>${ch.goals.map((g, i) => `<li data-g="${i}">${esc(g[0])}</li>`).join('')}</ul><div class="twin" hidden></div><button type="button" class="wgo" data-hint>Gợi ý</button><p class="thint" hidden>${esc(ch.hint)}</p></div>` : ''}
+      ${les ? `<div class="card tgoal"><ul><li data-seen="VC">Quan sát ở VC (≥ 3 nhịp)</li><li data-seen="PC">Quan sát ở PC (≥ 3 nhịp)</li></ul></div>` : ''}
+      <div class="card"><h3>Cài đặt máy</h3>${settingsHTML(sim, modes)}</div>
+      <div class="tact">${ACT.filter(a => !(a[0] === 'bd' && !scn.pt.bronch && kind !== 'free' && kind !== 'w3')).map(([k, l]) => `<button type="button" data-act="${k}">${l}</button>`).join('')}</div>
+      <p class="tmsg" aria-live="polite"></p>
+      <details class="card tsig"${ch ? '' : ' open'}><summary>Dấu hiệu trên sóng</summary><div class="tsigb"></div></details>
+      <button type="button" class="btn tdeep" data-deep="${scn.id}">Giải thích sâu kịch bản này</button><div class="tdeepb"></div>`;
+    mon = LiveMon(h.querySelector('#tMon'), sim, { prefill: 6, onTick: tick });
+    paintSig(); tick(true);
+  }
+  function paintSig() {
+    if (!cur) return; const h = host(), b = h.querySelector('.tsigb'); if (!b) return;
+    const id = cur.sim.scn.id, m = cur.sim.effective().mode, S = SIG[id] || {};
+    b.innerHTML = `<p><b>${m}:</b> ${esc(S[m] || 'Mode này không phải mode điển hình để quan sát kịch bản; thử mode khác.')}</p>`;
+  }
+  let lastPaint = 0;
+  function tick(force) {
+    if (!cur) return;
+    const now = performance.now(); if (!force && now - lastPaint < 250) return; lastPaint = now;
+    const h = host(), sim = cur.sim, r = sim.readout();
+    const set = (k, v) => { const e = h.querySelector(`[data-r="${k}"]`); if (e) e.textContent = v; };
+    if (r) {
+      set('pk', r0(r.pk)); set('plat', sim.fresh('pplat') ? r0(sim.meas.pplat) : (r.plat !== null && r.plat !== undefined ? r0(r.plat) : (sim.meas.pplat !== undefined ? 'đo lại' : '–'))); set('peep', r0(r.peep));
+      set('ptot', sim.fresh('ptot') ? r1(sim.meas.ptot) : (sim.meas.ptot !== undefined ? 'đo lại' : '–')); set('vte', r0(r.vte)); set('f', r0(r.f)); set('mve', r1(r.mve)); set('ie', r.ie ? (r.ie >= 1 ? '1:' + r1(r.ie) : r1(1 / r.ie) + ':1') : '–');
+      set('map', r0(sim.map)); set('si', r.SI !== null && r.SI !== undefined ? vn(r.SI.toFixed(2)) : '–');
+      const me = h.querySelector('[data-r="map"]'); if (me) me.parentNode.classList.toggle('bad', sim.map < 65);
+    }
+    if (sim.disc > 0) set('f', '0');
+    const msg = h.querySelector('.tmsg'); if (msg && sim.msg) { msg.textContent = sim.msg; }
+    const pend = h.querySelector('.tpend'); if (pend) pend.hidden = !sim.pend;
+    if (cur.les) {
+      const last = sim.breaths.filter(b => b.t0 >= sim.setT); const m = sim.set.mode;
+      if (last.length >= 3) cur.seen[m] = true;
+      h.querySelectorAll('[data-seen]').forEach(li => li.classList.toggle('ok', !!cur.seen[li.dataset.seen]));
+      if (cur.seen.VC && cur.seen.PC && !P.les[cur.les.id]) { P.les[cur.les.id] = true; save(P); msg.textContent = 'Hoàn thành bài này ✓'; }
+    }
+    if (cur.ch) {
+      const res = cur.ch.goals.map(g => { try { return !!g[1](sim); } catch (e) { return false; } });
+      h.querySelectorAll('[data-g]').forEach((li, i) => li.classList.toggle('ok', res[i]));
+      const all = res.every(Boolean) && !sim.disc;
+      if (all) { if (cur.okSince === null) cur.okSince = sim.t; } else cur.okSince = null;
+      if (all && sim.t - cur.okSince >= 3 && !cur.winShown) {
+        cur.winShown = true;
+        const tt = sim.t; const prevBest = P.chal[cur.ch.id];
+        if (!prevBest || tt < prevBest) { P.chal[cur.ch.id] = tt; save(P); }
+        const w = h.querySelector('.twin'); w.hidden = false; w.innerHTML = `<b>Đạt mục tiêu ✓</b> sau ${Math.round(tt)} giây mô phỏng. Bấm "Giải thích sâu" để đối chiếu cách bạn chỉnh với lý thuyết.`;
+      }
+    }
+  }
+
+  function onChange(k, d) {
+    const sim = cur.sim, s = sim.effective(), [lo, hi, st] = LIM[k];
+    let v = Math.round((s[k] + d * st) / st) * st; v = Math.min(hi, Math.max(lo, +v.toFixed(2)));
+    const bad = sim.tiCheck({ [k]: v });
+    if (bad && !sim.tiCheck()) { const m = host().querySelector('.tmsg'); sim.msg = `Không cho phép: thời gian hít vào ${r1(bad.ti)} s so với chu kỳ ${r1(bad.per)} s (RR ${bad.rr}) để lại thở ra < 0,5 s hoặc I:E đảo quá 4:1 — vượt giới hạn máy. Giảm RR, giảm Ti hoặc tăng lưu lượng.`; if (m) m.textContent = sim.msg; return; }
+    sim.apply({ [k]: v }); cur.winShown = false; cur.okSince = null;
+    const o = host().querySelector(`[data-o="${k}"]`); if (o) o.textContent = fmt(k, v);
+    tick(true);
+  }
+  function onMode(m) {
+    const sim = cur.sim; sim.apply({ mode: m }); if (sim.tiCheck()) { const s2 = sim.effective(); sim.apply(s2.mode === 'PC' ? { ti: Math.max(0.4, Math.floor((60 / s2.rr) * 0.5 * 10) / 10) } : { flow: Math.min(120, Math.ceil(s2.vt / 1000 * 60 / Math.max(0.3, 60 / s2.rr * 0.5 - s2.pause) / 5) * 5) }); sim.msg = 'Đã chỉnh Ti/lưu lượng để còn thời gian thở ra.'; } cur.winShown = false; cur.okSince = null;
+    const box = host().querySelector('.tset'); const modes = [...box.querySelectorAll('[data-mode]')].map(b => b.dataset.mode);
+    box.outerHTML = settingsHTML(sim, modes); paintSig(); tick(true);
+  }
+  function deep(id, box) {
+    const D = DEEP[id]; if (!D) return;
+    if (box.innerHTML) { box.innerHTML = ''; return; }
+    const row = (t, v) => v ? `<dt>${t}</dt><dd>${esc(v)}</dd>` : '';
+    box.innerHTML = `<div class="card"><h3>${esc(SCN[id].name)}</h3><dl class="wdl" style="margin:8px 0 0">${row('Cơ chế', D.mech)}${row('VC khác PC thế nào', D.vcpc)}${row('Đo và khẳng định', D.measure)}${row('Xử trí ở cấp cứu', D.ed)}${row('Bẫy hay gặp', D.trap)}</dl></div>`;
+  }
+
+  /* Tuần 2: gọi tên trong 5 giây */
+  let G = null;
+  function game() {
+    stopAll();
+    const h = host();
+    const id = GAME[Math.floor(Math.random() * GAME.length)], scn = SCN[id];
+    const md = scn.modes[Math.floor(Math.random() * scn.modes.length)];
+    const over = { mode: md }; if (md === 'VC' && ['res', 'cmp', 'normal'].includes(id)) over.pause = 0.3;
+    const sim = new Sim(scn, over);
+    const opts = [id].concat(GAME.filter(x => x !== id).sort(() => Math.random() - 0.5).slice(0, 5)).sort(() => Math.random() - 0.5);
+    G = Object.assign(G || { streak: 0, n: 0, ok: 0 }, { id, md, sim, done: false, t0: performance.now() });
+    h.innerHTML = `<button type="button" class="tback" data-go="home">← Lộ trình</button>
+      <div class="qbar"><span>Chuỗi đúng ${G.streak}</span><span>Phiên này ${G.ok}/${G.n} · tốt nhất ${P.game.best}</span></div>
+      <div class="tcd"><i></i></div>
+      <div id="tMon"></div>
+      <div class="tnum">${[['pk', 'Ppeak'], ['plat', 'Pplat'], ['peep', 'PEEP'], ['vte', 'Vte'], ['f', 'f'], ['mode', 'Mode']].map(([k, l]) => `<div><span>${l}</span><b data-r="${k}">–</b></div>`).join('')}</div>
+      <div class="card"><h3>Đây là kịch bản gì?</h3><div class="gopts">${opts.map(o => `<button type="button" class="qopt" data-ans="${o}"><span>${esc(SHORT[o])}</span></button>`).join('')}</div><div id="gFb"></div></div>`;
+    cur = { kind: 'game', sim };
+    mon = LiveMon(h.querySelector('#tMon'), sim, { prefill: 8, onTick: () => { const r = sim.readout(); if (!r) return; const q = k => h.querySelector(`[data-r="${k}"]`); q('pk').textContent = r0(r.pk); q('plat').textContent = r.plat !== null ? r0(r.plat) : '–'; q('peep').textContent = r0(r.peep); q('vte').textContent = r0(r.vte); q('f').textContent = r0(r.f); q('mode').textContent = sim.set.mode; } });
+    const bar = h.querySelector('.tcd i'); const T0 = performance.now();
+    let T0b = T0, hid = 0;
+    gameT = setInterval(() => { if (!h.isConnected || h.offsetParent === null || document.hidden) { if (!hid) hid = performance.now(); return; } if (hid) { T0b += performance.now() - hid; G.t0 += performance.now() - hid; hid = 0; } const e = (performance.now() - T0b) / 5000; bar.style.width = Math.max(0, 100 - e * 100) + '%'; if (e >= 1) { clearInterval(gameT); gameT = null; answer(null); } }, 50);
+  }
+  function answer(a) {
+    if (!G || G.done) return; G.done = true;
+    if (gameT) { clearInterval(gameT); gameT = null; }
+    const h = host(), ok = a === G.id, dtm = (performance.now() - G.t0) / 1000;
+    G.n++; P.game.n++; if (ok) { G.ok++; P.game.ok++; G.streak++; P.game.best = Math.max(P.game.best, G.streak); } else G.streak = 0;
+    save(P);
+    h.querySelectorAll('[data-ans]').forEach(b => { b.disabled = true; if (b.dataset.ans === G.id) b.classList.add('ok'); else if (b.dataset.ans === a) b.classList.add('no'); });
+    const S = SIG[G.id] || {};
+    h.querySelector('#gFb').innerHTML = `<div class="qfb ${ok ? 'g' : 'r'}"><b>${ok ? 'Đúng' : a === null ? 'Hết giờ' : 'Chưa đúng'}${ok ? ' · ' + vn(dtm.toFixed(1)) + ' s' : ''}.</b> ${esc(SCN[G.id].name)} (${G.md}). ${esc(S[G.md] || '')}</div>
+      <div class="qact"><button type="button" class="wgo" data-deep="${G.id}">Giải thích sâu</button><button type="button" class="btn qnext" data-go="w2">Tiếp</button></div><div class="tdeepb"></div>`;
+    const sp = h.querySelectorAll('.qbar span'); sp[0].textContent = 'Chuỗi đúng ' + G.streak; sp[1].textContent = `Phiên này ${G.ok}/${G.n} · tốt nhất ${P.game.best}`;
+  }
+
+  function onClick(e) {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.go) { const g = t.dataset.go; if (g === 'home') { G = null; home(); } else if (g === 'w2') game(); else list(g); window.scrollTo({ top: document.getElementById('v-song').offsetTop - 70 }); return; }
+    if (t.dataset.open) { const [k, id] = t.dataset.open.split(':'); player(k, id); window.scrollTo({ top: document.getElementById('v-song').offsetTop - 70 }); return; }
+    if (t.dataset.k && cur && cur.sim) { onChange(t.dataset.k, +t.dataset.d); return; }
+    if (t.dataset.mode && cur && cur.sim) { onMode(t.dataset.mode); return; }
+    if (t.dataset.act && cur && cur.sim) {
+      const a = t.dataset.act, sim = cur.sim;
+      if (a === 'ihold') { if (sim.effective().mode === 'PS') sim.msg = 'Giữ hít vào cần nhịp máy (VC/PC); bệnh nhân tự thở thì kết quả không tin cậy.'; else { sim.ihold = true; sim.msg = 'Sẽ giữ ở cuối thì hít vào của nhịp sau…'; } }
+      else if (a === 'ehold') { if (sim.effective().mode === 'PS') sim.msg = 'Giữ thở ra cần nhịp máy (VC/PC) và bệnh nhân không tự thở.'; else { sim.ehold = true; sim.msg = 'Sẽ giữ ở cuối thì thở ra…'; } }
+      else { sim.intervene(a); cur.winShown = false; cur.okSince = null; }
+      tick(true); return;
+    }
+    if (t.hasAttribute('data-hint')) { const p = host().querySelector('.thint'); p.hidden = !p.hidden; return; }
+    if (t.dataset.deep) { let box = t.nextElementSibling; if (!box || !box.classList.contains('tdeepb')) box = (t.closest('.qact') || t).parentNode.querySelector('.tdeepb'); if (box) deep(t.dataset.deep, box); return; }
+    if (t.dataset.ans) { answer(t.dataset.ans); return; }
+  }
+  function mount() {
+    const h = host(); if (!h) return;
+    if (!h.dataset.done) { h.dataset.done = '1'; h.addEventListener('click', onClick); home(); }
+    else if (mon) mon.start();
+  }
+  window.VentTrainUI = { mount, home, player, game, list, LiveMon, SIG, DEEP, _cur: () => cur };
 })();
 </script>
 <script>
@@ -1107,7 +1796,7 @@ function route() {
   document.body.classList.toggle('m1', v === 'cai-dat');
   if (v === 'danh-gia') prepRe();
   if (v === 'bao-dong') syncM3();
-  if (v === 'song' && window.VentWaves) window.VentWaves.mount();
+  if (v === 'song') songShow(songLast());
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 $('#go0').addEventListener('click', () => { location.hash = 'bao-dong'; $('#dopes').open = true; setTimeout(() => $('#step0').scrollIntoView({ block: 'start' }), 30); });
@@ -1123,7 +1812,12 @@ const CASE_IDS = ['height', 'weight', 'spo2', 'fio2', 'ph', 'paco2', 'pao2', 'hc
 const FLAGS = ['postArrest', 'chronicCO2', 'pregnant', 'shock', 'icp'];
 let caseNow = null, initNow = null, openWhy = null, isSample = true;
 const KEYF = ['sex', 'height', 'pheno', 'chronicCO2', 'pregnant', 'shock', 'icp', 'postArrest'];
-const caseKey = c => c ? KEYF.map(k => String(c[k])).join('|') : '';
+const caseSig = c => c ? KEYF.concat(CASE_IDS).map(k => String(c[k])).join('|') : '';
+const newId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+let caseId = store.get('vent.caseId');
+if (!caseId) { caseId = newId(); store.set('vent.caseId', caseId); const c0 = store.get('vent.cur'); if (c0) { c0.key = caseId; store.set('vent.cur', c0); } }
+const caseKey = () => caseId;
+let lastSig = null, lastIdent = null;
 function userEdit() { isSample = false; $('#sampleNote').hidden = true; }
 
 function readCase() {
@@ -1187,7 +1881,9 @@ function render1() {
   if (all.length) { $('#panel1').innerHTML = '<div class="vent"><p style="margin:0;color:#b9d3dd">Sửa các ô báo đỏ để xem gợi ý cài đặt.</p></div>'; caseNow = null; initNow = null; return; }
   saveCase();
   const r = E.initial(c);
-  if (cur && cur.key !== caseKey(c)) resetRounds();
+  const sig = caseSig(c), ident = c.sex + '|' + c.height;
+  if (lastSig !== null && sig !== lastSig) caseUpdated(lastIdent !== null && ident !== lastIdent);
+  lastSig = sig; lastIdent = ident;
   caseNow = c; initNow = r;
   const s = r.settings, t = r.targets;
   if (openWhy && !r.why[openWhy]) openWhy = null;
@@ -1209,7 +1905,7 @@ function render1() {
 $('#panel1').addEventListener('click', e => {
   const t = e.target.closest('[data-why]');
   if (t) { const k = t.dataset.why; openWhy = openWhy === k ? null : k; render1(); return; }
-  if (e.target.closest('#toRe')) { startRound(); location.hash = 'danh-gia'; }
+  if (e.target.closest('#toRe')) { if (!cur || cur.key !== caseId) startRound(); location.hash = 'danh-gia'; }
 });
 $('#mini').addEventListener('click', () => $('#panel1').scrollIntoView({ block: 'start', behavior: 'smooth' }));
 try { const panelObs = new IntersectionObserver(es => es.forEach(en => document.body.classList.toggle('p1vis', en.isIntersecting)), { threshold: 0.12 }); panelObs.observe($('#panel1')); } catch (e) { }
@@ -1217,6 +1913,8 @@ document.querySelectorAll('[data-sex]').forEach(b => b.addEventListener('click',
 $('#caseForm').addEventListener('input', () => { userEdit(); render1(); });
 $('#caseForm').addEventListener('change', e => { if (e.target.matches('select, input[type=checkbox]')) { userEdit(); render1(); } });
 $('#caseForm').addEventListener('submit', e => e.preventDefault());
+$('#newCase').addEventListener('click', newCase);
+$('#idWarn').addEventListener('click', e => { if (e.target.closest('#undoCase')) undoCase(); });
 document.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => { const inp = $('#' + b.closest('.chips').dataset.for); inp.value = vn(b.dataset.v); userEdit(); render1(); }));
 
 /* ---------- Module 2 ---------- */
@@ -1229,12 +1927,41 @@ function clearRe(msg) {
   $('#reErr').innerHTML = '';
   lastRes = null; $('#panel2').innerHTML = `<div class="card empty">${msg || 'Nhập số đo rồi bấm <b>Phân tích</b>.'}</div>`;
 }
-function resetRounds() { cur = null; hist = []; store.set('vent.cur', null); store.set('vent.hist', hist); clearRe('Ca bệnh đã đổi ở Module 1: các vòng cũ đã được xóa.'); renderHist(); }
+/* Cập nhật ca hiện tại: giữ lịch sử vòng; hủy kết quả chưa áp dụng và thang báo động đang dở (số đo thuộc thời điểm cũ) */
+function caseUpdated(identChanged) {
+  invalidate('Ca bệnh vừa được cập nhật ở Module 1 — bấm <b>Phân tích</b> lại với số đo hiện tại.');
+  resetM3('Ca bệnh vừa được cập nhật ở Module 1: thang báo động đã được đặt lại. Chọn lại báo động.');
+  if (identChanged && (hist.length || cur)) {
+    undoSnap = { caseId, cur, hist };
+    caseId = newId(); store.set('vent.caseId', caseId);
+    cur = null; hist = []; store.set('vent.cur', null); store.set('vent.hist', hist);
+    clearRe('Giới/chiều cao đã đổi: coi là bệnh nhân mới, chưa có vòng đánh giá.'); renderHist();
+    $('#idWarn').hidden = false;
+    $('#idWarn').innerHTML = 'Giới hoặc chiều cao vừa đổi nên app coi đây là <b>bệnh nhân mới</b>: đã xóa cài đặt đang chạy và các vòng đánh giá của ca trước. <button type="button" class="linkb" id="undoCase">Hoàn tác — vẫn là bệnh nhân cũ, tôi chỉ sửa số</button>';
+  }
+}
+let undoSnap = null;
+function undoCase() {
+  if (!undoSnap) return;
+  caseId = undoSnap.caseId; cur = undoSnap.cur; hist = undoSnap.hist; undoSnap = null;
+  store.set('vent.caseId', caseId); store.set('vent.cur', cur); store.set('vent.hist', hist);
+  clearRe('Đã hoàn tác: giữ cài đặt và các vòng của bệnh nhân này.'); renderHist();
+  $('#idWarn').hidden = true;
+}
+function newCase() {
+  caseId = newId(); store.set('vent.caseId', caseId);
+  cur = null; hist = []; store.set('vent.cur', null); store.set('vent.hist', hist);
+  clearRe('Ca mới: chưa có vòng đánh giá.'); renderHist();
+  resetM3('Ca mới: chọn báo động để bắt đầu.');
+  CASE_IDS.forEach(id => { $('#' + id).value = ''; }); FLAGS.forEach(id => { $('#' + id).checked = false; });
+  $('#idWarn').hidden = true; undoSnap = null; isSample = false; $('#sampleNote').hidden = true; lastSig = null; lastIdent = null;
+  render1(); $('#height').focus();
+}
 function startRound() {
   if (!initNow || !caseNow) return;
   const s = initNow.settings;
   cur = { vt: s.vt, rr: s.rr, peep: s.peep, fio2: s.fio2, flow: s.flow, mode: s.mode, ie: s.ie, key: caseKey(caseNow) };
-  hist = []; store.set('vent.cur', cur); store.set('vent.hist', hist);
+  store.set('vent.cur', cur);
   clearRe(); renderHist();
 }
 const activeS = () => (cur && caseNow && cur.key === caseKey(caseNow)) ? cur : (initNow && initNow.settings);
@@ -1379,6 +2106,12 @@ function pcSet(c, total, why, rr) {
   if (pin < 5) return `<div class="res c"><b>Không có cài đặt PC-AC thỏa ràng buộc:</b> với PEEP ${c.s.peep}, áp lực tổng ≤ 30 chỉ còn Pinsp ${Math.max(0, pin)} cmH2O trên PEEP (dưới 5), gần như không tạo được Vt. App không tự đề xuất — cân nhắc giảm PEEP nếu oxy cho phép, hoặc hội chẩn để chấp nhận áp lực tổng cao hơn.</div>`;
   return box([['Mode', MODE_NAMES.pc], ['Pinsp (trên PEEP)', `<b>${pin} cmH2O</b> → áp lực tổng (PEEP + Pinsp) <b>${c.s.peep + pin}</b>${why ? ' (' + why + ')' : ''}. Máy cài theo áp lực tổng thì đặt ${c.s.peep + pin}.`], ['Ti', `<b>${vn(c.ti)} giây</b>${c.obstr ? ' (giữ I:E ≥ 1:3)' : ''}`], ['RR', `<b>${rr}</b> lần/phút`], ['PEEP, FiO2', `Giữ <b>${c.s.peep}</b> cmH2O, <b>${E.fF(c.s.fio2)}</b>`], ['Báo động', `Vt thở ra thấp ≈ <b>${lowVt} mL</b>; thông khí phút thấp ≈ <b>${vn(lowMv)} L/ph</b>; áp lực cao ≈ ${c.s.peep + pin + 10}`], ['Chỉnh sau 3–5 nhịp', `Vt thở ra mục tiêu <b>${c.vt[0]}–${c.vt[1]} mL</b>: thấp → Pinsp +2 (tổng ≤ 30); cao → Pinsp −2`]], 'Cài trên máy');
 }
+function rrDown(c, bold) {
+  if (!c) return 'giảm RR';
+  const lo = c.obstr ? 8 : 10, n = Math.max(lo, c.s.rr - 4);
+  if (n >= c.s.rr) return `RR hiện ${c.s.rr} đã ≤ ${lo}: <b>không giảm RR thêm</b> — kéo dài thì thở ra bằng tăng lưu lượng, giảm Vt`;
+  return bold ? `<b>giảm RR từ ${c.s.rr} xuống ${n}</b>` : `giảm RR (từ ${c.s.rr} xuống ${n})`;
+}
 const SAFE = '<li>Bóp bóng O2 100% trong lúc chuyển mode nếu bệnh nhân không ổn định; ghi lại thông số cũ.</li>';
 
 /* Các thang xử trí. Mỗi bước: t (tiêu đề), when (thời điểm), body(c, st) → HTML, next(st) → id bước kế khi "Vẫn báo" */
@@ -1403,7 +2136,7 @@ const LADDERS = {
     intro: '<p><b>Máy đang làm gì:</b> ở VC-AC máy luôn bơm Vt cài, nên Vt thở ra thấp là do rò hoặc nhịp bị ngắt vì chạm ngưỡng áp lực. Ở PC-AC và VC+/PRVC máy chỉ giữ hoặc tăng áp lực đến giới hạn: phổi cứng hơn, đường thở hẹp hơn, bẫy khí hoặc bệnh nhân gắng sức ít đi đều làm Vt tụt.</p>',
     steps: {
       v1: { t: 'Bước 1 — An toàn, tìm rò', when: '0–2 phút', body: () => `<ol class="rx"><li>Bệnh nhân không ổn định → <a href="#step0" class="to0">Bước 0</a>.</li><li>So Vt hít vào với Vt thở ra: chênh > 10–15% → rò: khớp nối, bẫy nước, cuff (20–30 cmH2O), ống tụt lên thanh môn (mốc ống, EtCO2).</li><li>VC-AC: máy có vừa báo áp lực cao không? Có → chuyển sang thang "Áp lực cao".</li></ol>`, next: () => 'v2' },
-      v2: { t: 'Bước 2 — Đường thở và bẫy khí', when: '2–5 phút', body: c => `<ol class="rx"><li>Hút đờm, kiểm tra cắn hoặc gập ống, giãn phế quản nếu co thắt.</li><li>Bẫy khí làm Vt tụt ở mode áp lực: tháo máy 20–30 giây; giảm RR${c ? ` (từ ${c.s.rr} xuống ${Math.max(c.obstr ? 8 : 10, c.s.rr - 4)})` : ''}, rút ngắn Ti.</li><li>PSV: an thần sâu hoặc mệt cơ → chuyển sang mode AC.</li></ol>`, next: () => 'v3' },
+      v2: { t: 'Bước 2 — Đường thở và bẫy khí', when: '2–5 phút', body: c => `<ol class="rx"><li>Hút đờm, kiểm tra cắn hoặc gập ống, giãn phế quản nếu co thắt.</li><li>Bẫy khí làm Vt tụt ở mode áp lực: tháo máy 20–30 giây; ${rrDown(c)}, rút ngắn Ti.</li><li>PSV: an thần sâu hoặc mệt cơ → chuyển sang mode AC.</li></ol>`, next: () => 'v3' },
       v3: { t: 'Bước 3 — Phổi cứng hơn: loại trừ nguyên nhân cấp', when: '5–10 phút', body: () => '<ol class="rx"><li>Tràn khí màng phổi (siêu âm), ống vào phế quản gốc, phù phổi, xẹp phổi, chướng bụng.</li><li>Xử trí nguyên nhân trước khi tăng áp lực.</li></ol>', next: () => 'v4' },
       v4: { t: 'Bước 4 — Tăng áp lực trong giới hạn an toàn', when: 'nếu vẫn thấp', body: c => c ? `<ol class="rx"><li><b>PC-AC:</b> tăng Pinsp 2 cmH2O mỗi lần cho đến Vt thở ra ${c.vt[0]}–${c.vt[1]} mL, áp lực tổng không quá 30.</li><li><b>VC+ / PRVC:</b> máy đã chạm giới hạn áp lực. Chỉ nâng giới hạn trên (tối đa 35, tức áp làm việc ≈ 30) khi chắc chắn Pplat ≤ 30; không thì giảm Vt mục tiêu.</li><li><b>VC-AC:</b> sau khi hết rò, Vt sẽ đủ; đo Pplat.</li></ol>` : NOCASE, next: () => 'v5' },
       v5: { t: 'Bước 5 — Chấp nhận Vt thấp', when: 'khi áp lực tổng đã 30', body: c => `<ol class="rx"><li>Chấp nhận Vt 4–5 mL/kg${c ? ` (${fl10(4 * c.W)}–${fl10(5 * c.W)} mL)` : ''}, tăng RR đến 30–35, chấp nhận tăng CO2 (pH ≥ 7,15).</li><li>Báo ICU; ARDS nặng: nằm sấp, giãn cơ, hội chẩn ECMO.</li></ol>`, next: () => null }
@@ -1414,7 +2147,7 @@ const LADDERS = {
     intro: '<p>Tụt SpO2 đột ngột thường do ống, đờm, tràn khí hoặc thiết bị — không phải do cài đặt. Xử lý cơ học trước, chỉnh máy sau.</p>',
     steps: {
       o1: { t: 'Bước 1 — DOPES và FiO2 1,0', when: '0–2 phút', body: () => '<ol class="rx"><li>FiO2 1,0 ngay.</li><li><a href="#step0" class="to0">Bước 0</a>: tháo máy, bóp bóng; DOPES theo thứ tự.</li><li>Kiểm tra đầu dò và sóng SpO2 (tưới máu kém cho số sai); so với khí máu nếu có.</li></ol>', next: () => 'o2' },
-      o2: { t: 'Bước 2 — Tăng PEEP', when: '5–15 phút', body: c => { if (!c) return NOCASE; let txt; if (c.ards) { const st = E.reassess(caseNow, Object.assign({}, c.s, { fio2: 1 }), { spo2: 80 }, { table: 'auto' }).next; txt = `<li>ARDS: lên bảng PEEP/FiO2 — gợi ý ${st ? `<b>PEEP ${c.s.peep} → ${st.peep}</b> (tối đa +4 mỗi lần)` : 'theo Module 2'}.</li>`; } else txt = `<li>Không ARDS: <b>PEEP ${c.s.peep} → ${c.s.peep + 2}</b>${c.obstr ? ' — tắc nghẽn: chỉ tăng khi đã đo auto-PEEP' : ''}.</li>`; return `<ol class="rx">${txt}<li>Đo HA sau mỗi lần tăng PEEP; đo lại Pplat.</li><li>Nhập kết quả ở Module 2 để app tính bước kế.</li></ol>`; }, next: () => 'o3' },
+      o2: { t: 'Bước 2 — Tăng PEEP', when: '5–15 phút', body: c => { if (!c) return NOCASE; let txt; if (c.ards) { const st = E.reassess(caseNow, Object.assign({}, c.s, { fio2: 1 }), { spo2: 80 }, { table: 'auto' }).next; txt = st && st.peep > c.s.peep ? `<li>ARDS: lên bảng PEEP/FiO2 — gợi ý <b>PEEP ${c.s.peep} → ${st.peep}</b> (tối đa +4 mỗi lần).</li>` : `<li>ARDS: PEEP ${c.s.peep} đã ở hoặc trên mức cao nhất của bảng (${E.limFor(caseNow, 'peep')[1]}): <b>không tăng PEEP thêm</b> — nằm sấp, giãn cơ, hội chẩn ICU/ECMO.</li>`; } else { const pn = E.capSet(caseNow, 'peep', c.s.peep + 2); txt = pn > c.s.peep ? `<li>Không ARDS: <b>PEEP ${c.s.peep} → ${pn}</b>${c.obstr ? ' — tắc nghẽn: chỉ tăng khi đã đo auto-PEEP' : ''}.</li>` : `<li>Không ARDS: PEEP ${c.s.peep} đã ở trần ${E.limFor(caseNow, 'peep')[1]} của app: <b>không tăng thêm</b> — nghĩ tới ARDS, báo ICU.</li>`; } return `<ol class="rx">${txt}<li>Đo HA sau mỗi lần tăng PEEP; đo lại Pplat.</li><li>Nhập kết quả ở Module 2 để app tính bước kế.</li></ol>`; }, next: () => 'o3' },
       o3: { t: 'Bước 3 — Đồng bộ và nguyên nhân khác', when: 'nếu vẫn tụt', body: () => '<ol class="rx"><li>Chống máy, mất đồng bộ: giảm đau, an thần đủ; giãn cơ nếu ARDS nặng.</li><li>Siêu âm: tràn dịch màng phổi lượng lớn (dẫn lưu), xẹp phổi (hút đờm, soi phế quản), chức năng tim.</li><li>Xem lại Vt và Pplat ở Module 2.</li></ol>', next: () => 'o4' },
       o4: { t: 'Bước 4 — Thiếu oxy kháng trị', when: 'P/F < 150 với FiO2 ≥ 0,6', body: () => '<ol class="rx"><li>Nằm sấp ≥ 12 giờ/ngày.</li><li>Báo ICU, hội chẩn ECMO.</li><li>Không làm huy động phế nang kéo dài.</li></ol>', next: () => null }
     }
@@ -1423,7 +2156,7 @@ const LADDERS = {
     name: 'Tụt HA sau đặt ống', start: 'b1',
     intro: '<p>Nguyên nhân hay gặp: thuốc khởi mê và an thần, áp lực dương làm giảm hồi lưu tĩnh mạch, bẫy khí, tràn khí áp lực, sốc nền.</p>',
     steps: {
-      b1: { t: 'Bước 1 — Loại trừ bẫy khí', when: '0–1 phút', body: c => `<ol class="rx"><li>Tháo máy 20–30 giây (bóp bóng chậm nếu cần).</li><li>HA lên lại → bẫy khí: nối lại với <b>RR ${c ? Math.max(c.obstr ? 8 : 10, c.s.rr - 4) : 'giảm 4'}</b>, tăng lưu lượng, giảm Vt.</li></ol>`, next: () => 'b2' },
+      b1: { t: 'Bước 1 — Loại trừ bẫy khí', when: '0–1 phút', body: c => `<ol class="rx"><li>Tháo máy 20–30 giây (bóp bóng chậm nếu cần).</li><li>HA lên lại → bẫy khí: nối lại, ${rrDown(c, true)}, tăng lưu lượng, giảm Vt.</li></ol>`, next: () => 'b2' },
       b2: { t: 'Bước 2 — Siêu âm tại giường', when: '1–5 phút', body: () => '<ol class="rx"><li>Phổi: tràn khí áp lực → giảm áp bằng kim, dẫn lưu.</li><li>Tim: dịch màng tim, thất phải giãn (PEEP cao → giảm PEEP về mức cũ), chức năng thất trái.</li></ol>', next: () => 'b3' },
       b3: { t: 'Bước 3 — Dịch và vận mạch', when: '5–15 phút', body: () => '<ol class="rx"><li>Bù dịch nếu đáp ứng dịch.</li><li>Vận mạch sớm (noradrenaline), đường ngoại vi được trong lúc chờ catheter trung tâm.</li><li>Giảm liều thuốc an thần gây tụt HA.</li></ol>', next: () => 'b4' },
       b4: { t: 'Bước 4 — Nguyên nhân khác', when: 'nếu vẫn tụt', body: () => '<ol class="rx"><li>ECG (nhồi máu cơ tim), chảy máu, sốc nhiễm khuẩn, phản vệ do thuốc.</li><li>Gọi hỗ trợ, chuyển ICU.</li></ol>', next: () => null }
@@ -1482,6 +2215,11 @@ function renderLadder() {
     pkI.addEventListener('input', upd); $('#h_pl').addEventListener('input', upd); upd();
   }
 }
+function resetM3(msg) {
+  LS = null;
+  document.querySelectorAll('#alist button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  $('#adetail').innerHTML = `<p class="empty" style="margin:0">${msg}</p>`;
+}
 function openAlarm(id) {
   if (LADDERS[id]) { LS = { id, path: [LADDERS[id].start], done: false, pk: null, pl: null, br: null }; renderLadder(); }
   else { LS = null; $('#adetail').innerHTML = STATIC[id].html() + `<p class="sample" style="margin-top:12px">Nguồn: ${srcLinks(['hess', 'owens'])}</p>`; }
@@ -1508,6 +2246,14 @@ $('#adetail').addEventListener('click', e => {
 });
 
 /* ---------- Nguồn ---------- */
+function songLast() { try { return localStorage.getItem('vent-song-tab2') || 'lib'; } catch (e) { return 'lib'; } }
+function songShow(w) {
+  $('#wLib').hidden = w !== 'lib'; $('#wTrain').hidden = w === 'lib';
+  document.querySelectorAll('#wSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === w ? 'true' : 'false'));
+  try { localStorage.setItem('vent-song-tab2', w); } catch (e) { }
+  if (w === 'lib') { if (window.VentWaves) window.VentWaves.mount(); } else if (window.VentTrainUI) window.VentTrainUI.mount();
+}
+$('#wSeg').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) songShow(b.dataset.w); });
 $('#wIntroSrc').innerHTML = srcLinks(['georgopoulos2006', 'colombo2011', 'dhand2005']);
 $('#srcList').innerHTML = Object.values(E.SOURCES).map(s => `<li>${s.u ? `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t)}</li>`).join('');
 
