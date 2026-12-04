@@ -507,7 +507,7 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
   <div class="cr-n">BSNT. Lã Hoàng Linh</div>
   <div class="cr-s">Chuyên ngành Hồi sức cấp cứu · VinUni</div>
   <div class="cr-p">Dự án cá nhân · cùng Claude (Anthropic)</div>
-  <div class="cr-v">Máy thở ED v1.2</div>
+  <div class="cr-v">Máy thở ED v1.3</div>
 </footer>
 </main>
 <button class="mini" id="mini" type="button" aria-label="Xem cài đặt gợi ý"></button>
@@ -521,7 +521,7 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
     <h2 id="dt">Trước khi dùng</h2>
     <p style="margin:0">App gợi ý cài đặt máy thở theo guideline và thử nghiệm đã trích dẫn. Đây là công cụ hỗ trợ quyết định và học tập, <b>không thay thế đánh giá lâm sàng</b>. Mọi con số cần bác sĩ kiểm tra lại trên bệnh nhân và trên máy.</p>
     <p style="margin:0;font-size:14px">Tác giả: <b>BSNT. Lã Hoàng Linh</b> · Chuyên ngành Hồi sức cấp cứu · VinUni</p>
-    <p style="margin:0;color:var(--mute);font-size:14px">Bản 1.2 — các quy tắc chưa được duyệt lâm sàng đầy đủ (xem tab Nguồn).</p>
+    <p style="margin:0;color:var(--mute);font-size:14px">Bản 1.3 — các quy tắc chưa được duyệt lâm sàng đầy đủ (xem tab Nguồn).</p>
     <button class="btn" id="discOk" type="button">Tôi hiểu</button>
   </div>
 </div>
@@ -1514,56 +1514,47 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
 
   /* Màn hình sóng sống */
   function LiveMon(host, sim, o) {
+    /* Màn hình quét: giữ đúng một khung (8 s) mẫu trong bộ đệm vòng và VẼ LẠI TOÀN BỘ mỗi khung hình,
+       nên không có vệt nối giữa các khung hay khoảng trống cũ. */
     o = o || {};
     const TR = ['p', 'f', 'v'], C = { p: '#ffc531', f: '#3ee0a1', v: '#6aa8ff' }, LB = { p: 'Paw cmH2O', f: 'Lưu lượng L/ph', v: 'Thể tích mL' };
     host.innerHTML = `<div class="mon"><div class="mcv"><canvas></canvas>${TR.map((k, j) => `<i style="top:${j * 33.33}%;color:${C[k]}">${LB[k]}</i>`).join('')}</div><button type="button" class="mpp" aria-label="Tạm dừng">❚❚</button></div>`;
     const cv = host.querySelector('canvas'), ctx = cv.getContext('2d'), btn = host.querySelector('.mpp');
     const rng = { p: [-4, 40], f: [-90, 90], v: [-40, 700] };
-    const win = 8, dt = 0.004;
-    let Wp = 0, Hp = 0, dpr = 1, bh = 0, x = 0, tp = 0, raf = 0, last = null, run = true, prev = null;
+    const win = 8, dt = 0.004, N = Math.round(win / dt), GAP = Math.round(0.35 / dt);
+    const buf = { p: new Float32Array(N), f: new Float32Array(N), v: new Float32Array(N) };
+    let count = 0, raf = 0, last = null, run = true, Wp = 0, Hp = 0, dpr = 1, bh = 0;
     const Y = (k, v) => { const j = TR.indexOf(k), [lo, hi] = rng[k]; return j * bh + bh - 6 * dpr - (v - lo) / (hi - lo) * (bh - 14 * dpr); };
-    const size = () => { dpr = window.devicePixelRatio || 1; Wp = Math.round((cv.clientWidth || 300) * dpr); Hp = Math.round((cv.clientHeight || 230) * dpr); cv.width = Wp; cv.height = Hp; bh = Hp / 3; band(0, Wp); };
-    function band(x0, x1) {
-      ctx.fillStyle = '#071014'; ctx.fillRect(x0, 0, x1 - x0, Hp);
-      ctx.strokeStyle = 'rgba(160,200,215,.2)'; ctx.lineWidth = dpr;
-      TR.forEach(k => { const y = Y(k, 0); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); });
-      ctx.strokeStyle = 'rgba(160,200,215,.12)'; for (let j = 1; j < 3; j++) { ctx.beginPath(); ctx.moveTo(x0, j * bh); ctx.lineTo(x1, j * bh); ctx.stroke(); }
+    function size() {
+      dpr = window.devicePixelRatio || 1;
+      const w = Math.round((cv.clientWidth || 300) * dpr), h = Math.round((cv.clientHeight || 230) * dpr);
+      if (w !== Wp || h !== Hp) { Wp = w; Hp = h; cv.width = Wp; cv.height = Hp; bh = Hp / 3; }
     }
     function expand(s) {
-      let ch = false;
-      if (s.p > rng.p[1]) { rng.p[1] = Math.ceil(s.p * 1.25 / 10) * 10; ch = true; }
-      if (s.f > rng.f[1] || s.f < rng.f[0]) { const m = Math.ceil(Math.max(Math.abs(s.f), rng.f[1]) * 1.25 / 30) * 30; rng.f = [-m, m]; ch = true; }
-      if (s.v > rng.v[1]) { rng.v[1] = Math.ceil(s.v * 1.25 / 100) * 100; ch = true; }
-      if (ch) { band(0, Wp); prev = null; }
+      if (s.p > rng.p[1]) rng.p[1] = Math.ceil(s.p * 1.25 / 10) * 10;
+      if (s.f > rng.f[1] || s.f < rng.f[0]) { const m = Math.ceil(Math.max(Math.abs(s.f), rng.f[1]) * 1.25 / 30) * 30; rng.f = [-m, m]; }
+      if (s.v > rng.v[1]) rng.v[1] = Math.ceil(s.v * 1.25 / 100) * 100;
     }
-    function push(samples) {
-      if (!samples.length) return;
-      const px = Wp / (win / dt);
-      const x0 = x;
-      let xe = x + px * samples.length;
-      band(Math.min(Wp, Math.ceil(x0 + 2 * dpr)), Math.min(Wp, Math.ceil(xe) + 14 * dpr));
-      if (xe > Wp) band(0, Math.min(Wp, Math.ceil(xe - Wp) + 14 * dpr));
-      ctx.lineWidth = 2 * dpr; ctx.lineJoin = 'round';
+    function put(s) { const i = count % N; buf.p[i] = s.p; buf.f[i] = s.f; buf.v[i] = s.v; count++; expand(s); }
+    function draw() {
+      size();
+      ctx.fillStyle = '#071014'; ctx.fillRect(0, 0, Wp, Hp);
+      ctx.lineWidth = dpr; ctx.strokeStyle = 'rgba(160,200,215,.2)';
+      TR.forEach(k => { const y = Y(k, 0); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(Wp, y); ctx.stroke(); });
+      ctx.strokeStyle = 'rgba(160,200,215,.12)';
+      for (let j = 1; j < 3; j++) { ctx.beginPath(); ctx.moveTo(0, j * bh); ctx.lineTo(Wp, j * bh); ctx.stroke(); }
+      const cur = count % N, filled = Math.min(count, N);
+      const step = Math.max(1, Math.floor(N / Math.max(200, Wp / 1.5)));
+      ctx.lineWidth = 2 * dpr; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       TR.forEach(k => {
-        ctx.strokeStyle = C[k]; ctx.beginPath();
-        let cx = x0, first = true;
-        if (prev) { ctx.moveTo(cx, Y(k, prev[k])); first = false; }
-        for (let i = 0; i < samples.length; i += 2) {
-          cx = x0 + px * (i + 1);
-          let X = cx; if (X >= Wp) { X -= Wp; if (cx - px * 2 < Wp) { ctx.stroke(); ctx.beginPath(); first = true; } }
-          const y = Y(k, samples[i][k]);
-          if (first) { ctx.moveTo(X, y); first = false; } else ctx.lineTo(X, y);
-        }
+        const a = buf[k]; ctx.strokeStyle = C[k]; ctx.beginPath();
+        const run2 = (s0, e0) => { if (e0 - s0 < 2) return; ctx.moveTo(s0 / N * Wp, Y(k, a[s0])); for (let i = s0 + step; i < e0; i += step) ctx.lineTo(i / N * Wp, Y(k, a[i])); ctx.lineTo((e0 - 1) / N * Wp, Y(k, a[e0 - 1])); };
+        if (count >= N) run2(Math.min(N, cur + GAP), N);
+        run2(0, count >= N ? cur : filled);
         ctx.stroke();
       });
-      prev = samples[samples.length - 1];
-      x = xe % Wp;
     }
-    function advance(sec) {
-      const n = Math.round(sec / dt), out = [];
-      for (let i = 0; i < n; i++) { const s = sim.step(dt); expand(s); out.push(s); }
-      push(out);
-    }
+    function advance(sec) { const n = Math.round(sec / dt); for (let i = 0; i < n; i++) put(sim.step(dt)); }
     function frame(ts) {
       raf = 0;
       if (!cv.isConnected) return;
@@ -1571,11 +1562,12 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
       if (last === null) last = ts;
       const d = Math.min(0.1, (ts - last) / 1000); last = ts;
       if (run && d > 0) { advance(d); if (o.onTick) o.onTick(); }
+      draw();
       raf = requestAnimationFrame(frame);
     }
     btn.addEventListener('click', () => { run = !run; btn.textContent = run ? '❚❚' : '▶'; btn.setAttribute('aria-label', run ? 'Tạm dừng' : 'Chạy tiếp'); });
-    size();
-    if (o.prefill) { const s = []; for (let i = 0; i < Math.round(o.prefill / dt); i++) { const q = sim.step(dt); expand(q); s.push(q); } push(s); }
+    if (o.prefill) advance(o.prefill);
+    draw();
     const start = () => { if (!raf) { last = null; raf = requestAnimationFrame(frame); } };
     start();
     return { start, stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }, pause(b) { run = !b; btn.textContent = run ? '❚❚' : '▶'; } };
