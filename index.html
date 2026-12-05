@@ -204,6 +204,7 @@ const D={
  cro2:['Ceftriaxone',F('2 g TM mỗi 24 giờ')],
  croM:['Ceftriaxone',F('2 g TM mỗi 12 giờ (liều màng não)')],
  fep:['Cefepime',()=>R([[61,'2 g TM mỗi 8 giờ'],[30,'2 g TM mỗi 12 giờ'],[11,'2 g TM mỗi 24 giờ'],[0,'1 g TM mỗi 24 giờ']],'1 g TM mỗi 24 giờ, sau lọc; theo dõi bệnh não do cefepime')],
+ cazM:['Ceftazidime',()=>R([[51,'2 g TM mỗi 6 giờ (liều melioidosis)'],[31,'2 g TM mỗi 8 giờ'],[15,'2 g TM mỗi 12 giờ'],[0,'1 g TM mỗi 24 giờ']],'1 g TM mỗi 24 giờ, ngày lọc dùng sau lọc')],
  caz:['Ceftazidime',()=>R([[51,'2 g TM mỗi 8 giờ'],[31,'2 g TM mỗi 12 giờ'],[16,'2 g TM mỗi 24 giờ'],[6,'1 g TM mỗi 24 giờ'],[0,'1 g TM mỗi 48 giờ']],'1 g liều nạp, sau đó 1 g TM sau mỗi lần lọc')],
  tcc:['Ticarcillin-clavulanate (Combikit 3,2 g)',()=>R([[61,'3,2 g TM mỗi 6 giờ (nặng / nghi Pseudomonas: mỗi 4 giờ, tối đa theo nhãn)'],[31,'3,2 g TM mỗi 8 giờ'],[10,'1,6 g TM mỗi 8 giờ'],[0,'1,6 g TM mỗi 12 giờ']],'1,6 g TM mỗi 12 giờ, thêm 3,2 g sau mỗi lần lọc (theo nhãn Timentin)')],
  tzp:['Piperacillin-tazobactam',()=>R([[21,'4,5 g: liều đầu truyền 30 phút, sau đó 4,5 g truyền 4 giờ mỗi 8 giờ'],[0,'4,5 g: liều đầu truyền 30 phút, sau đó 4,5 g truyền 4 giờ mỗi 12 giờ']],'4,5 g: liều đầu truyền 30 phút, sau đó 4,5 g truyền 4 giờ mỗi 12 giờ')],
@@ -256,7 +257,7 @@ function build(){
  let sub=S.sub[S.src],o=[],note=[],dur='',title='';
  const abg=num(S.abg),thr=shock?90:80,abgLow=abg!=null&&abg<thr;
  const mrsaAdd=()=>{if(f.mrsa&&!o.some(x=>x.d.includes('van')||x.d.includes('lzd')))o.push(O('Thêm vì nguy cơ MRSA',['van'],'Hoặc linezolid. Ngừng sớm nếu cấy/PCR MRSA âm tính.','add'))};
- const melSwap=()=>{if(f.mel){o.forEach(x=>{if(!x.c)x.t='Nếu đã loại trừ melioidosis · '+x.t});o.unshift(O(al==='severe'?'Nghi melioidosis · dị ứng beta-lactam nặng: hội chẩn dị ứng / truyền nhiễm trước khi dùng':'Ưu tiên vì nghi melioidosis',[shock?'mem':'caz'],(al==='severe'?'Không có thuốc thay thế tương đương; cân nhắc meropenem có test liều / giải mẫn cảm dưới theo dõi. ':'')+'Ceftriaxone, ampicillin, aminoglycosid không có tác dụng với B. pseudomallei. Cấy máu, đờm, mủ, nước tiểu; báo phòng xét nghiệm nghi Burkholderia. Melioidosis thần kinh: meropenem 2 g mỗi 8 giờ.','warn'))}};
+ const melSwap=()=>{if(f.mel){const iai=S.src==='IAI';o.forEach(x=>{if(!x.c)x.t='Nếu đã loại trừ melioidosis · '+x.t});if(iai&&!shock&&al!=='severe')o.unshift(O('Thay thế (nghi melioidosis)',['mem'],'Meropenem đơn trị phủ cả kỵ khí và Klebsiella gây áp xe gan.','warn'));o.unshift(O(al==='severe'?'Nghi melioidosis · dị ứng beta-lactam nặng: hội chẩn dị ứng / truyền nhiễm trước khi dùng':'Ưu tiên vì nghi melioidosis',shock||al==='severe'?['mem']:iai?['cazM','mtz']:['cazM'],(al==='severe'?'Không có thuốc thay thế tương đương; cân nhắc meropenem có test liều / giải mẫn cảm dưới theo dõi. ':'')+'Ceftriaxone, ampicillin, aminoglycosid không có tác dụng với B. pseudomallei. Cấy máu, đờm, mủ, nước tiểu; báo phòng xét nghiệm nghi Burkholderia. Melioidosis thần kinh: meropenem 2 g mỗi 8 giờ. Áp xe sâu (gan, lách, tiền liệt tuyến): siêu âm/CT tìm ổ, dẫn lưu nếu được.'+(iai?' Đái tháo đường có áp xe gan: cũng nghĩ Klebsiella pneumoniae độc lực cao (meropenem, ceftazidime đều phủ).':''),'warn'))}};
  const vibAdd=()=>{if(f.vib)o.push(O('Thêm vì nghi Vibrio vulnificus',al==='severe'?(o.some(x=>x.d.includes('cip'))?['dox']:['dox','cip']):['dox','caz'],(al==='severe'?'Dị ứng beta-lactam nặng: ciprofloxacin thay ceftazidime.':'Hoặc ceftriaxone thay ceftazidime.')+' Tiến triển rất nhanh, cần ngoại khoa sớm.','add'))};
  const ricAdd=()=>{const k=f.preg?'azm':'dox';if(f.ric&&o.some(x=>x.d.includes(k)))note.push('Nghi sốt mò / Rickettsia / Leptospira: phác đồ đã có '+D[k][0]+'.');else if(f.ric)o.push(O('Thêm vì nghi sốt mò / Rickettsia / Leptospira',[k],f.preg?'Có thai: azithromycin thay doxycycline.':'Doxycycline phủ Orientia, Rickettsia và Leptospira.','add'))};
  if(S.src==='CAP'){
@@ -345,8 +346,9 @@ function build(){
  if(al==='severe'&&(S.r.esbl_hx||(sev2&&f.esbl))&&['HAP','UTI','IAI','UNK'].includes(S.src)&&sub!=='cys'&&!o.some(x=>x.d.includes('amk')))o.push(O('Thêm vì nguy cơ ESBL',['amk'],'ESBL thuỷ phân aztreonam và thường kháng fluoroquinolone.','add'));
  if(f.cr&&!o.some(x=>x.c==='warn'&&/carbapenem|CRE/.test(x.t)))o.push(O('Từng nhiễm vi khuẩn kháng carbapenem',[],'Phác đồ trên không phủ CRE / Acinetobacter kháng carbapenem. Hội chẩn truyền nhiễm; chọn theo kháng sinh đồ trước đó.','warn'));
  if(f.mel&&!o.some(x=>/melioidosis/.test(x.t)))note.push('Nghi melioidosis: ceftazidime hoặc meropenem; ceftriaxone không có tác dụng.');
+ if(['UTI','IAI','SSTI'].includes(S.src))melSwap();
  if(S.src==='CAP'){const byt='Bộ Y tế (QĐ 2147/QĐ-BYT): thường 5–7 ngày nếu đáp ứng tốt sau 2–3 ngày; cá thể hoá theo căn nguyên, biến chứng, cơ địa.';dur=dur.includes('<5 ngày')?byt+' ATS 2025 cho phép ngừng sớm hơn (tối thiểu 3 ngày) khi đã ổn định lâm sàng.':dur+' '+byt}
- if(f.mel)dur='Nếu xác định melioidosis (Whitmore): tấn công tĩnh mạch ít nhất 14 ngày (dài hơn nếu viêm phổi nặng, ổ sâu, thần kinh, xương khớp), sau đó duy trì uống TMP-SMX ít nhất 3 tháng (QĐ 6101/QĐ-BYT). Nếu đã loại trừ melioidosis: '+dur;
+ if(f.mel)dur='Nếu xác định melioidosis (Whitmore): tấn công tĩnh mạch ít nhất 14 ngày (viêm phổi 2–4 tuần; áp xe sâu như gan, lách, tiền liệt tuyến ≥4 tuần tính từ lần dẫn lưu gần nhất; xương ≥6 tuần; thần kinh ≥8 tuần), sau đó duy trì uống TMP-SMX ít nhất 3 tháng (QĐ 6101/QĐ-BYT; hướng dẫn Darwin 2020). Nếu đã loại trừ melioidosis: '+dur;
  if(f.preg){const PX=['dox','lvx','cip','mxf','sxt','sxtM'];
   if(S.src==='CAP'&&sub.startsWith('out')){o=o.filter(x=>!x.d.some(k=>PX.includes(k)));
    if(al==='mild')o.unshift(O('Có thai · dị ứng penicillin nhẹ',['cxmPo','azm'],'Cephalosporin uống (phản ứng chéo thấp khi dị ứng penicillin nhẹ) + azithromycin. Tránh doxycyclin (nửa sau thai kỳ) và fluoroquinolon.'));
@@ -423,7 +425,7 @@ const PREP={
  cfz:r=>({r:blRows(r,mg=>[`Hoà ${G(mg)} với 10 mL nước cất, pha vào 100 mL NaCl 0,9%`,110]),n:'Có thể tiêm tĩnh mạch chậm 3–5 phút.'}),
  hc:()=>({r:[row('Truyền liên tục','100 mg pha trong 50 mL NaCl 0,9% qua bơm tiêm điện, truyền trong 12 giờ; thay bơm mỗi 12 giờ (tổng 200 mg/24 giờ)',50,720)],n:'Hoặc tiêm tĩnh mạch chậm 50 mg mỗi 6 giờ.'})};
 PREP.cro1=PREP.cro2=PREP.croM=PREP.cro;
-PREP.memH=PREP.mem;
+PREP.memH=PREP.mem;PREP.cazM=PREP.caz;
 function prepHtml(k,r){const f=PREP[k];if(!f)return '';const x=f(r);
  return `<details class="prep"><summary>Cách pha · tốc độ truyền</summary>${x.r.map(r=>`<div class="pr"><b>${esc(r.lab)}:</b> ${esc(r.how)}.<br>${rate(r.vol,r.min)}</div>`).join('')}${x.n?`<div class="nt">${esc(x.n)}</div>`:''}</details>`}
 function riskPills(f,p){const pills=[];if(S.hd)pills.push('Lọc máu');else if(p.cl!=null)pills.push('CrCl '+p.cl);
@@ -524,6 +526,14 @@ addEventListener('pagehide',()=>{flush();saveNow()});document.addEventListener('
 
 // liên kết giữa hai công cụ: chỉ hiện trong APK và GitHub Pages
 try{if(location.protocol==="file:"||/github\.io$/.test(location.hostname))document.getElementById("toAlt").hidden=false}catch(e){}
+
+// APK (file:) chạy offline, không có quyền mạng: liên kết ngoài hiện địa chỉ thay vì mở trang lỗi; liên kết giữa hai công cụ không làm dài lịch sử nút Quay lại
+try{if(location.protocol==='file:'){document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href')||'';
+ if(/^https?:/i.test(h)){e.preventDefault();var box=document.getElementById('extMsg');if(!box){box=document.createElement('div');box.id='extMsg';box.setAttribute('role','alert');box.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:999;background:#102a33;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.35)';document.body.appendChild(box)}
+  box.innerHTML='Ứng dụng chạy offline nên không mở được liên kết. Mở bằng trình duyệt với địa chỉ:<div style="word-break:break-all;font-weight:600;margin:6px 0"></div><button type="button" style="min-height:40px;padding:6px 16px;border-radius:8px;border:0;background:#6cc4e0;color:#0a2530;font-weight:700">Đóng</button>';
+  box.querySelector('div').textContent=a.href;box.querySelector('button').onclick=function(){box.remove()};
+  try{navigator.clipboard.writeText(a.href).then(function(){var d=box.querySelector('div');d.textContent=a.href+' (đã sao chép)'}).catch(function(){})}catch(_){}return}
+ if(/^(abx|abxalt|sepsis|trauma)\.html$/.test(h)&&a.id){e.preventDefault();location.replace(h)}},true)}}catch(e){}
 </script>
 <style>.credit{text-align:center;padding:26px 16px calc(28px + env(safe-area-inset-bottom));color:var(--mut)}
 .credit .ecg{display:block;width:132px;height:18px;margin:0 auto 10px;color:var(--acc,var(--strip));opacity:.85}

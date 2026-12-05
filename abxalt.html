@@ -117,8 +117,12 @@ table.vn td.p{text-align:right;font-weight:700;font-variant-numeric:tabular-nums
   <details class="calc"><summary>Tính CrCl từ creatinin (Cockcroft-Gault)</summary>
    <div class="row" style="margin-top:10px">
     <div><label for="iage">Tuổi</label><input id="iage" type="text" inputmode="numeric" autocomplete="off"></div>
-    <div><label for="icr">Creatinin (µmol/L)</label><input id="icr" type="text" inputmode="decimal" autocomplete="off"></div>
     <div><label for="isex">Giới</label><select id="isex"><option value="m">Nam</option><option value="f">Nữ</option></select></div>
+    <div><label for="ih">Chiều cao (cm)</label><input id="ih" type="text" inputmode="decimal" autocomplete="off" placeholder="nếu béo phì"></div>
+   </div>
+   <div class="row" style="margin-top:8px">
+    <div><label for="icr">Creatinin</label><input id="icr" type="text" inputmode="decimal" autocomplete="off"></div>
+    <div><label for="icu">Đơn vị</label><select id="icu"><option value="um">µmol/L</option><option value="mg">mg/dL</option></select></div>
    </div><div class="note" id="clOut"></div></details>
   <label class="ck" style="display:flex;gap:10px;align-items:center;margin-top:10px;min-height:44px;color:var(--ink);font-size:15px"><input type="checkbox" id="ihd" style="width:20px;min-height:20px;flex:none;accent-color:var(--acc)">Đang lọc máu ngắt quãng</label>
   <div style="margin-top:6px"><label for="idf">Bộ dây truyền (để tính giọt/phút)</label><select id="idf"><option value="20">20 giọt/mL (dây truyền dịch thường)</option><option value="15">15 giọt/mL</option><option value="60">60 giọt/mL (dây vi giọt)</option></select></div>
@@ -495,17 +499,24 @@ const INFO={
   p:[['1 g','Hoà lọ 1 g với 10 mL nước cất, pha vào 100 mL NaCl 0,9% hoặc glucose 5%, truyền 30 phút; hoặc tiêm TM chậm ≥1 phút',110,30]],ci:'Tiền sử suy tuỷ hoặc phản ứng độc với chloramphenicol; trẻ sơ sinh (hội chứng xám); thai gần đủ tháng, đang cho con bú.',w:'Suy tuỷ không hồi phục (không phụ thuộc liều) và ức chế tuỷ phụ thuộc liều: theo dõi công thức máu 2 lần/tuần. Chỉ dùng khi không có lựa chọn khác.'}
 };
 
-const num=v=>{const x=parseFloat(String(v||'').replace(',','.'));return isFinite(x)?x:null};
+const num=v=>{const t=String(v==null?'':v).trim().replace(',','.');return /^\d+(\.\d+)?$/.test(t)?Number(t):null};
 function rateTxt(vol,min){const df=+(S.idf||20),mlh=vol*60/min,g=mlh*df/60;return `<span class="rt">${fmtR(mlh)} mL/giờ · ${Math.round(g)} giọt/phút</span>`+(mlh<10?' (nên dùng bơm tiêm điện)':'')}
-function crcl(){let w=num(S.iw),cl=num(S.icl);const warn=[];if(w!=null&&(w<25||w>300)){warn.push('Cân nặng ngoài khoảng 25–300 kg: kiểm tra lại.');w=null}
- const age=num(S.iage),cr=num(S.icr);let calc=null;
- if(w&&age&&cr){if(age<15||age>110||cr<20||cr>2000)warn.push('Tuổi hoặc creatinin ngoài khoảng hợp lý.');else calc=Math.round((140-age)*w/(0.815*cr)*(S.isex==='f'?0.85:1))}
- if(cl==null&&calc!=null)cl=calc;if(cl!=null&&(cl<0||cl>250)){warn.push('CrCl ngoài khoảng 0–250: kiểm tra lại.');cl=null}
- return {w,cl,calc,warn}}
+function crcl(){const warn=[],junk=k=>String(S[k]==null?'':S[k]).trim()!==''&&num(S[k])==null;
+ for(const [k,t] of [['iw','Cân nặng'],['ih','Chiều cao'],['iage','Tuổi'],['icr','Creatinin'],['icl','CrCl']])if(junk(k))warn.push(t+' không phải số.');
+ let w=num(S.iw),h=num(S.ih),age=num(S.iage),cl=num(S.icl);
+ if(w!=null&&(w<25||w>300)){warn.push('Cân nặng ngoài khoảng 25–300 kg.');w=null}
+ if(h!=null&&(h<120||h>230)){warn.push('Chiều cao ngoài khoảng 120–230 cm.');h=null}
+ if(age!=null&&(age<14||age>110)){warn.push(age<14?'Chỉ dành cho người lớn (≥14 tuổi).':'Tuổi ngoài khoảng 14–110.');age=null}
+ let cr=num(S.icr);if(cr!=null&&S.icu!=='mg')cr=cr/88.4;if(cr!=null&&(cr<0.2||cr>25)){warn.push('Creatinin ngoài khoảng hợp lý.');cr=null}
+ let dw=w,dwn='cân nặng thực';if(w&&h){const ibw=(S.isex==='f'?45.5:50)+0.91*(h-152.4);if(w>1.2*ibw){dw=ibw+0.4*(w-ibw);dwn='cân nặng hiệu chỉnh'}else if(w>ibw){dw=ibw;dwn='cân nặng lý tưởng'}}
+ let calc=null;if(dw&&age&&cr)calc=Math.round((140-age)*dw*(S.isex==='f'?0.85:1)/(72*cr));
+ if(cl==null&&calc!=null)cl=calc;if(cl!=null&&cl>250){warn.push('CrCl ngoài khoảng 0–250.');cl=null}
+ if(warn.length)return {w:null,cl:null,calc:null,dwn,warn};
+ return {w,cl,calc,dwn,warn}}
 function renderInfo(){if(!INFO[S.info])S.info='tzp';$('infoDrug').innerHTML=drugOpts(S.info);
- for(const id of ['iw','icl','iage','icr'])if(document.activeElement!==$(id))$(id).value=S[id]||'';$('isex').value=S.isex||'m';$('ihd').checked=!!S.ihd;$('idf').value=S.idf||'20';
+ for(const id of ['iw','icl','iage','icr','ih'])if(document.activeElement!==$(id))$(id).value=S[id]||'';$('isex').value=S.isex||'m';$('icu').value=S.icu||'um';$('ihd').checked=!!S.ihd;$('idf').value=S.idf||'20';
  const d=DK[S.info],x=INFO[S.info],c=crcl();
- $('clOut').textContent=c.calc!=null?`CrCl ước tính ${c.calc} mL/phút${num(S.icl)!=null?' (đang dùng giá trị nhập tay)':''}`:'Nhập cân nặng ở trên, tuổi và creatinin.';
+ $('clOut').textContent=c.calc!=null?`CrCl ước tính ${c.calc} mL/phút (theo ${c.dwn})${num(S.icl)!=null?' · đang dùng giá trị nhập tay':''}`:'Nhập cân nặng ở trên, tuổi và creatinin. Béo phì: nhập thêm chiều cao để dùng cân nặng hiệu chỉnh.';
  $('iwarn').textContent=c.warn.join(' ');
  const route={iv:'Tiêm truyền',po:'Uống',both:'Tiêm truyền và uống'}[d.r];
  const good=OK.filter(o=>d.v[o]===2).map(o=>SHORT[o]),part=OK.filter(o=>d.v[o]===1).map(o=>SHORT[o]);
@@ -577,7 +588,8 @@ $('al').addEventListener('click',e=>{const b=e.target.closest('[data-al]');if(!b
 $('need').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;if(o==='bp'&&['bpA','bpM'].includes(S.site)&&S.need.includes('bp'))return;S.need=S.need.includes(o)?S.need.filter(x=>x!==o):[...S.need,o];tab()});
 $('specDrug').addEventListener('change',()=>{S.spec=$('specDrug').value;tab()});
 $('infoDrug').addEventListener('change',()=>{S.info=$('infoDrug').value;tab()});
-for(const id of ['iw','icl','iage','icr'])$(id).addEventListener('input',()=>{S[id]=$(id).value;renderInfo();save()});
+for(const id of ['iw','icl','iage','icr','ih'])$(id).addEventListener('input',()=>{S[id]=$(id).value;renderInfo();save()});
+$('icu').addEventListener('change',()=>{S.icu=$('icu').value;tab()});
 $('isex').addEventListener('change',()=>{S.isex=$('isex').value;tab()});$('ihd').addEventListener('change',()=>{S.ihd=$('ihd').checked;tab()});$('idf').addEventListener('change',()=>{S.idf=$('idf').value;tab()});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;if(g.dataset.k){S.info=g.dataset.k}else if(S.tab==='info'){S.spec=S.info}S.tab=g.dataset.go;tab();scrollTo(0,0)});
 $('vnOrg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.vn=b.dataset.v;tab()});
@@ -587,6 +599,14 @@ tab();
 
 // liên kết giữa hai công cụ: chỉ hiện trong APK và GitHub Pages
 try{(function(a){if(location.protocol==="file:"){a.href="abx.html";a.hidden=false}else if(/github\.io$/.test(location.hostname))a.hidden=false})(document.getElementById("toEmp"))}catch(e){}
+
+// APK (file:) chạy offline, không có quyền mạng: liên kết ngoài hiện địa chỉ thay vì mở trang lỗi; liên kết giữa hai công cụ không làm dài lịch sử nút Quay lại
+try{if(location.protocol==='file:'){document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href')||'';
+ if(/^https?:/i.test(h)){e.preventDefault();var box=document.getElementById('extMsg');if(!box){box=document.createElement('div');box.id='extMsg';box.setAttribute('role','alert');box.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:999;background:#102a33;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.35)';document.body.appendChild(box)}
+  box.innerHTML='Ứng dụng chạy offline nên không mở được liên kết. Mở bằng trình duyệt với địa chỉ:<div style="word-break:break-all;font-weight:600;margin:6px 0"></div><button type="button" style="min-height:40px;padding:6px 16px;border-radius:8px;border:0;background:#6cc4e0;color:#0a2530;font-weight:700">Đóng</button>';
+  box.querySelector('div').textContent=a.href;box.querySelector('button').onclick=function(){box.remove()};
+  try{navigator.clipboard.writeText(a.href).then(function(){var d=box.querySelector('div');d.textContent=a.href+' (đã sao chép)'}).catch(function(){})}catch(_){}return}
+ if(/^(abx|abxalt|sepsis|trauma)\.html$/.test(h)&&a.id){e.preventDefault();location.replace(h)}},true)}}catch(e){}
 </script>
 <style>.credit{text-align:center;padding:26px 16px calc(28px + env(safe-area-inset-bottom));color:var(--mut)}
 .credit .ecg{display:block;width:132px;height:18px;margin:0 auto 10px;color:var(--acc,var(--strip));opacity:.85}
