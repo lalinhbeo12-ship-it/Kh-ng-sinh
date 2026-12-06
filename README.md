@@ -7,3 +7,7 @@ Dựa trên các hướng dẫn quốc tế (Surviving Sepsis Campaign 2026, ATS
 ## Máy thở ED
 
 Trang riêng: `/may-tho/` — gợi ý cài đặt ban đầu, đánh giá lại, xử trí báo động từng bước và đọc sóng máy thở cho người lớn thở máy xâm nhập ở cấp cứu. Công cụ hỗ trợ quyết định và học tập, không thay thế đánh giá lâm sàng.
+
+## LiLa: 19:15 — Cuộc Đua Giờ Vàng
+
+Trang riêng: `/lila-1915/` — game pixel nhập vai nhân – quả về đột quỵ: chặn mẹo dân gian, soi BE-FAST, gọi 115, luồng Code Stroke, ngưỡng huyết áp 185/110 trước tiêu sợi huyết, lấy huyết khối và ép tim. 5 mini-game, 6 kết cục, tua ngược điểm rẽ. Nội dung giáo dục cộng đồng, không thay thế tư vấn y khoa.
