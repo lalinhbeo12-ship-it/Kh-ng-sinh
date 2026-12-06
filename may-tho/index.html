@@ -60,6 +60,7 @@ body:not(.m1) .mini,body.p1vis .mini{display:none!important}
 .cr-s{font-size:15px;margin-top:4px;line-height:1.35}
 .cr-p{font-size:14px;margin-top:12px;border:1.5px solid var(--line);border-radius:999px;padding:6px 16px;line-height:1.35;max-width:100%}
 .cr-v{font-size:11px;margin-top:10px;opacity:.75}
+.cr-hit{font-size:11px;margin-top:6px;opacity:.75}
 </style>
 <header class="top">
   <div class="bar">
@@ -508,6 +509,8 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
   <div class="cr-s">Chuyên ngành Hồi sức cấp cứu · VinUni</div>
   <div class="cr-p">Dự án cá nhân · cùng Claude (Anthropic)</div>
   <div class="cr-v">Máy thở ED v1.3</div>
+  <div class="cr-hit" id="crHit" hidden></div>
+<script>(function(){try{if(!/\.github\.io$/.test(location.hostname))return;var k='may-tho',s='hit_'+k,f=null;try{f=sessionStorage.getItem(s)}catch(e){}fetch('https://abacus.jasoncameron.dev/'+(f?'get':'hit')+'/edtools-lhl/'+k).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||typeof d.value!=='number')return;try{sessionStorage.setItem(s,'1')}catch(e){}var el=document.getElementById('crHit');el.textContent='Lượt truy cập: '+d.value.toLocaleString('vi-VN');el.hidden=false}).catch(function(){})}catch(e){}})();</script>
 </footer>
 </main>
 <button class="mini" id="mini" type="button" aria-label="Xem cài đặt gợi ý"></button>
