@@ -275,6 +275,7 @@
           🌿 XEM SƠ ĐỒ NHÂN QUẢ
         </button>
       </div>
+      <div id="musicHint" class="text-[11px] text-slate-400">🎵 Chạm vào màn hình để bật nhạc nền</div>
     </section>
 
     <!-- =================================================================== -->
@@ -503,6 +504,102 @@
         );
       }
     };
+
+    // =========================================================================
+    // 1B. CALM "SIMULATION" BACKGROUND MUSIC (title screen only)
+    //     Soft pad chords + gentle arpeggio + a faint monitor ping, all synthesized
+    // =========================================================================
+    const MUSIC = {
+      playing: false, timer: null, nextTime: 0, step: 0, out: null, bus: null,
+      BPM: 70,
+      CHORDS: [
+        [261.63, 329.63, 392.00, 493.88],   // Cmaj7
+        [220.00, 261.63, 329.63, 392.00],   // Am7
+        [174.61, 220.00, 261.63, 329.63],   // Fmaj7
+        [196.00, 246.94, 293.66, 392.00]    // G6/sus feel
+      ],
+      ARP: [0, 2, 1, 3, 2, 1, -1, 3],
+      start() {
+        if (this.playing || !SFX.on) return;
+        SFX.init();
+        const ctx = SFX.ctx;
+        if (!ctx) return;
+        this.out = ctx.createGain();
+        this.out.gain.setValueAtTime(0.0001, ctx.currentTime);
+        this.out.gain.exponentialRampToValueAtTime(1.4, ctx.currentTime + 2.5);
+        this.bus = ctx.createGain();
+        const delay = ctx.createDelay(1.0), fb = ctx.createGain(), dl = ctx.createBiquadFilter();
+        delay.delayTime.value = 60 / this.BPM * 0.75; fb.gain.value = 0.3;
+        dl.type = 'lowpass'; dl.frequency.value = 1600;
+        this.bus.connect(this.out);
+        this.bus.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(dl); dl.connect(this.out);
+        this.out.connect(ctx.destination);
+        this.playing = true;
+        this.step = 0;
+        this.nextTime = ctx.currentTime + 0.15;
+        this.timer = setInterval(() => this.schedule(), 90);
+        this.schedule();
+        updateMusicHint();
+      },
+      stop(fade = 1.4) {
+        if (!this.playing) return;
+        this.playing = false;
+        clearInterval(this.timer);
+        const ctx = SFX.ctx, g = this.out;
+        try {
+          g.gain.cancelScheduledValues(ctx.currentTime);
+          g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + fade);
+        } catch (e) {}
+        setTimeout(() => { try { g.disconnect(); } catch (e) {} }, fade * 1000 + 300);
+        updateMusicHint();
+      },
+      schedule() {
+        const ctx = SFX.ctx;
+        if (!ctx || !this.playing) return;
+        const stepDur = 60 / this.BPM / 2;           // eighth notes
+        while (this.nextTime < ctx.currentTime + 0.35) {
+          this.playStep(this.step, this.nextTime, stepDur);
+          this.nextTime += stepDur;
+          this.step++;
+        }
+      },
+      voice(freq, t, dur, type, vol, attack) {
+        const ctx = SFX.ctx;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + attack);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(this.bus);
+        o.start(t); o.stop(t + dur + 0.05);
+      },
+      playStep(s, t, stepDur) {
+        const bar = Math.floor(s / 8), inBar = s % 8;
+        const ch = this.CHORDS[Math.floor(bar / 2) % this.CHORDS.length];
+        // Pad: soft swelling chord every 2 bars
+        if (s % 16 === 0) {
+          const len = stepDur * 16 + 1.2;
+          ch.forEach((f, i) => this.voice(f / 2 * (i === 3 ? 1 : 1), t, len, 'sine', 0.028, 1.6));
+          this.voice(ch[0] / 4, t, len, 'sine', 0.045, 1.2);          // warm bass
+        }
+        // Gentle arpeggio (sparser in the first bars, like a slow fade-in)
+        const idx = this.ARP[inBar];
+        if (idx >= 0 && !(s < 16 && inBar % 2 === 1)) {
+          this.voice(ch[idx] * 2, t, stepDur * 2.4, 'triangle', 0.018, 0.02);
+        }
+        // Faint patient-monitor ping on each bar
+        if (inBar === 0 && s >= 16) this.voice(1318.5, t + 0.02, 0.18, 'sine', 0.008, 0.005);
+      }
+    };
+
+    function updateMusicHint() {
+      const el = document.getElementById('musicHint');
+      if (!el) return;
+      if (!SFX.on) el.textContent = '🔇 Âm thanh đang tắt — bật ở nút 8-Bit phía trên';
+      else el.textContent = MUSIC.playing ? '🎵 Đang phát nhạc nền' : '🎵 Chạm vào màn hình để bật nhạc nền';
+    }
 
     // =========================================================================
     // 2. EXACT LILA DESIGN BIBLE SPRITE (20x17 Head + 20x8 Body, 17 Colors)
@@ -1440,6 +1537,7 @@
     }
 
     function enterNode(nodeId, saveSnap = true) {
+      MUSIC.stop();
       G.navToken = (G.navToken || 0) + 1;
       G.screen = 'play';
       G.nodeId = nodeId;
@@ -2759,6 +2857,7 @@
       G.minigame = null;
       G.typing = null;
       updateTitleBadges();
+      MUSIC.start();
       document.getElementById('titlePanel').classList.remove('hidden');
       document.getElementById('storyPanel').classList.add('hidden');
       document.getElementById('endingPanel').classList.add('hidden');
@@ -2840,11 +2939,28 @@
     document.getElementById('btnSoundToggle').addEventListener('click', e => {
       SFX.on = !SFX.on;
       if (SFX.on) SFX.click();
+      if (!SFX.on) MUSIC.stop(0.4);
+      else if (G.screen === 'title') MUSIC.start();
+      updateMusicHint();
       const b = e.currentTarget;
       b.textContent = SFX.on ? '🔊 8-Bit: Bật' : '🔇 8-Bit: Tắt';
       b.className = SFX.on
         ? 'pixel-btn px-2.5 py-1.5 rounded-lg bg-[#141F3A] text-[#48D694] font-title font-bold text-xs'
         : 'pixel-btn px-2.5 py-1.5 rounded-lg bg-[#141F3A] text-slate-400 font-title font-bold text-xs';
+    });
+
+    function kickMusic(e) {
+      if (G.screen !== 'title' || MUSIC.playing || !SFX.on) return;
+      const tgt = e && e.target && e.target.closest ? e.target.closest('#btnStartGame, #btnSoundToggle') : null;
+      if (tgt) return;   // starting the game / toggling sound handles itself
+      MUSIC.start();
+    }
+    document.addEventListener('pointerdown', kickMusic);
+    document.addEventListener('keydown', kickMusic);
+    document.addEventListener('visibilitychange', () => {
+      if (!SFX.ctx) return;
+      if (document.hidden && MUSIC.playing) SFX.ctx.suspend();
+      else if (!document.hidden) SFX.ctx.resume();
     });
 
     window.addEventListener('load', function () {
