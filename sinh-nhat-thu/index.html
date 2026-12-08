@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sinh nhật BSNT Thu</title>
-<meta name="claude:search" content="Thiệp sinh nhật tương tác hài hước cho BSNT Thu, bác sĩ nội trú khoa Nội, đi qua từng màn hình như slide, trình bày như hồ sơ bệnh án. Người xem thổi nến troll, đuổi nút mở quà biết chạy trốn, xem phiếu xét nghiệm vô lý, làm quiz troll, đọc biên bản hội chẩn và lời chúc. Phong cách poster tiệc vàng, hồng, xanh với pháo giấy.">
+<meta name="claude:search" content="Thiệp sinh nhật tương tác hài hước cho BSNT Thu, bác sĩ nội trú khoa Nội, đi qua từng màn hình như slide, trình bày như hồ sơ bệnh án. Người xem bị troll bằng màn gửi email giả, máy đo giọng hát giả, nến tự cháy lại, nút quà chạy trốn và quiz, rồi thả điều ước dưới trời sao và đọc một bức thư chân thành. Phong cách poster tiệc vàng, hồng, xanh với pháo giấy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -36,7 +36,7 @@ button:disabled{opacity:.6;cursor:default}
 .prog{flex:1;height:8px;background:#ffffff26;border-radius:99px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--y);border-radius:99px;transition:width .35s}
 .stage{position:relative;overflow:hidden}
-.step{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2.2vh,20px);padding:clamp(12px,2.4vh,28px) max(5vw,16px);transform:translateX(100%);opacity:0;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .3s;overflow:hidden;visibility:hidden}
+.step{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:clamp(10px,2.2vh,20px);padding:clamp(12px,2.4vh,28px) max(5vw,16px);transform:translateX(100%);opacity:0;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .3s;overflow-x:hidden;overflow-y:auto;visibility:hidden}
 .step.cur{transform:none;opacity:1;visibility:visible}
 .step.past{transform:translateX(-100%)}
 .box{width:100%;max-width:760px;display:flex;flex-direction:column;gap:clamp(10px,2vh,18px)}
@@ -47,7 +47,8 @@ button:disabled{opacity:.6;cursor:default}
 .nav button{box-shadow:0 4px 0 #000}
 #next{background:var(--y);min-width:120px}
 #back{background:#fff}
-.dots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.dots{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+@media(max-width:520px){.dots{display:none}}
 .dots i{width:9px;height:9px;border-radius:50%;background:#ffffff40;transition:.25s}
 .dots i.on{background:var(--y);width:22px;border-radius:9px}
 .shake{animation:shake .4s}
@@ -58,7 +59,7 @@ button:disabled{opacity:.6;cursor:default}
 </style>
 <canvas id="fx"></canvas>
 <div class="app">
- <div class="top"><span class="lbl" id="lbl">Bước 1/10</span><div class="prog"><i id="prog"></i></div></div>
+ <div class="top"><span class="lbl" id="lbl">Bước 1</span><div class="prog"><i id="prog"></i></div></div>
  <main class="stage" id="stage">
 
 <style>
@@ -77,12 +78,64 @@ button:disabled{opacity:.6;cursor:default}
  <div class="box">
   <span class="chip"><b>Nhập viện</b> BN: Thu · Khoa Nội · Giường VIP</span>
   <h1>Chúc mừng sinh nhật BSNT Thu!</h1>
-  <p class="lead">Bệnh nhân nữ, dễ thương mức độ nặng, tỉnh táo, tiếp xúc tốt, đòi bánh kem liên tục. Khoa Hồi sức cấp cứu xin hội chẩn khẩn. Bấm <b>Tiếp</b> để bắt đầu điều trị.</p>
+  <p class="lead">Bệnh nhân nữ, dễ thương mức độ nặng, tỉnh táo, tiếp xúc tốt, đòi bánh kem liên tục. Khoa Hồi sức cấp cứu xin hội chẩn khẩn. Bấm <b>Tiếp</b> để làm thủ tục nhập viện.</p>
   <div class="mon">
    <svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path class="ecg" d="M0 45 H40 l6-8 l6 8 H70 l5 6 l8-46 l8 64 l6-24 H120 l8-10 l8 10 H160 l5 6 l8-46 l8 64 l6-24 H210 l8-10 l8 10 H250 l5 6 l8-46 l8 64 l6-24 H300" fill="none" stroke="#44d19a" stroke-width="3" stroke-linejoin="round"/></svg>
    <div class="v hr"><small>Mạch</small><b id="hr">88</b></div>
    <div class="v age"><small>Tuổi</small><b id="age">đang tính</b></div>
    <div class="v cute"><small>Dễ thương</small><b>max level</b></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.s-mail{background:#fff}
+.s-mail h2{font-size:var(--t2)}
+.form{padding:var(--pad);display:flex;flex-direction:column;gap:clamp(8px,1.6vh,14px)}
+.form label{font-weight:600;font-size:var(--ts)}
+.form input[type=email],.form input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);min-height:44px}
+.form input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:#8a8199;line-height:1.35}
+.agree input{width:22px;height:22px;flex:none;accent-color:var(--p);margin:0}
+.agree b{color:#8a8199;font-weight:600}
+.err{color:var(--p);font-weight:600;font-size:var(--ts);min-height:1.3em}
+.outbox{display:none;padding:var(--pad);flex-direction:column;gap:8px}
+.outbox h3{font-size:var(--t3)}
+.mail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;border-bottom:1px solid var(--line);padding:5px 0;font-size:var(--ts);line-height:1.3}
+.mail .ic{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;grid-column:1;grid-row:1/3}
+.mail b{font-size:var(--ts);grid-column:2;grid-row:1;text-align:left}
+.mail span{color:var(--mut);grid-column:2;grid-row:2}
+.mail .st{grid-row:1/3;grid-column:3;font-weight:800;white-space:nowrap;color:var(--mut)}
+.mail .st.ok{color:#0f9d58}
+.sent{display:none;background:var(--p);color:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:10px 12px;font-weight:800;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sent button{background:#fff;min-height:40px;padding:6px 14px}
+.reveal{display:none;padding:var(--pad);flex-direction:column;gap:10px;background:var(--y)}
+.reveal h3{font-size:var(--t2)}
+.s-mail.out .form{display:none}.s-mail.out .outbox{display:flex}
+.s-mail.out h2,.s-mail.out .lead{display:none}
+.mail span:not(.ic):not(.st){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.s-mail.rv .outbox{display:none}.s-mail.rv .reveal{display:flex}
+</style>
+<section class="step s-mail" data-name="Thủ tục" data-gate="mail">
+ <div class="box">
+  <h2>Thủ tục nhận quà</h2>
+  <p class="lead">Theo quy định, quà sinh nhật chỉ được giao sau khi xác minh danh tính người nhận.</p>
+  <form class="paper form" id="mform" novalidate>
+   <div><label for="mname">Họ tên</label><input type="text" id="mname" value="BSNT Thu (dễ thương)" readonly></div>
+   <div><label for="memail">Email để nhận quà</label><input type="email" id="memail" placeholder="thu@email.com" autocomplete="off" inputmode="email"></div>
+   <label class="agree"><input type="checkbox" id="magree"><span>Tôi đồng ý với điều khoản và <b>cho phép trang này gửi thư thay mặt tôi tới Trưởng khoa Nội, nhóm Zalo nội trú, crush và mẹ</b>.</span></label>
+   <p class="err" id="merr"></p>
+   <button type="submit" style="background:var(--p);color:#fff">Xác nhận nhận quà</button>
+  </form>
+  <div class="paper outbox">
+   <h3 id="obh">Đang gửi thư từ tài khoản của Thu…</h3>
+   <div id="mails"></div>
+   <div class="sent" id="sent"><span>Đã gửi 4 thư ✔</span><button type="button" id="undo">Hoàn tác</button></div>
+  </div>
+  <div class="paper reveal">
+   <h3>Đùa đó Thu ơi! 🤭</h3>
+   <p>Không có thư nào được gửi đi đâu cả. Trang này không gửi được email, cũng không lưu email của Thu. Bình tĩnh, thở đều, SpO₂ vẫn 99%.</p>
+   <p style="font-weight:700">Nhưng mà cái mặt hoảng hốt vừa rồi là quà cho người làm trang này rồi 😂</p>
   </div>
  </div>
 </section>
@@ -119,6 +172,30 @@ button:disabled{opacity:.6;cursor:default}
 </section>
 
 <style>
+.s-sing{background:var(--g)}
+.s-sing h2{font-size:var(--t2)}
+.lyric{padding:var(--pad);text-align:center;font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:var(--t3);line-height:1.25}
+.meter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.mbar{height:clamp(26px,4.5vh,40px);border:2.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;position:relative}
+.mbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--g),var(--y) 60%,var(--p));transition:width .08s}
+.mbar em{position:absolute;left:80%;top:-2px;bottom:-2px;border-left:3px dashed var(--ink)}
+.db{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:var(--t2);white-space:nowrap;min-width:3.6em;text-align:right}
+#hold{background:var(--ink);color:#fff;font-size:var(--t3);padding:12px 18px;user-select:none;-webkit-user-select:none;touch-action:none}
+#hold.on{background:var(--p)}
+.smsg{font-weight:700;min-height:2.8em;line-height:1.35}
+</style>
+<section class="step s-sing" data-name="Kiểm tra phổi" data-gate="sing">
+ <div class="box">
+  <h2>Y lệnh 2: Kiểm tra chức năng phổi</h2>
+  <p class="lead">Hát thật to câu dưới đây. Máy đang đo độ to, phải vượt vạch đen mới đạt.</p>
+  <div class="paper lyric">🎵 Happy birthday to me, em là Thu dễ thương nhất khoa Nội! 🎵</div>
+  <div class="meter"><div class="mbar"><i id="mfill"></i><em></em></div><span class="db" id="db">0 dB</span></div>
+  <button type="button" id="hold">Giữ nút này trong lúc hát 🎤</button>
+  <p class="smsg" id="smsg">Lần 1/3. Đứng dậy hát cho chuẩn tư thế nha.</p>
+ </div>
+</section>
+
+<style>
 .s-gift{background:var(--b)}
 .s-gift h2{font-size:var(--t2);color:#fff}
 .s-gift .lead{color:#fff}
@@ -138,7 +215,7 @@ button:disabled{opacity:.6;cursor:default}
 </style>
 <section class="step s-gift" data-name="Mở quà" data-gate="gift">
  <div class="box">
-  <h2>Y lệnh 2: Nhận quà</h2>
+  <h2>Y lệnh 3: Nhận quà</h2>
   <p class="lead">Quà đã chuẩn bị sẵn. Chỉ cần bấm nút là mở. Dễ mà?</p>
   <div class="paper arena" id="arena">
    <p>Bấm nút để mở quà.</p>
@@ -227,18 +304,62 @@ button:disabled{opacity:.6;cursor:default}
 </section>
 
 <style>
-.s-wish{background:var(--ink);color:#fff}
-.s-wish h2{font-size:var(--t1);color:var(--y)}
-.s-wish p{font-size:var(--t3);line-height:1.4;max-width:30em}
-.s-wish .sig{color:var(--y);font-weight:800}
+.night{background:radial-gradient(120% 80% at 50% 0%,#3a2a5c 0%,#1f1630 60%,#140e1f 100%);color:#fff}
+.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tw{animation:tw 2.4s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.25}}
+.night .box{position:relative;z-index:1}
+.s-ask h2{font-size:var(--t2);color:var(--y)}
+.s-ask .lead{color:#e9e3f5}
+.s-ask textarea{width:100%;font:inherit;font-size:16px;line-height:1.45;min-height:clamp(90px,16vh,150px);padding:12px 14px;border-radius:14px;border:2px solid #ffffff55;background:#ffffff14;color:#fff;resize:none}
+.s-ask textarea::placeholder{color:#cfc6e2}
+.s-ask textarea:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrow{display:flex;gap:10px;flex-wrap:wrap}
+#wsend{background:var(--y)}
+#wskip{background:transparent;color:#fff;border-color:#ffffff88;box-shadow:none}
+.lantern{position:absolute;left:50%;bottom:30%;width:46px;height:58px;margin-left:-23px;border-radius:14px 14px 18px 18px;background:radial-gradient(circle at 50% 60%,#fff3b8,#ffb21f 60%,#ff7a2f);box-shadow:0 0 40px 12px #ffb21f88;opacity:0;pointer-events:none;z-index:2}
+.lantern.fly{animation:fly 3.2s ease-in forwards}
+@keyframes fly{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60vh) scale(.35)}}
+.wdone{min-height:2.6em;color:var(--y);font-weight:700}
+.s-letter .box{max-width:640px}
+.lhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:#cfc6e2;font-size:var(--ts)}
+.letter{background:#fffaf0;color:var(--ink);border-radius:18px;padding:clamp(18px,3.4vh,34px) clamp(18px,5vw,36px);box-shadow:0 20px 60px #0008;position:relative;min-height:clamp(260px,46vh,420px);display:flex;flex-direction:column;justify-content:center}
+.letter p{font-size:clamp(16px,min(4.5vw,2.6vh),21px);line-height:1.6;display:none}
+.letter p.on{display:block;animation:fade .7s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.letter .sig{text-align:right;font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;color:var(--p);font-size:var(--t3)}
+.ldots{display:flex;gap:6px;justify-content:center}
+.ldots i{width:8px;height:8px;border-radius:50%;background:#ffffff40}
+.ldots i.on{background:var(--y)}
+.wishstar{color:var(--y);font-weight:700;font-size:var(--ts);min-height:1.4em;text-align:center}
 </style>
-<section class="step s-wish" data-name="Lời chúc">
+<section class="step s-ask night" data-name="Điều ước" data-gate="wish">
+ <svg class="sky" id="sky1" aria-hidden="true"></svg>
+ <div class="lantern" id="lantern"></div>
  <div class="box">
-  <h2>Thu ơi, nói nghiêm túc nhé…</h2>
-  <p>Chúc Thu tuổi mới khỏe mạnh, ngày càng xinh, ca trực nào cũng yên, bệnh nhân nào cũng đỡ, thầy nào cũng khen.</p>
-  <p>Giữ mãi sự tỉ mỉ của dân Nội, nụ cười dễ thương sau mỗi ca trực, và thật nhiều đêm được ngủ trọn vẹn.</p>
-  <p>Cảm ơn Thu vì luôn nhận bệnh của HSCC, dù là mấy giờ. Sinh nhật vui vẻ!</p>
-  <p class="sig">Bạn BSNT HSCC 💛</p>
+  <h2>Giờ thì nghiêm túc thật.</h2>
+  <p class="lead">Thu nhắm mắt 3 giây, rồi viết một điều ước cho tuổi mới. Lần này không đùa: điều ước không gửi cho ai và không được lưu lại, chỉ có Thu biết.</p>
+  <label for="wish" style="font-weight:600;font-size:var(--ts);color:#e9e3f5">Điều ước của Thu</label>
+  <textarea id="wish" placeholder="Mình ước…" maxlength="300"></textarea>
+  <div class="wrow"><button type="button" id="wsend">Thả điều ước lên trời 🏮</button><button type="button" id="wskip">Ước trong lòng thôi</button></div>
+  <p class="wdone" id="wdone"></p>
+ </div>
+</section>
+
+<section class="step s-letter night" data-name="Thư cho Thu" data-letter="1">
+ <svg class="sky" id="sky2" aria-hidden="true"></svg>
+ <div class="box">
+  <div class="lhead"><span>Gửi Thu</span><span id="lcount">1/6</span></div>
+  <div class="letter" id="letter">
+   <p>Thu à,<br>Hết trò rồi, giờ mình nói thật lòng nhé.</p>
+   <p>Năm nội trú này không dễ chút nào. Có những đêm trực dài tới mức quên luôn hôm nay thứ mấy, có những bệnh nhân làm mình lo tới sáng, có những bữa cơm nguội ăn vội giữa hai lần bị gọi.</p>
+   <p>Giữa tất cả những điều đó, lúc nào cũng thấy Thu ở đó: cẩn thận từng y lệnh, kiên nhẫn với từng bệnh nhân, và vẫn cười được sau một ca trực mệt nhoài.</p>
+   <p>Có thể ít ai nói với Thu điều này: những gì Thu làm mỗi ngày có ý nghĩa rất lớn, với người bệnh, với gia đình họ, và với cả những đồng nghiệp như mình.</p>
+   <p>Tuổi mới, mong Thu được đối xử dịu dàng như cách Thu vẫn dịu dàng với người khác. Mong Thu có thời gian cho bản thân, cho gia đình, và con đường nội trú dài này sẽ đưa Thu tới đúng nơi Thu muốn.</p>
+   <p>Cảm ơn Thu vì đã là một người bạn và một đồng nghiệp đáng tin. Sinh nhật thật vui nhé! 🎂<span class="sig" style="display:block;margin-top:14px">Linh, BSNT HSCC</span></p>
+  </div>
+  <div class="ldots" id="ldots"></div>
+  <p class="wishstar" id="wishstar"></p>
  </div>
 </section>
 
@@ -258,7 +379,7 @@ button:disabled{opacity:.6;cursor:default}
  <div class="box">
   <span class="chip" style="align-self:center"><b>Xuất viện</b> Tình trạng: vui</span>
   <h2>Ra viện, đi ăn bánh thôi! 🎂</h2>
-  <p class="lead">BN Thu ổn định, vẫn dễ thương, đủ điều kiện ra viện. Tái khám vào sinh nhật năm sau.</p>
+  <p class="lead">BN Thu ổn định, vẫn dễ thương, đủ điều kiện ra viện. Hẹn tái khám vào sinh nhật năm sau, cùng một chiếc bánh to hơn.</p>
   <button id="again" type="button" style="background:var(--p);color:#fff">Bắn pháo giấy 🎉</button>
   <div class="credit">
    <svg viewBox="0 0 300 26" aria-hidden="true"><path d="M0 13 H128 l6 -10 l8 21 l6 -17 l4 6 H300" fill="none" stroke="#ff4f8b" stroke-width="2.5" stroke-linejoin="round"/></svg>
@@ -306,8 +427,13 @@ function tick(){
 }
 
 /* gates */
-const passed={cake:false,gift:false,q0:false,q1:false,q2:false};
-const gateMsg={cake:'Chưa thổi nến mà đòi đi tiếp? Không duyệt 🙅',gift:'Chưa nhận quà thì chưa được đi. Quà mua rồi đó!',q0:'Trả lời đi đã, trốn bài à?',q1:'Câu này dễ mà, chọn một cái đi',q2:'Chọn đáp án mới được xuất viện nha'};
+const passed={mail:false,sing:false,wish:false,cake:false,gift:false,q0:false,q1:false,q2:false};
+const gateMsg={mail:'Chưa làm thủ tục thì chưa có quà đâu nha',sing:'Chưa hát đạt thì chưa qua được. Hát to lên!',wish:'Ước một điều đã rồi đi tiếp',cake:'Chưa thổi nến mà đòi đi tiếp? Không duyệt 🙅',gift:'Chưa nhận quà thì chưa được đi. Quà mua rồi đó!',q0:'Trả lời đi đã, trốn bài à?',q1:'Câu này dễ mà, chọn một cái đi',q2:'Chọn đáp án mới được xuất viện nha'};
+
+/* letter */
+const paras=[...document.querySelectorAll('#letter p')],LN=paras.length;let li=0;
+$('#ldots').innerHTML=paras.map(()=>'<i></i>').join('');
+function showPara(i){li=i;paras.forEach((p,k)=>p.classList.toggle('on',k===i));[...document.querySelectorAll('#ldots i')].forEach((d,k)=>d.classList.toggle('on',k<=i));$('#lcount').textContent=(i+1)+'/'+LN;if(i===LN-1)boom(90)}
 
 /* steps */
 const steps=[...document.querySelectorAll('.step')];let cur=0;
@@ -320,11 +446,13 @@ function show(i){
  $('#lbl').textContent=`Bước ${cur+1}/${steps.length} · ${steps[cur].dataset.name}`;
  $('#prog').style.width=((cur+1)/steps.length*100)+'%';
  $('#back').disabled=cur===0;
- $('#next').textContent=cur===steps.length-1?'Làm lại ↺':'Tiếp →';
+ $('#next').textContent=cur===steps.length-1?'Làm lại ↺':steps[cur].dataset.letter&&li<LN-1?'Đọc tiếp →':'Tiếp →';
+ if(steps[cur].dataset.letter)showPara(li);
  if(steps[cur].classList.contains('s-end'))setTimeout(()=>boom(220),300);
 }
 function next(){
  if(cur===steps.length-1){location.reload();return}
+ if(steps[cur].dataset.letter&&li<LN-1){showPara(li+1);$('#next').textContent=li<LN-1?'Đọc tiếp →':'Tiếp →';return}
  const g=steps[cur].dataset.gate;
  if(g&&!passed[g]){toast(gateMsg[g]);const n=$('#next');n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake');buzz([30,30,30]);return}
  show(cur+1);
@@ -412,6 +540,56 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('.dodge');i
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;if(b.classList.contains('dodge')&&dodges<3)return;
  const i=b.dataset.q,o=Q[i].o[b.dataset.o];b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('ok','no'));b.classList.add(o[1]);
  $('#a'+i).textContent=o[2];passed['q'+i]=true;buzz(o[1]==='ok'?20:[30,30,30]);if(o[1]==='ok')boom(50)});
+
+
+/* fake email */
+const recips=[
+ ['TK','Trưởng khoa Nội','Đơn xin nghỉ trực 7 ngày. Lý do: sinh nhật, buồn ngủ'],
+ ['ZL','Nhóm Zalo Nội trú','Ảnh mặt mộc lúc 4h sáng sau ca trực 📸'],
+ ['CR','Crush 💘','"Hôm nay sinh nhật em, anh có nhớ không? 🥺"'],
+ ['M','Mẹ','"Con vẫn ngủ đủ 8 tiếng mỗi ngày" (nói dối)']
+];
+$('#mform').addEventListener('submit',e=>{
+ e.preventDefault();const em=$('#memail').value.trim();
+ if(!/^\S+@\S+\.\S+$/.test(em)){$('#merr').textContent=em?'Email này nhìn không hợp lệ lắm, nhập lại nha':'Không nhập email thì gửi quà qua đường bưu điện, 6 tháng mới tới đó';return}
+ if(!$('#magree').checked){$('#merr').textContent='Phải tích đồng ý điều khoản mới nhận quà được';return}
+ $('#merr').textContent='';const sec=$('.s-mail');sec.classList.add('out');
+ $('#obh').textContent='Đang gửi thư từ '+em+'…';
+ $('#mails').innerHTML=recips.map((r,i)=>`<div class="mail"><span class="ic">${r[0]}</span><b>${r[1]}</b><span>${r[2]}</span><span class="st" id="st${i}">chờ…</span></div>`).join('');
+ recips.forEach((r,i)=>{setTimeout(()=>{$('#st'+i).textContent='đang gửi';},i*900+200);setTimeout(()=>{const t=$('#st'+i);t.textContent='Đã gửi ✔';t.classList.add('ok');buzz(30)},i*900+800)});
+ setTimeout(()=>{$('#sent').style.display='flex';$('#obh').textContent='Xong! Đã gửi từ '+em},recips.length*900+400);
+});
+let undo=0;
+$('#undo').addEventListener('click',()=>{undo++;
+ if(undo===1){$('#undo').textContent='Thử lại';toast('Hoàn tác thất bại: Trưởng khoa đã xem 👀');buzz([60,40,60])}
+ else if(undo===2){toast('Thất bại tiếp: Crush đang soạn tin trả lời… ✍️');buzz([60,40,60]);setTimeout(()=>{$('.s-mail').classList.add('rv');passed.mail=true;boom(120)},1800)}
+});
+
+/* singing meter */
+let tries2=0,holding=false,lvl=0,hdl=0,peak=0;
+const targets=[[38,50],[62,74],[84,96]];
+const smsgs=['Có {d} dB. Nhỏ như tiếng thở dài lúc bị gọi dậy. Hát lại!','{d} dB. Cả phòng trực nghe rồi đó, nhưng chưa đủ. Lần cuối, to hơn nữa!','{d} dB. ĐẠT! Người bên cạnh đang nhìn Thu đó 👀 Mà nói nhỏ nè: máy không đo gì đâu, nãy giờ Thu hát cho vui thôi 🤭'];
+function meterLoop(){if(!holding)return;const [a,b]=targets[Math.min(tries2,2)];lvl+=(rnd(a,b)-lvl)*.12+rnd(-3,3);lvl=Math.max(0,Math.min(100,lvl));peak=Math.max(peak,lvl);$('#mfill').style.width=lvl+'%';$('#db').textContent=Math.round(lvl)+' dB';hdl=requestAnimationFrame(meterLoop)}
+const hb=$('#hold');
+hb.addEventListener('pointerdown',e=>{if(passed.sing)return;e.preventDefault();try{hb.setPointerCapture(e.pointerId)}catch(_){}holding=true;peak=0;hb.classList.add('on');hb.textContent='Đang nghe… hát to lên! 🎶';meterLoop()});
+const release=()=>{if(!holding)return;holding=false;cancelAnimationFrame(hdl);hb.classList.remove('on');
+ const d=Math.round(peak);const k=Math.min(tries2,2);$('#smsg').textContent=smsgs[k].replace('{d}',d);tries2++;
+ if(k===2){passed.sing=true;hb.textContent='Đã đạt 🏆';boom(140)}else hb.textContent=`Giữ để hát lại (lần ${tries2+1}/3) 🎤`;
+ setTimeout(()=>{if(!holding){$('#mfill').style.width='0';$('#db').textContent='0 dB'}},1400)};
+hb.addEventListener('pointerup',release);hb.addEventListener('pointercancel',release);hb.addEventListener('lostpointercapture',release);
+
+/* night sky */
+let seed=7;const sr=()=>(seed=seed*16807%2147483647)/2147483647;
+const sky=n=>Array.from({length:n},()=>`<circle class="${sr()<.35?'tw':''}" cx="${(sr()*100).toFixed(2)}%" cy="${(sr()*100).toFixed(2)}%" r="${(sr()*1.6+.4).toFixed(2)}" fill="#fff" style="animation-delay:${(sr()*2.4).toFixed(2)}s" opacity="${(sr()*.6+.4).toFixed(2)}"/>`).join('');
+$('#sky1').innerHTML=sky(90);$('#sky2').innerHTML=sky(110);
+
+/* wish */
+function wished(text){passed.wish=true;$('#wsend').disabled=true;$('#wskip').disabled=true;$('#wish').disabled=true;
+ const L=$('#lantern');L.classList.remove('fly');void L.offsetWidth;L.classList.add('fly');
+ $('#wdone').textContent=text?'Điều ước đã bay lên trời. Chỉ có trời và Thu biết thôi ✨':'Điều ước trong lòng là điều ước mạnh nhất ✨';
+ $('#wishstar').textContent='Có một ngôi sao mới trên trời đêm nay. Là điều ước của Thu đó ✨';}
+$('#wsend').addEventListener('click',()=>{const t=$('#wish').value.trim();if(!t){$('#wdone').textContent='Viết vài chữ thôi cũng được, hoặc chọn “Ước trong lòng thôi”';return}wished(true);$('#wish').value=''});
+$('#wskip').addEventListener('click',()=>wished(false));
 
 $('#again').addEventListener('click',()=>boom(240));
 show(0);
