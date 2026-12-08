@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinh nhật BSNT Thu</title>
+<meta name="claude:search" content="Thiệp sinh nhật tương tác hài hước cho BSNT Thu, bác sĩ nội trú khoa Nội, đi qua từng màn hình như slide, trình bày như hồ sơ bệnh án. Người xem thổi nến troll, đuổi nút mở quà biết chạy trốn, xem phiếu xét nghiệm vô lý, làm quiz troll, đọc biên bản hội chẩn và lời chúc. Phong cách poster tiệc vàng, hồng, xanh với pháo giấy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: thiệp sinh nhật troll giữa hai bạn nội trú, đi từng bước như slide
+   IDEA bộ hồ sơ bệnh án biến thành giấy tiệc: vòng tay nhập viện, monitor, phiếu xét nghiệm, hội chẩn, phiếu quà
+   PICTURE mỗi màn một vật lớn: monitor ECG, bánh kem nến troll, hộp quà, phiếu xét nghiệm, thẻ câu hỏi
+   COLOUR vàng #ffd84d, hồng #ff4f8b, xanh #2f5bff, mực #1f1630, giấy trắng; bảng màu cố định như poster tiệc
+   TYPE Baloo 2 tiêu đề, Be Vietnam Pro chữ; cỡ chữ co theo cả chiều rộng và chiều cao màn hình
+   LAYOUT một màn hình: thanh tiến độ trên, sân khấu giữa, thanh điều hướng dưới; không cuộn */
+:root{color-scheme:light;--y:#ffd84d;--p:#ff4f8b;--b:#2f5bff;--g:#44d19a;--ink:#1f1630;--paper:#fff;--mut:#5d5370;--line:#1f163022;
+--t1:clamp(30px,min(8.6vw,6.6vh),64px);--t2:clamp(24px,min(6.6vw,5vh),46px);--t3:clamp(17px,min(4.8vw,3vh),24px);--tb:clamp(15px,min(4.1vw,2.35vh),18px);--ts:clamp(13px,min(3.4vw,1.9vh),15px);--pad:clamp(14px,min(4vw,2.6vh),26px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--ink);color:var(--ink);font:var(--tb)/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:14px;border:2.5px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:800;padding:8px 16px;box-shadow:0 4px 0 var(--ink);transition:transform .1s,background .2s;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+button:disabled{opacity:.6;cursor:default}
+.paper{background:var(--paper);border:2.5px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.top{background:var(--ink);color:#fff;padding:10px max(4vw,16px) 8px;display:flex;align-items:center;gap:12px}
+.top .lbl{font-size:var(--ts);font-weight:600;white-space:nowrap}
+.prog{flex:1;height:8px;background:#ffffff26;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--y);border-radius:99px;transition:width .35s}
+.stage{position:relative;overflow:hidden}
+.step{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2.2vh,20px);padding:clamp(12px,2.4vh,28px) max(5vw,16px);transform:translateX(100%);opacity:0;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .3s;overflow:hidden;visibility:hidden}
+.step.cur{transform:none;opacity:1;visibility:visible}
+.step.past{transform:translateX(-100%)}
+.box{width:100%;max-width:760px;display:flex;flex-direction:column;gap:clamp(10px,2vh,18px)}
+.chip{align-self:flex-start;display:inline-flex;gap:8px;align-items:center;background:var(--paper);border:2px solid var(--ink);border-radius:99px;padding:3px 12px 3px 4px;font-size:var(--ts);font-weight:600}
+.chip b{background:var(--p);color:#fff;border-radius:99px;padding:1px 10px}
+.lead{font-size:var(--tb);max-width:34em}
+.nav{background:var(--ink);padding:10px max(4vw,16px) max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.nav button{box-shadow:0 4px 0 #000}
+#next{background:var(--y);min-width:120px}
+#back{background:#fff}
+.dots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.dots i{width:9px;height:9px;border-radius:50%;background:#ffffff40;transition:.25s}
+.dots i.on{background:var(--y);width:22px;border-radius:9px}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,40px);opacity:0;background:#fff;color:var(--ink);border:2.5px solid var(--ink);padding:10px 16px;border-radius:14px;font-weight:600;font-size:var(--ts);width:max-content;max-width:min(92vw,440px);text-align:center;z-index:50;transition:.3s;pointer-events:none;box-shadow:4px 4px 0 var(--ink)}
+.toast.on{transform:translate(-50%,0);opacity:1}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%;height:100%}
+</style>
+<canvas id="fx"></canvas>
+<div class="app">
+ <div class="top"><span class="lbl" id="lbl">Bước 1/10</span><div class="prog"><i id="prog"></i></div></div>
+ <main class="stage" id="stage">
+
+<style>
+.s-cover{background:var(--y)}
+.s-cover h1{font-size:var(--t1)}
+.mon{background:var(--ink);border-radius:18px;padding:var(--pad);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;border:2.5px solid var(--ink);box-shadow:5px 5px 0 #0003}
+.mon svg{width:100%;height:clamp(54px,11vh,110px);grid-row:span 3}
+.ecg{stroke-dasharray:900;stroke-dashoffset:900;animation:ecg 2.6s linear infinite}
+@keyframes ecg{to{stroke-dashoffset:0}}
+.v{text-align:right;line-height:1.1}
+.v small{display:block;font-size:var(--ts);opacity:.7}
+.v b{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:var(--t3);white-space:nowrap}
+.v.hr b{color:var(--g)}.v.age b{color:var(--y)}.v.cute b{color:var(--p)}
+</style>
+<section class="step s-cover" data-name="Nhập viện">
+ <div class="box">
+  <span class="chip"><b>Nhập viện</b> BN: Thu · Khoa Nội · Giường VIP</span>
+  <h1>Chúc mừng sinh nhật BSNT Thu!</h1>
+  <p class="lead">Bệnh nhân nữ, dễ thương mức độ nặng, tỉnh táo, tiếp xúc tốt, đòi bánh kem liên tục. Khoa Hồi sức cấp cứu xin hội chẩn khẩn. Bấm <b>Tiếp</b> để bắt đầu điều trị.</p>
+  <div class="mon">
+   <svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path class="ecg" d="M0 45 H40 l6-8 l6 8 H70 l5 6 l8-46 l8 64 l6-24 H120 l8-10 l8 10 H160 l5 6 l8-46 l8 64 l6-24 H210 l8-10 l8 10 H250 l5 6 l8-46 l8 64 l6-24 H300" fill="none" stroke="#44d19a" stroke-width="3" stroke-linejoin="round"/></svg>
+   <div class="v hr"><small>Mạch</small><b id="hr">88</b></div>
+   <div class="v age"><small>Tuổi</small><b id="age">đang tính</b></div>
+   <div class="v cute"><small>Dễ thương</small><b>max level</b></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.s-cake{background:var(--y)}
+.s-cake h2{font-size:var(--t2);text-align:center}
+.cake{width:auto;height:clamp(200px,48vh,440px);max-width:100%;display:block;margin:0 auto}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .5s ease-in-out infinite alternate}
+.flame.off{opacity:0}
+@keyframes flick{to{transform:scale(.88,1.08)}}
+.msg{text-align:center;font-weight:800;font-size:var(--t3);min-height:2.2em;max-width:26em;align-self:center;line-height:1.2}
+</style>
+<section class="step s-cake" data-name="Thổi nến" data-gate="cake">
+ <div class="box">
+  <h2>Y lệnh 1: Thổi nến</h2>
+  <svg class="cake" viewBox="0 0 420 370" role="img" aria-label="Bánh kem, chạm ngọn lửa để thổi nến">
+   <defs>
+    <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff7aa6"/><stop offset="1" stop-color="#ff4f8b"/></linearGradient>
+    <linearGradient id="g2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f1ebff"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff3b8" stop-opacity=".95"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></radialGradient>
+   </defs>
+   <ellipse cx="210" cy="348" rx="190" ry="18" fill="#1f163033"/>
+   <ellipse cx="210" cy="334" rx="180" ry="26" fill="#fff" stroke="#1f1630" stroke-width="3"/>
+   <rect x="70" y="226" width="280" height="105" rx="16" fill="url(#g1)" stroke="#1f1630" stroke-width="3"/>
+   <path d="M70 258 q20 22 40 0 q20 22 40 0 q20 22 40 0 q20 22 40 0 q20 22 40 0 q20 22 40 0 q20 22 40 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+   <rect x="104" y="164" width="212" height="70" rx="14" fill="url(#g2)" stroke="#1f1630" stroke-width="3"/>
+   <rect x="105.5" y="210" width="209" height="22" fill="#2f5bff"/>
+   <text x="210" y="304" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="27" fill="#fff">HPBD BS THU 🎀</text>
+   <g id="candles"></g>
+  </svg>
+  <p class="msg" id="cakemsg">Chạm vào từng ngọn lửa để thổi</p>
+ </div>
+</section>
+
+<style>
+.s-gift{background:var(--b)}
+.s-gift h2{font-size:var(--t2);color:#fff}
+.s-gift .lead{color:#fff}
+.arena{position:relative;height:clamp(220px,42vh,380px);padding:var(--pad);overflow:hidden}
+.arena p{font-weight:600}
+#runmsg{color:var(--mut);font-weight:400;margin-top:4px}
+#run{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);background:var(--p);color:#fff;font-size:var(--t3);transition:left .18s,top .18s,background .2s;white-space:nowrap}
+.load{display:none;flex-direction:column;gap:10px;padding:var(--pad);height:100%}
+.load b{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:var(--t2)}
+.bar{height:22px;border:2.5px solid var(--ink);border-radius:99px;overflow:hidden;background:#eef1ff}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--p) 0 14px,#ff7aa6 14px 28px);transition:width .3s}
+.voucher{display:none;background:var(--y);border:2.5px dashed var(--ink);border-radius:16px;padding:var(--pad);flex-direction:column;gap:6px}
+.voucher h3{font-size:var(--t2)}
+.fine{font-size:var(--ts);color:var(--mut);line-height:1.4}
+.arena.loading .load{display:flex}.arena.loading>p,.arena.loading #run{display:none}
+.arena.done{height:auto;padding:0;border:0;box-shadow:none;background:none}.arena.done .load{display:none}.arena.done .voucher{display:flex;box-shadow:5px 5px 0 var(--ink)}
+</style>
+<section class="step s-gift" data-name="Mở quà" data-gate="gift">
+ <div class="box">
+  <h2>Y lệnh 2: Nhận quà</h2>
+  <p class="lead">Quà đã chuẩn bị sẵn. Chỉ cần bấm nút là mở. Dễ mà?</p>
+  <div class="paper arena" id="arena">
+   <p>Bấm nút để mở quà.</p>
+   <p id="runmsg">Thu phản xạ nhanh lắm mà, đúng không?</p>
+   <button id="run" type="button">Mở quà 🎁</button>
+   <div class="load"><div><b id="pct">0%</b></div><div class="bar"><i id="barfill"></i></div><p id="ldmsg" style="font-weight:600"></p></div>
+   <div class="voucher">
+    <h3>Phiếu quà: 01 lần trực thay</h3>
+    <p>Người nhận: BSNT Thu. Người cấp: một BSNT HSCC cực kỳ tốt bụng.</p>
+    <p class="fine">Điều kiện: không áp dụng thứ Bảy, Chủ nhật, ngày lễ, ngày thường, ngày đông bệnh, ngày vắng bệnh và mọi ngày người cấp buồn ngủ. Không quy đổi thành tiền, chỉ quy đổi thành trà sữa.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.s-lab{background:var(--y)}
+.s-lab h2{font-size:var(--t2)}
+.sheet{padding:calc(var(--pad)*.8) var(--pad)}
+.sheet table{width:100%;border-collapse:collapse;font-size:var(--ts)}
+.sheet th{text-align:left;color:var(--mut);border-bottom:2px solid var(--ink);padding:4px 6px;font-weight:600}
+.sheet td{border-bottom:1px solid var(--line);padding:clamp(4px,1vh,8px) 6px;vertical-align:middle}
+.sheet td.v{text-align:right;font-weight:800;white-space:nowrap;font-size:var(--tb)}
+.sheet td.v small{font-weight:400;font-size:var(--ts)}
+.flag{display:inline-block;min-width:28px;text-align:center;border-radius:8px;font-weight:800;padding:0 6px;color:#fff;background:var(--p)}
+.flag.L{background:var(--b)}.flag.N{background:#1f163066}
+.note{font-size:var(--ts);color:var(--mut);margin-top:8px;min-height:2.8em}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:600px){.ref{display:none}}
+@media(max-height:700px){.sheet td{padding:3px 6px}.note{min-height:0}}
+@media(max-height:700px) and (max-width:560px){.order{gap:6px}.stamp{margin-top:-4px}}
+</style>
+<section class="step s-lab" data-name="Xét nghiệm">
+ <div class="box">
+  <div class="row"><h2>Phiếu xét nghiệm sinh nhật</h2><button id="rerun" type="button">Chạy lại 🔁</button></div>
+  <div class="paper sheet">
+   <table>
+    <thead><tr><th>Xét nghiệm</th><th style="text-align:right">Kết quả</th><th></th><th class="ref">Tham chiếu</th></tr></thead>
+    <tbody id="labs"></tbody>
+   </table>
+   <p class="note" id="labnote">Kết luận: bất thường nhưng chưa cần can thiệp, chỉ cần bánh kem.</p>
+  </div>
+ </div>
+</section>
+
+<style>
+.s-quiz{background:var(--p)}
+.s-quiz .chip b{background:var(--ink)}
+.qcard{padding:var(--pad);display:flex;flex-direction:column;gap:clamp(8px,1.6vh,14px)}
+.qcard h3{font-size:var(--t2)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{text-align:left;font-weight:600;font-size:var(--tb);line-height:1.3;box-shadow:0 3px 0 var(--ink)}
+.opts button.ok{background:#c9f7d8}.opts button.no{background:#ffd9e4}
+.dodge{transition:transform .15s}
+.ans{min-height:2.8em;font-weight:600;color:var(--mut);font-size:var(--tb);line-height:1.35}
+@media(max-width:560px){.opts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="step s-quiz" data-name="Quiz 1" data-gate="q0"><div class="box" id="qb0"></div></section>
+<section class="step s-quiz" data-name="Quiz 2" data-gate="q1"><div class="box" id="qb1"></div></section>
+<section class="step s-quiz" data-name="Quiz 3" data-gate="q2"><div class="box" id="qb2"></div></section>
+
+<style>
+.s-hc{background:#fff}
+.order{padding:var(--pad);display:flex;flex-direction:column;gap:clamp(6px,1.4vh,12px)}
+.order h2{font-size:var(--t2)}
+.order dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(4px,1vh,10px) 14px}
+.order dt{font-weight:800;white-space:nowrap}
+.order dd{margin:0}
+.order ol{margin:0;padding-left:1.15em}
+.stamp{align-self:flex-end;border:3px solid var(--p);color:var(--p);font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:var(--t3);padding:2px 12px;border-radius:10px;transform:rotate(-6deg)}
+@media(max-width:560px){.order dl{gap:6px 10px}.order dt{white-space:normal;width:5.2em}}
+</style>
+<section class="step s-hc" data-name="Hội chẩn">
+ <div class="box">
+  <div class="paper order">
+   <h2>Hội chẩn Nội – HSCC: BN Thu</h2>
+   <dl>
+    <dt>Chẩn đoán</dt><dd>Tăng tuổi cấp trên nền dễ thương mạn tính, giai đoạn không hồi phục.</dd>
+    <dt>Tiên lượng</dt><dd>Rất tốt. Càng lớn càng xinh, càng giỏi càng bị gọi.</dd>
+    <dt>Y lệnh</dt><dd><ol><li>Bánh kem 1 miếng × 3 lần/ngày, sau thổi nến.</li><li>Trà sữa full topping, truyền nhanh.</li><li>Ngủ đủ 8 tiếng (mang tính tượng trưng).</li><li>Được khen mỗi 15 phút.</li></ol></dd>
+    <dt>Cam kết</dt><dd>HSCC hôm nay không chuyển bệnh cho Thu lúc 2h sáng. Hiệu lực đến 23h59.</dd>
+   </dl>
+   <span class="stamp">ĐÃ DUYỆT</span>
+  </div>
+ </div>
+</section>
+
+<style>
+.s-wish{background:var(--ink);color:#fff}
+.s-wish h2{font-size:var(--t1);color:var(--y)}
+.s-wish p{font-size:var(--t3);line-height:1.4;max-width:30em}
+.s-wish .sig{color:var(--y);font-weight:800}
+</style>
+<section class="step s-wish" data-name="Lời chúc">
+ <div class="box">
+  <h2>Thu ơi, nói nghiêm túc nhé…</h2>
+  <p>Chúc Thu tuổi mới khỏe mạnh, ngày càng xinh, ca trực nào cũng yên, bệnh nhân nào cũng đỡ, thầy nào cũng khen.</p>
+  <p>Giữ mãi sự tỉ mỉ của dân Nội, nụ cười dễ thương sau mỗi ca trực, và thật nhiều đêm được ngủ trọn vẹn.</p>
+  <p>Cảm ơn Thu vì luôn nhận bệnh của HSCC, dù là mấy giờ. Sinh nhật vui vẻ!</p>
+  <p class="sig">Bạn BSNT HSCC 💛</p>
+ </div>
+</section>
+
+<style>
+.s-end{background:var(--y);text-align:center}
+.s-end .box{align-items:center}
+.s-end h2{font-size:var(--t1)}
+.s-end .lead{margin:0 auto}
+.credit{margin-top:clamp(6px,2vh,20px);display:flex;flex-direction:column;align-items:center;gap:2px}
+.credit svg{width:min(300px,80vw);height:26px;margin-bottom:6px}
+.credit .k{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.credit .n{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:var(--t3)}
+.credit .s{color:var(--mut);font-size:var(--ts)}
+.credit .pill{margin-top:8px;border:1.5px solid var(--ink);border-radius:99px;padding:3px 14px;font-size:var(--ts)}
+</style>
+<section class="step s-end" data-name="Xuất viện">
+ <div class="box">
+  <span class="chip" style="align-self:center"><b>Xuất viện</b> Tình trạng: vui</span>
+  <h2>Ra viện, đi ăn bánh thôi! 🎂</h2>
+  <p class="lead">BN Thu ổn định, vẫn dễ thương, đủ điều kiện ra viện. Tái khám vào sinh nhật năm sau.</p>
+  <button id="again" type="button" style="background:var(--p);color:#fff">Bắn pháo giấy 🎉</button>
+  <div class="credit">
+   <svg viewBox="0 0 300 26" aria-hidden="true"><path d="M0 13 H128 l6 -10 l8 21 l6 -17 l4 6 H300" fill="none" stroke="#ff4f8b" stroke-width="2.5" stroke-linejoin="round"/></svg>
+   <div class="k">Phát triển bởi</div>
+   <div class="n">BSNT. Lã Hoàng Linh</div>
+   <div class="s">Chuyên ngành Hồi sức cấp cứu · VinUni</div>
+   <span class="pill">Dự án cá nhân · cùng Claude (Anthropic)</span>
+  </div>
+ </div>
+</section>
+
+ </main>
+ <nav class="nav">
+  <button id="back" type="button" aria-label="Quay lại">←</button>
+  <div class="dots" id="dots"></div>
+  <button id="next" type="button">Tiếp →</button>
+ </nav>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let tt;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+
+/* confetti */
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+const size=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio};size();addEventListener('resize',size);
+const cols=['#ff4f8b','#2f5bff','#ffd84d','#1f1630','#44d19a','#fff'];
+function boom(n=160){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const d=devicePixelRatio;
+ for(let i=0;i<n;i++)parts.push({x:rnd(.1,.9)*cv.width,y:-20*d,vx:rnd(-3,3)*d,vy:rnd(2,7)*d,r:rnd(5,10)*d,a:rnd(0,6),va:rnd(-.2,.2),c:pick(cols),l:0});
+ if(!raf)raf=requestAnimationFrame(tick);
+}
+function tick(){
+ cx.clearRect(0,0,cv.width,cv.height);
+ parts=parts.filter(p=>p.y<cv.height+40&&p.l<420);
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.04*devicePixelRatio;p.a+=p.va;p.l++;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()}
+ raf=parts.length?requestAnimationFrame(tick):0;
+}
+
+/* gates */
+const passed={cake:false,gift:false,q0:false,q1:false,q2:false};
+const gateMsg={cake:'Chưa thổi nến mà đòi đi tiếp? Không duyệt 🙅',gift:'Chưa nhận quà thì chưa được đi. Quà mua rồi đó!',q0:'Trả lời đi đã, trốn bài à?',q1:'Câu này dễ mà, chọn một cái đi',q2:'Chọn đáp án mới được xuất viện nha'};
+
+/* steps */
+const steps=[...document.querySelectorAll('.step')];let cur=0;
+$('#dots').innerHTML=steps.map(()=>'<i></i>').join('');
+const dots=[...document.querySelectorAll('#dots i')];
+function show(i){
+ cur=Math.max(0,Math.min(steps.length-1,i));
+ steps.forEach((s,k)=>{s.classList.toggle('cur',k===cur);s.classList.toggle('past',k<cur)});
+ dots.forEach((d,k)=>d.classList.toggle('on',k===cur));
+ $('#lbl').textContent=`Bước ${cur+1}/${steps.length} · ${steps[cur].dataset.name}`;
+ $('#prog').style.width=((cur+1)/steps.length*100)+'%';
+ $('#back').disabled=cur===0;
+ $('#next').textContent=cur===steps.length-1?'Làm lại ↺':'Tiếp →';
+ if(steps[cur].classList.contains('s-end'))setTimeout(()=>boom(220),300);
+}
+function next(){
+ if(cur===steps.length-1){location.reload();return}
+ const g=steps[cur].dataset.gate;
+ if(g&&!passed[g]){toast(gateMsg[g]);const n=$('#next');n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake');buzz([30,30,30]);return}
+ show(cur+1);
+}
+$('#next').addEventListener('click',next);
+$('#back').addEventListener('click',()=>show(cur-1));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')show(cur-1)});
+let sx=null,sy=0;
+$('#stage').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('#stage').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?next():show(cur-1)}},{passive:true});
+
+/* vitals */
+const ages=['đang tính','lỗi: quá lớn','18 (tự khai)','bí mật','?'];
+let ai=0;setInterval(()=>{ai=(ai+1)%ages.length;$('#age').textContent=ages[ai]},2000);
+setInterval(()=>{$('#hr').textContent=Math.round(rnd(82,128))},1000);
+
+/* candles */
+const N=5,g=$('#candles');let out=0,round=0;const cand=[];
+const stripe=['#2f5bff','#ff4f8b','#44d19a','#ffb21f','#2f5bff'];
+g.innerHTML=Array.from({length:N},(_,i)=>{const x=136+i*37;return `<g data-i="${i}" style="cursor:pointer">
+ <rect x="${x-7}" y="108" width="14" height="58" rx="4" fill="#fff" stroke="#1f1630" stroke-width="2.5"/>
+ <path d="M${x-7} 121 l14 -8 M${x-7} 136 l14 -8 M${x-7} 151 l14 -8" stroke="${stripe[i]}" stroke-width="4"/>
+ <circle cx="${x}" cy="88" r="24" fill="url(#glow)" class="glow"/>
+ <path class="flame" d="M${x} 70 C${x+12} 86 ${x+10} 102 ${x} 104 C${x-10} 102 ${x-12} 86 ${x} 70Z" fill="#ffb21f" stroke="#1f1630" stroke-width="2"/>
+ <rect x="${x-18}" y="56" width="36" height="110" fill="transparent"/>
+</g>`}).join('');
+g.querySelectorAll('g[data-i]').forEach(el=>{cand.push(el);el.addEventListener('click',()=>blow(el))});
+const setLit=(el,on)=>{el.dataset.out=on?'':'1';el.querySelector('.flame').classList.toggle('off',!on);el.querySelector('.glow').style.opacity=on?1:0};
+const msgs=['Ơ… nến tự cháy lại? Nến troll mua ở cổng viện 😏','Lại cháy nữa! Chắc phải hội chẩn khoa Bỏng 🔥','Tắt hết rồi! Ước đi, gì cũng được trừ nghỉ trực 🎉'];
+function blow(el){
+ if(el.dataset.out||passed.cake)return;setLit(el,false);out++;buzz(20);
+ if(out<N){$('#cakemsg').textContent=`Còn ${N-out} ngọn. Thổi mạnh lên Thu ơi!`;return}
+ if(round<2){const k=round;round++;$('#cakemsg').textContent='Khoan… hình như sai sai';
+  setTimeout(()=>{const n=k===0?3:N;cand.slice(0,n).forEach(c=>setLit(c,true));out=N-n;$('#cakemsg').textContent=msgs[k];buzz([40,40,40])},900);return}
+ $('#cakemsg').textContent=msgs[2];passed.cake=true;boom(220);
+}
+
+/* runaway gift */
+const run=$('#run'),ar=$('#arena');let tries=0,caught=false;
+const runLines=['Hụt rồi!','Nhanh nữa lên, phản xạ đâu?','Gần được rồi… mà thôi.','Nút này học ở HSCC nên chạy nhanh','Thôi được, thương tình cho bấm 😌'];
+function flee(e){
+ if(caught||tries>=5)return;
+ e.preventDefault();tries++;
+ const W=ar.clientWidth-run.offsetWidth-24,H=ar.clientHeight-run.offsetHeight-24;
+ run.style.left=(12+run.offsetWidth/2+Math.random()*Math.max(0,W))+'px';
+ run.style.top=(run.offsetHeight/2+12+Math.max(60,Math.random()*H))+'px';
+ $('#runmsg').textContent=runLines[tries-1];buzz(15);
+ if(tries>=5){run.style.background='#44d19a';run.style.color='#1f1630';run.textContent='Bấm đi, thật đó 🙏'}
+}
+run.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')flee(e)});
+run.addEventListener('pointerdown',flee);
+run.addEventListener('click',()=>{if(tries<5||caught)return;caught=true;ar.classList.add('loading');load()});
+const ld=['Đang làm thủ tục nhập kho quà…','Đang chờ trưởng khoa duyệt…','Đang hội chẩn xem quà có cần không…','BHYT không chi trả, đang xin miễn phí…','Đang lấy đủ 7 chữ ký…','Xong!'];
+function load(){
+ let p=0,st=0;$('#ldmsg').textContent=ld[0];
+ const t=setInterval(()=>{p=Math.min(99,p+Math.ceil(rnd(4,15)));$('#pct').textContent=p+'%';$('#barfill').style.width=p+'%';
+  if(p>=99){clearInterval(t);const t2=setInterval(()=>{st++;$('#ldmsg').textContent=ld[st];if(st>=ld.length-1){clearInterval(t2);setTimeout(()=>{ar.classList.remove('loading');ar.classList.add('done');passed.gift=true;boom(180);toast('Quà đã giải ngân! Đọc kỹ điều kiện nha 👀')},500)}},1300)}},240);
+}
+
+/* labs */
+const labs=[
+ ['Caffeine máu',()=>Math.round(rnd(380,900)),'mg/dL','< 50','H'],
+ ['Giờ ngủ / tuần',()=>Math.round(rnd(9,21)),'giờ','49–63','L'],
+ ['Bệnh án chưa xong',()=>Math.round(rnd(7,23)),'cái','0','H'],
+ ['Bị gọi "BS ơi"',()=>Math.round(rnd(120,400)),'lần/ca','< 10','H'],
+ ['Kiên nhẫn với HSCC',()=>Math.round(rnd(2,9)),'%','100','L'],
+ ['Trà sữa',()=>Math.round(rnd(3,8)),'ly/ngày','1','H'],
+ ['Độ dễ thương',()=>'∞','','không xác định','N'],
+ ['Tuổi',()=>pick(['tán huyết','mẫu đông','từ chối']),'','—','N']
+];
+const renderLabs=()=>{$('#labs').innerHTML=labs.map(r=>`<tr><td>${r[0]}</td><td class="v">${r[1]()} <small>${r[2]}</small></td><td><span class="flag ${r[4]}">${r[4]==='N'?'??':r[4]}</span></td><td class="ref">${r[3]}</td></tr>`).join('')};
+renderLabs();
+const notes=['Kết luận: bất thường nhưng chưa cần can thiệp, chỉ cần bánh kem.','Chạy lại vẫn vậy. Đề nghị dừng, tốn hoá chất.','Bình thường so với BSNT. Bất thường so với con người.','Trưởng khoa xem rồi, bảo: "Bình thường, nội trú mà".'];
+let ni=0;$('#rerun').addEventListener('click',()=>{renderLabs();ni=(ni+1)%notes.length;$('#labnote').textContent=notes[ni];buzz(10)});
+
+/* quiz */
+const Q=[
+ {q:'HSCC hay chuyển bệnh cho Thu lúc mấy giờ?',o:[['8h sáng, lịch sự','no','Sai. Chưa từng xảy ra trong lịch sử.'],['14h, giờ hành chính','no','Sai. Giờ đó HSCC đang ăn trưa.'],['2h sáng','ok','Chuẩn! Đúng lúc bạn vừa chợp mắt 😴'],['Lúc bạn vừa ngồi xuống ăn','ok','Cũng đúng. Câu này hai đáp án, như cuộc đời.']]},
+ {q:'Tuổi mới của Thu là bao nhiêu?',o:[['18','no','Nhìn thì giống 18 thật, nhưng khai man là vi phạm quy chế hồ sơ.'],['Còn trẻ chán','ok','Chuẩn. Câu an toàn nhất để giữ tình bạn.'],['Đủ để bắt đầu đau lưng','no','Đúng nhưng không được nói ra. Trừ điểm.'],['Trả lời đúng là mất bạn','ok','Tinh tế. Có tố chất đi hội chẩn.']]},
+ {q:'Quà nào hợp với Thu nhất?',dodge:1,o:[['Một đêm ngủ trọn','ok','Bắt được rồi! Đáp án hiếm như đêm trực yên.'],['Trà sữa full topping','ok','Đúng. Đã ghi vào y lệnh hội chẩn.'],['Thêm 10 bệnh án để viết','no','Sai! Bạn là bạn hay là phòng KHTH?'],['Ống nghe mới','ok','Đúng, để nghe tim mình đập vì vui.']]}
+];
+Q.forEach((q,i)=>{$('#qb'+i).innerHTML=`<span class="chip"><b>Câu ${i+1}/3</b> Kiểm tra nhận thức sau tuổi mới</span><div class="paper qcard"><h3>${q.q}</h3><div class="opts">${q.o.map((o,j)=>`<button type="button" data-q="${i}" data-o="${j}" class="${q.dodge&&j===0?'dodge':''}">${o[0]}</button>`).join('')}</div><p class="ans" id="a${i}">Chọn một đáp án.</p></div>`});
+let dodges=0;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.dodge');if(!b||dodges>=3)return;e.preventDefault();dodges++;b.style.transform=`translate(${rnd(-30,30)}px,${pick([-1,1])*rnd(30,60)}px) rotate(${rnd(-8,8)}deg)`;$('#a2').textContent=['Ơ, đáp án chạy mất rồi','Đáp án này hiếm như đêm trực yên','Thôi, cho bắt đó'][dodges-1];setTimeout(()=>b.style.transform='',dodges>=3?0:800)});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;if(b.classList.contains('dodge')&&dodges<3)return;
+ const i=b.dataset.q,o=Q[i].o[b.dataset.o];b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('ok','no'));b.classList.add(o[1]);
+ $('#a'+i).textContent=o[2];passed['q'+i]=true;buzz(o[1]==='ok'?20:[30,30,30]);if(o[1]==='ok')boom(50)});
+
+$('#again').addEventListener('click',()=>boom(240));
+show(0);
+}
+</script>
+</body>
+</html>
