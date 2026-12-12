@@ -91,6 +91,16 @@ h2{font-size:18px;margin:4px 0 8px}
 .lib .it b{color:var(--acc)}
 .chainbtn{display:block;width:100%;text-align:left;margin:5px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0d0a1f;color:var(--txt);font-size:14px;cursor:pointer}
 .chainbtn.done{border-color:var(--grn)}
+.timer{font-size:56px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:4px 0;letter-spacing:2px}
+.timer.warn{color:var(--acc)}.timer.over{color:var(--red)}
+.door{font-size:15px;line-height:1.5;background:#0d0a1f;border:1px solid var(--line);border-radius:14px;padding:12px;margin:6px 0}
+.info{font-size:14px;line-height:1.45;border-left:4px solid var(--teal);background:#0d0a1f;padding:10px 12px;border-radius:10px;margin:6px 0;white-space:pre-line}
+.ckit{display:block;width:100%;text-align:left;margin:5px 0;padding:10px 12px 10px 40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-size:14px;line-height:1.35;position:relative;cursor:pointer}
+.ckit:before{content:"";position:absolute;left:11px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:6px;border:2px solid var(--mut)}
+.ckit.on{background:#1e5b3c;border-color:var(--grn)}.ckit.on:before{content:"✓";border-color:var(--grn);color:var(--grn);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px}
+.ckit.crit{border-left:4px solid var(--acc)}
+.stbtn{display:block;width:100%;text-align:left;margin:5px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0d0a1f;color:var(--txt);font-size:14px;cursor:pointer}
+.stbtn .small{display:block;margin-top:3px}
 .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--acc);color:#1b1433;font-weight:800;padding:8px 14px;border-radius:99px;z-index:40;font-size:14px;animation:fade .3s}
 </style>
 </head>
@@ -102,10 +112,11 @@ h2{font-size:18px;margin:4px 0 8px}
   <div style="flex:1"></div>
   <div class="hero"><canvas id="cTitle" class="px" width="120" height="150" style="width:150px;height:187px"></canvas></div>
   <h1>LiLa và Mười Bảy Phong Ấn</h1>
-  <div class="sub">Hành trình ôn thi CCS · 17 vùng đất · 160 tình huống + 34 chuỗi bản chất</div>
+  <div class="sub">Ôn thi CCS (OSCE) · 17 trạm · 160 tình huống · 34 chuỗi bản chất</div>
   <div class="card quest" id="titleStats"></div>
   <button class="btn" id="bDaily">☀️ Nghi lễ hôm nay · 5 phút</button>
   <button class="btn ghost" id="bStart">🗺️ Bản đồ phong ấn</button>
+  <button class="btn teal" id="bOsce">🩺 Luyện trạm OSCE</button>
   <div class="row"><button class="btn ghost" id="bTower">🗼 Tháp Bản Chất</button><button class="btn ghost" id="bLib">📜 Thư viện</button></div>
   <button class="btn ghost" id="bHow">Cách chơi</button>
   <div class="credit">
@@ -134,6 +145,7 @@ h2{font-size:18px;margin:4px 0 8px}
       <button class="btn ghost" id="bBoss" style="margin:0;padding:10px;font-size:14px">🌑 Đêm Trăng</button>
     </div>
     <button class="btn ghost" id="bTower2" style="margin:8px 0 0;padding:10px;font-size:14px">🗼 Tháp Bản Chất <span id="towerN"></span></button>
+    <button class="btn ghost" id="bOsce2" style="margin:8px 0 0;padding:10px;font-size:14px">🩺 Luyện trạm OSCE <span id="osceN"></span></button>
   </div>
   <div id="mapList"></div>
   <label class="small center" style="display:block;margin:4px 0 14px"><input type="checkbox" id="chkOpen"> Mở khóa tất cả vùng đất (ôn tự do)</label>
@@ -177,6 +189,28 @@ h2{font-size:18px;margin:4px 0 8px}
   <div style="flex:1"></div>
 </section>
 
+<!-- OSCE LIST -->
+<section class="scr" id="sOsce">
+  <div class="top"><button class="pill" id="bOsceBack" style="cursor:pointer;color:var(--txt)">‹ Về</button><span class="pill" id="pOsce">🩺 0/17</span><button class="pill" id="bOsceMin" style="cursor:pointer;color:var(--txt)">⏱️ 8 phút</button></div>
+  <h2>Phòng thi OSCE</h2>
+  <div class="small" style="margin-bottom:6px">Mỗi trạm: 1 phút đọc đề, rồi làm thành tiếng như có giám khảo trong thời gian quy định. Hết giờ, tự chấm bằng bảng kiểm và trả lời 2 câu hỏi của giám khảo. Trạm làm chưa tốt sẽ quay lại sớm hơn. Chạm ⏱️ để đổi thời gian mỗi trạm.</div>
+  <div id="osceList"></div>
+</section>
+
+<!-- STATION -->
+<section class="scr" id="sStation">
+  <div class="top"><button class="pill" id="bStBack" style="cursor:pointer;color:var(--txt)">‹ Rời trạm</button><span class="pill" id="pStType">Trạm</span></div>
+  <h2 id="stTitle">Trạm</h2>
+  <div class="timer" id="stTimer" style="display:none">08:00</div>
+  <div class="small center" id="stPhase"></div>
+  <div class="door" id="stDoor"></div>
+  <div class="info" id="stInfo"></div>
+  <div id="stCheck"></div>
+  <div id="stScore"></div>
+  <button class="btn" id="stMain">Bắt đầu: 1 phút đọc đề</button>
+  <button class="btn ghost" id="stAlt">Bỏ qua đọc đề, vào trạm ngay</button>
+</section>
+
 <!-- TOWER -->
 <section class="scr" id="sTower">
   <div class="top"><button class="pill" id="bTowerBack" style="cursor:pointer;color:var(--txt)">‹ Về</button><span class="pill" id="pTower">🗼 0/34</span></div>
@@ -200,6 +234,7 @@ h2{font-size:18px;margin:4px 0 8px}
     <div class="it">☀️ <b>Nghi lễ hôm nay</b>: khoảng 8 câu, 5 phút, không mất tim. Gồm các lời nguyền đến hạn, 1 chuỗi bản chất và câu mới trộn nhiều chủ đề. Xong nghi lễ mới tính là giữ lửa, mở rương bất ngờ và một chương truyện mới.</div>
     <div class="it">🔥 <b>Chuỗi lửa</b> tăng mỗi ngày bạn xong nghi lễ. ❄️ <b>Băng giữ lửa</b> tự che những ngày bận hoặc sau trực đêm (giữ tối đa 2, được thêm 1 mỗi mốc 7 ngày). Một ngày nghỉ không làm mất những gì bạn đã học.</div>
     <div class="it">🎯 Sau khi chọn đáp án, chạm <b>Chắc chắn</b> hoặc <b>Đang đoán</b>. Sai mà chắc chắn là lúc trí nhớ sửa lỗi tốt nhất, câu đó sẽ quay lại sau 1, 3, 7, 21 ngày. Đúng nhưng đoán thì câu đó quay lại sau 3 ngày.</div>
+    <div class="it">🩺 <b>Luyện trạm OSCE</b>: 17 trạm theo chủ đề bài giảng (hỏi bệnh, khám, tư vấn, đọc kết quả, xử trí cấp cứu, thủ thuật, giao tiếp). Có bấm giờ, nhắc khi còn 1 phút, bảng kiểm tự chấm với mục bắt buộc ⭐ và 2 câu hỏi của giám khảo. Hay nhất là nhờ một người bạn đóng vai người bệnh hoặc giám khảo.</div>
     <div class="it">🗼 <b>Tháp Bản Chất</b>: 34 chuỗi “vì sao”, mỗi chủ đề 2 chuỗi. Ở bước cơ chế, lựa chọn được giấu để bạn tự giải thích trước.</div>
     <div class="it">🗺️ Vương quốc Aesculia bị <b>Phù Thủy Lãng Quên</b> phá vỡ 17 phong ấn tri thức. Mỗi vùng đất là một bài giảng CCS.</div>
     <div class="it">⚔️ Ở bản đồ, mỗi câu hỏi là một đòn phép. Trả lời đúng: LiLa tung phép, quái mất máu. Sai: LiLa mất một trái tim.</div>
@@ -538,6 +573,761 @@ window.CH = (window.CH || []).concat([
  {"c":"Vì sao beta-D-glucan dương tính không chỉ ra được loài nấm cụ thể?","o":["Đây là thành phần vách của nhiều loại nấm, không riêng một loài","Xét nghiệm này đo kháng thể nên phản ứng chéo với mọi loại nấm","Beta-D-glucan chỉ tăng khi nấm đã xâm lấn vào nhiều cơ quan","Beta-D-glucan là kháng nguyên đặc hiệu của Aspergillus mà thôi"],"e":"Candida, Aspergillus, Pneumocystis đều có beta-D-glucan (Cryptococcus và Mucorales ít hoặc không). Galactomannan đặc hiệu hơn cho Aspergillus."}]}
 ]);
 
+// CCS OSCE stations (1 per realm). ck items starting with "!" are critical. q = examiner questions, o[0] correct (game shuffles).
+window.OS=[
+{
+"id": "os_onc",
+"t": "onc",
+"ty": "Giao tiếp",
+"ti": "Thông báo kết quả sinh thiết ung thư",
+"min": 8,
+"door": "Ông Hùng, 58 tuổi, nội soi đại tràng tuần trước, hôm nay đến nhận kết quả sinh thiết: ung thư biểu mô tuyến đại tràng sigma. Bạn hãy thông báo kết quả cho ông và trả lời câu hỏi của ông. Không cần khám.",
+"info": "Kết quả giải phẫu bệnh: ung thư biểu mô tuyến, biệt hóa vừa, đại tràng sigma. Chưa có CT đánh giá giai đoạn.",
+"ck": [
+"Chào hỏi, giới thiệu tên và vai trò, xác nhận đúng người bệnh",
+"Chuẩn bị không gian riêng, hỏi ông có muốn người thân cùng nghe",
+"!Hỏi ông đã biết gì về lý do nội soi và sinh thiết",
+"Hỏi ông muốn biết thông tin ở mức nào",
+"!Báo trước có tin không tốt, rồi nói rõ chữ “ung thư”, không dùng thuật ngữ mơ hồ",
+"Dừng lại, im lặng, để ông phản ứng",
+"!Ghi nhận và gọi tên cảm xúc của ông (đồng cảm)",
+"Giải thích bước tiếp theo: chụp CT đánh giá giai đoạn, hội chẩn đa chuyên khoa",
+"Không hứa hẹn tiên lượng khi chưa có giai đoạn, nhưng giữ hy vọng thực tế",
+"Kiểm tra ông đã hiểu, mời đặt câu hỏi",
+"Tóm tắt, hẹn lịch cụ thể, cho cách liên lạc khi cần"
+],
+"q": [
+{
+"c": "Giám khảo hỏi: sau khi có giải phẫu bệnh, có nên dùng CEA để chẩn đoán xác định hay tầm soát người nhà ông không?",
+"o": [
+"Không, CEA dùng để theo dõi đáp ứng và tái phát sau điều trị, không để chẩn đoán hay tầm soát",
+"Có, CEA tăng đủ để chẩn đoán xác định, và nên đo CEA định kỳ cho tất cả người nhà trên 40 tuổi",
+"Có, CEA bình thường loại trừ được di căn xa nên có thể bỏ qua bước chụp CT đánh giá giai đoạn",
+"Không, vì CEA chỉ có giá trị với ung thư dạ dày và tụy, hoàn toàn không liên quan đến đại tràng"
+],
+"e": "CEA kém nhạy và kém đặc hiệu, nên không dùng để chẩn đoán hay tầm soát. Giá trị chính là đo trước điều trị làm mốc rồi theo dõi đáp ứng và tái phát."
+},
+{
+"c": "Ông hỏi: “Tôi còn sống được bao lâu?” Cách trả lời phù hợp nhất lúc này là gì?",
+"o": [
+"Thừa nhận câu hỏi quan trọng, giải thích cần biết giai đoạn sau CT rồi mới nói được, hẹn bàn lại cụ thể",
+"Nói ngay con số sống còn trung bình 5 năm của ung thư đại tràng để ông chuẩn bị tinh thần từ sớm",
+"Trấn an rằng ung thư đại tràng hiện nay luôn chữa khỏi hoàn toàn bằng phẫu thuật nên ông không cần phải lo lắng gì",
+"Chuyển ngay sang lịch chụp CT và thủ tục nhập viện để tránh nói thêm về chuyện làm ông buồn"
+],
+"e": "Tiên lượng phụ thuộc giai đoạn. Trả lời trung thực rằng chưa đủ dữ kiện, không hứa hão và không né tránh, rồi hẹn thời điểm có kết quả để bàn tiếp."
+}
+],
+"tip": "Khung SPIKES: Setting, Perception, Invitation, Knowledge, Emotions, Strategy and summary. Lỗi hay gặp là nói quá nhanh, quá nhiều thuật ngữ và không dừng lại khi người bệnh im lặng."
+},
+{
+"id": "os_oncem",
+"t": "oncem",
+"ty": "Xử trí cấp cứu",
+"ti": "Đau lưng và yếu chân ở người bệnh ung thư",
+"min": 8,
+"door": "Bà Lan, 62 tuổi, ung thư vú đã di căn xương, đến cấp cứu vì đau lưng ngực tăng dần 2 tuần, 2 ngày nay yếu hai chân, đi lại khó. Hãy đánh giá và xử trí ban đầu, trình bày với giám khảo.",
+"info": "Mạch 92, HA 135/80, SpO2 97%, tỉnh. Sức cơ hai chân 3/5, giảm cảm giác từ ngang rốn trở xuống. Cầu bàng quang (+).",
+"ck": [
+"Nhận định ngay nghi chèn ép tủy do di căn là cấp cứu thần kinh",
+"!Khám thần kinh: sức cơ, mức cảm giác, phản xạ, trương lực cơ vòng hậu môn",
+"Hỏi rối loạn tiểu tiện, đại tiện và thời gian xuất hiện yếu",
+"!Cho dexamethasone liều cao ngay, không chờ hình ảnh",
+"!Chỉ định MRI toàn bộ cột sống càng sớm càng tốt (trong 24 giờ)",
+"Đặt sonde tiểu khi bí tiểu, giảm đau đầy đủ",
+"Bất động, nằm phẳng nếu nghi cột sống mất vững",
+"!Hội chẩn khẩn ung bướu, xạ trị và phẫu thuật cột sống",
+"Kiểm tra canxi máu, đường máu (steroid), chức năng thận",
+"Dự phòng huyết khối và loét tì đè, giải thích cho người bệnh và gia đình"
+],
+"q": [
+{
+"c": "Vì sao không được chờ đến khi có MRI mới bắt đầu điều trị?",
+"o": [
+"Khả năng đi lại sau điều trị phụ thuộc chức năng vận động lúc bắt đầu, chậm vài giờ có thể mất vĩnh viễn",
+"Vì MRI có thể làm phù tủy nặng thêm nếu chụp trước khi người bệnh được dùng đủ liều corticosteroid tĩnh mạch liều cao",
+"Vì dexamethasone giúp hình ảnh MRI rõ hơn nên luôn phải tiêm thuốc xong rồi mới đưa đi chụp",
+"Vì chèn ép tủy do di căn luôn tự hồi phục hoàn toàn nếu được điều trị trong vòng một tuần đầu"
+],
+"e": "Người còn đi được lúc chẩn đoán thường giữ được khả năng đi lại; người đã liệt thì ít hồi phục. Thời gian là tủy, nên steroid và hội chẩn không chờ hình ảnh."
+},
+{
+"c": "Cùng người bệnh, canxi hiệu chỉnh 3,4 mmol/L, lơ mơ. Bước điều trị đầu tiên là gì?",
+"o": [
+"Bù dịch muối đẳng trương mạnh để khôi phục thể tích, rồi dùng bisphosphonate",
+"Cho furosemide liều cao ngay để thải canxi qua nước tiểu trước khi truyền bất kỳ loại dịch nào khác",
+"Truyền canxi gluconat để ổn định màng tế bào cơ tim như khi tăng kali",
+"Chỉ dùng bisphosphonate đường uống và theo dõi canxi sau một tuần"
+],
+"e": "Tăng canxi gây đái tháo nhạt do thận nên người bệnh mất nước. Bù dịch là bước đầu; bisphosphonate có tác dụng sau 2 đến 4 ngày; lợi tiểu quai chỉ dùng khi đã đủ dịch."
+}
+],
+"tip": "Ở người bệnh ung thư, đau lưng mới hoặc tăng về đêm là chèn ép tủy cho đến khi chứng minh ngược lại. Đừng quên khám mức cảm giác và trương lực cơ vòng."
+},
+{
+"id": "os_hf",
+"t": "hf",
+"ty": "Tư vấn",
+"ti": "Tư vấn thuốc suy tim khi xuất viện",
+"min": 8,
+"door": "Ông Minh, 66 tuổi, suy tim phân suất tống máu giảm (EF 30%), sắp xuất viện với sacubitril/valsartan, bisoprolol, spironolactone, dapagliflozin và furosemide. Hãy tư vấn cho ông về thuốc và cách tự theo dõi.",
+"info": "Lúc xuất viện: HA 108/66, mạch 72, K 4,6 mmol/L, eGFR 52.",
+"ck": [
+"Chào hỏi, giới thiệu, hỏi ông đã biết gì về bệnh suy tim",
+"!Giải thích bốn nhóm thuốc nền tảng giúp sống lâu hơn và ít nhập viện, không chỉ để đỡ khó thở",
+"Giải thích furosemide là thuốc giảm phù, có thể chỉnh liều theo cân nặng",
+"!Hướng dẫn cân mỗi sáng, báo khi tăng trên 2 kg trong 3 ngày",
+"Dặn dấu hiệu cần khám ngay: khó thở tăng, nằm phải kê cao gối, phù tăng, choáng",
+"Cảnh báo chóng mặt khi đứng dậy, đứng lên từ từ",
+"!Dặn tránh NSAID và không tự dùng thêm viên kali",
+"Giải thích cần xét nghiệm kali và creatinine sau 1 đến 2 tuần",
+"Giải thích không tự ngừng bisoprolol dù thấy mệt lúc đầu",
+"Dặn vệ sinh vùng sinh dục với dapagliflozin, tạm ngừng khi nôn, nhịn ăn",
+"Kiểm tra lại bằng cách để ông nhắc lại (teach-back)"
+],
+"q": [
+{
+"c": "Vì sao ông mệt hơn trong 2 tuần đầu dùng bisoprolol nhưng vẫn nên tiếp tục?",
+"o": [
+"Chẹn beta giảm tác động giao cảm nên lúc đầu co bóp giảm nhẹ, nhưng lâu dài giúp tim tái cấu trúc tốt hơn",
+"Bisoprolol chỉ có tác dụng hạ huyết áp, nên cảm giác mệt mỏi là dấu hiệu thuốc đang hạ áp rất tốt",
+"Mệt là do thiếu kali nên chỉ cần bổ sung thêm viên kali hằng ngày là có thể tiếp tục bisoprolol như cũ mà không lo gì",
+"Mệt cho thấy tim đã hồi phục hẳn nên có thể giảm liều hoặc ngừng bớt các thuốc suy tim còn lại"
+],
+"e": "Ức chế giao cảm mạn giảm độc tính catecholamine lên cơ tim, cải thiện EF sau vài tháng. Khởi liều thấp, tăng chậm, không ngừng đột ngột."
+},
+{
+"c": "Sau 1 tuần, K 5,9 mmol/L, creatinine tăng 20%. Xử trí hợp lý nhất là gì?",
+"o": [
+"Tạm ngừng hoặc giảm spironolactone, rà soát thuốc gây tăng kali, kiểm tra lại sớm",
+"Ngừng toàn bộ bốn nhóm thuốc nền tảng cho đến khi chức năng thận và kali máu trở về hoàn toàn bình thường",
+"Tăng liều spironolactone để lợi tiểu thải kali nhiều hơn",
+"Chỉ cần ăn nhiều chuối hơn và không thay đổi thuốc gì"
+],
+"e": "Creatinine tăng dưới 30% thường chấp nhận được khi khởi trị. K trên 5,5 cần giảm hoặc ngừng MRA trước, tìm thêm NSAID, viên kali, muối thay thế giàu kali."
+}
+],
+"tip": "Trạm tư vấn chấm cách nói: câu ngắn, từ dễ hiểu, hỏi lại để kiểm tra. Kết thúc bằng teach-back luôn được điểm."
+},
+{
+"id": "os_heme",
+"t": "heme",
+"ty": "Đọc kết quả",
+"ti": "Đọc công thức máu thiếu máu",
+"min": 7,
+"door": "Chị Hoa, 42 tuổi, mệt và khó thở khi gắng sức 3 tháng. Hãy đọc công thức máu, trình bày nhận định, chẩn đoán phân biệt và xét nghiệm tiếp theo.",
+"info": "Hb 86 g/L · MCV 68 fL · MCH 21 pg · RDW 18% · Tiểu cầu 460 G/L · Bạch cầu 6,8 G/L · Hồng cầu lưới 0,8%.",
+"ck": [
+"Trình bày có hệ thống: từng dòng tế bào",
+"!Nhận định thiếu máu hồng cầu nhỏ nhược sắc mức độ trung bình",
+"Nhận xét RDW tăng gợi ý thiếu sắt hơn thalassemia",
+"Nhận xét hồng cầu lưới thấp: thiếu máu do giảm sản xuất",
+"Nhận xét tiểu cầu tăng nhẹ, hay gặp trong thiếu sắt",
+"Chẩn đoán phân biệt: thiếu sắt, thalassemia, bệnh mạn tính, thiếu máu nguyên bào sắt",
+"!Đề nghị ferritin (kèm sắt huyết thanh, transferrin)",
+"!Tìm nguồn mất máu: hỏi kinh nguyệt, tiêu hóa, cân nhắc nội soi",
+"Đề nghị điều trị sắt và đánh giá đáp ứng hồng cầu lưới sau 1 đến 2 tuần"
+],
+"q": [
+{
+"c": "Ferritin 45 µg/L, CRP 80 mg/L do viêm khớp đang đợt cấp. Có loại trừ được thiếu sắt không?",
+"o": [
+"Không, ferritin là protein phản ứng viêm nên có thể bình thường giả khi có viêm",
+"Có, ferritin trên 30 µg/L luôn loại trừ thiếu sắt dù bệnh cảnh nào",
+"Có, vì CRP cao chứng tỏ cơ thể đang dư sắt dự trữ trong gan",
+"Không, vì ferritin chỉ đo được lượng sắt nằm trong hồng cầu, hoàn toàn không phản ánh sắt dự trữ của cơ thể"
+],
+"e": "Ferritin tăng khi viêm. Khi CRP cao, ngưỡng nghi thiếu sắt nâng lên (khoảng dưới 100) và nên xem thêm độ bão hòa transferrin."
+},
+{
+"c": "Nam 65 tuổi thiếu máu thiếu sắt, không đi ngoài phân đen. Bước tiếp theo quan trọng nhất?",
+"o": [
+"Nội soi dạ dày và đại tràng tìm nguồn mất máu, kể cả ung thư",
+"Chỉ bổ sung sắt uống và hẹn khám lại sau sáu tháng nếu người bệnh vẫn còn mệt nhiều",
+"Truyền máu ngay để đưa Hb về bình thường rồi theo dõi",
+"Làm điện di huyết sắc tố để tìm thalassemia trước tiên"
+],
+"e": "Nam giới hoặc nữ sau mãn kinh thiếu sắt mà không giải thích được thì phải tìm nguồn mất máu tiêu hóa, trong đó có ung thư đại trực tràng."
+}
+],
+"tip": "Câu mở đầu nên gọn: “Đây là thiếu máu hồng cầu nhỏ nhược sắc, mức độ trung bình, giảm sản xuất”. Sau đó mới đi vào chi tiết."
+},
+{
+"id": "os_cad",
+"t": "cad",
+"ty": "Hỏi bệnh",
+"ti": "Hỏi bệnh đau ngực cấp",
+"min": 8,
+"door": "Anh Tuấn, 52 tuổi, đến cấp cứu vì đau ngực 1 giờ. Hãy hỏi bệnh, sau đó trình bày chẩn đoán sơ bộ và xử trí ban đầu với giám khảo.",
+"info": "Gợi ý vai bệnh nhân: đau giữa ngực như đè ép, lan tay trái, vã mồ hôi, bắt đầu khi đang leo cầu thang, kéo dài 1 giờ. Hút thuốc 20 gói-năm, tăng huyết áp, bố mất vì nhồi máu cơ tim năm 55 tuổi.",
+"ck": [
+"Chào hỏi, giới thiệu, xác nhận danh tính",
+"!Đề nghị đo điện tâm đồ trong 10 phút ngay từ đầu, không đợi hỏi xong",
+"Khai thác đặc điểm đau: vị trí, khởi phát, tính chất, lan, thời gian, yếu tố tăng giảm",
+"Triệu chứng đi kèm: vã mồ hôi, buồn nôn, khó thở, ngất",
+"!Hỏi dấu hiệu gợi ý bóc tách động mạch chủ và thuyên tắc phổi",
+"Yếu tố nguy cơ tim mạch: hút thuốc, tăng huyết áp, đái tháo đường, mỡ máu, gia đình",
+"Tiền sử bệnh, thuốc đang dùng, dị ứng, dùng thuốc cường dương",
+"Hỏi chống chỉ định chống đông: xuất huyết, phẫu thuật gần đây",
+"!Trình bày nghi hội chứng vành cấp, nêu aspirin, troponin, theo dõi monitor",
+"Tóm tắt lại với người bệnh và giải thích bước tiếp theo"
+],
+"q": [
+{
+"c": "ECG có ST chênh lên ở DII, DIII, aVF, HA 88/56. Trước khi cho nitroglycerin cần nghĩ đến gì?",
+"o": [
+"Nhồi máu thất phải, cần làm chuyển đạo V4R và tránh nitrate vì tim phụ thuộc tiền gánh",
+"Không cần lưu ý gì thêm, nitroglycerin ngậm dưới lưỡi luôn an toàn với mọi trường hợp nhồi máu thành dưới",
+"Tăng liều nitroglycerin để nâng huyết áp lên nhờ giãn mạch vành",
+"Cho chẹn beta tĩnh mạch ngay để giảm nhịp tim rồi mới dùng nitrate"
+],
+"e": "Nhồi máu thành dưới có thể kèm thất phải. Nitrate giảm tiền gánh gây tụt áp nặng. Nên làm V4R, bù dịch thận trọng nếu tụt áp."
+},
+{
+"c": "Người bệnh dùng sildenafil tối qua. Điều này ảnh hưởng điều trị thế nào?",
+"o": [
+"Chống chỉ định nitrate vì phối hợp gây tụt huyết áp nặng",
+"Phải tăng liều aspirin vì sildenafil làm giảm tác dụng chống ngưng tập",
+"Không ảnh hưởng gì vì sildenafil hết tác dụng sau khoảng 2 giờ",
+"Phải dùng thêm heparin liều gấp đôi do sildenafil gây tăng đông"
+],
+"e": "Ức chế PDE5 và nitrate cùng tăng cGMP gây giãn mạch quá mức. Tránh nitrate trong 24 giờ với sildenafil, 48 giờ với tadalafil."
+}
+],
+"tip": "Câu đầu tiên ăn điểm: “Tôi sẽ cho đo ECG ngay trong khi hỏi bệnh”. Đừng quên hỏi bóc tách động mạch chủ trước khi nói đến chống đông."
+},
+{
+"id": "os_tia",
+"t": "tia",
+"ty": "Hỏi bệnh",
+"ti": "Đánh giá cơn thiếu máu não thoáng qua",
+"min": 8,
+"door": "Bà Mai, 70 tuổi, sáng nay yếu tay phải và nói khó 20 phút, nay đã hết hoàn toàn. Hãy hỏi bệnh, đánh giá nguy cơ và trình bày kế hoạch.",
+"info": "HA 150/90, mạch không đều 96 lần/phút. Tiền sử tăng huyết áp, đái tháo đường. Khám thần kinh hiện bình thường.",
+"ck": [
+"Chào hỏi, giới thiệu, xác nhận danh tính",
+"!Xác định thời gian khởi phát và thời gian hồi phục chính xác",
+"Mô tả triệu chứng: yếu, tê, nói khó, nhìn mờ một mắt, mất thăng bằng",
+"Hỏi triệu chứng giống đột quỵ trước đây",
+"Yếu tố nguy cơ: tăng huyết áp, đái tháo đường, rung nhĩ, hút thuốc, mỡ máu",
+"!Phát hiện mạch không đều và đề nghị ECG tìm rung nhĩ",
+"!Đề nghị hình ảnh não (ưu tiên MRI) và đánh giá động mạch cảnh",
+"Ước lượng nguy cơ đột quỵ sớm (ví dụ ABCD2) nhưng không dùng để trì hoãn đánh giá",
+"Nêu điều trị: chống ngưng tập sớm, hoặc chống đông nếu xác định rung nhĩ",
+"Dặn gọi cấp cứu ngay nếu triệu chứng tái phát"
+],
+"q": [
+{
+"c": "Vì sao TIA cần được đánh giá trong vòng 24 đến 48 giờ dù đã hết triệu chứng?",
+"o": [
+"Nguy cơ đột quỵ thật cao nhất trong 48 giờ đầu, điều trị sớm giảm mạnh nguy cơ này",
+"Vì sau 48 giờ không còn chụp được tổn thương nên mất cơ hội chẩn đoán",
+"Vì TIA luôn để lại nhồi máu lớn trên CT nếu chụp muộn sau hai ngày",
+"Vì thuốc chống ngưng tập tiểu cầu chỉ có tác dụng trong khoảng 48 giờ đầu kể từ khi xuất hiện triệu chứng"
+],
+"e": "Khoảng một nửa số đột quỵ sau TIA xảy ra trong 48 giờ đầu. Đánh giá và điều trị nhanh giảm nguy cơ đáng kể."
+},
+{
+"c": "ECG xác định rung nhĩ. Lựa chọn dự phòng thứ phát phù hợp nhất là gì?",
+"o": [
+"Thuốc chống đông đường uống, ưu tiên nhóm DOAC nếu không chống chỉ định",
+"Kháng tiểu cầu kép aspirin và clopidogrel kéo dài suốt đời, không cần thêm thuốc nào khác",
+"Chỉ dùng aspirin vì người cao tuổi chống đông quá nguy hiểm",
+"Không cần thuốc vì TIA đã hết hoàn toàn triệu chứng"
+],
+"e": "Huyết khối trong rung nhĩ là cục máu đông giàu fibrin từ tiểu nhĩ, nên cần chống đông chứ không phải kháng tiểu cầu."
+}
+],
+"tip": "Ở trạm TIA, giám khảo chờ bạn tìm ra nguyên nhân: rung nhĩ, hẹp động mạch cảnh. Bắt mạch và nghe cảnh luôn đáng làm."
+},
+{
+"id": "os_stroke",
+"t": "stroke",
+"ty": "Xử trí cấp cứu",
+"ti": "Báo động đột quỵ cấp",
+"min": 8,
+"door": "Ông Phúc, 68 tuổi, được đưa đến cấp cứu vì yếu nửa người trái và méo miệng. Hãy đánh giá nhanh và xử trí ban đầu theo quy trình báo động đột quỵ.",
+"info": "Người nhà thấy ông bình thường lúc 14:00, phát hiện yếu lúc 15:10, giờ hiện tại 15:50. HA 196/108, đường máu mao mạch 7,2 mmol/L, đang uống aspirin.",
+"ck": [
+"Đánh giá ABC nhanh, đảm bảo đường thở và oxy khi SpO2 thấp",
+"!Xác định thời điểm cuối cùng còn bình thường (14:00), không phải lúc phát hiện",
+"!Kiểm tra đường máu mao mạch để loại hạ đường huyết",
+"Khám thần kinh nhanh, chấm NIHSS",
+"!Chụp CT sọ không cản quang ngay để loại xuất huyết",
+"Hỏi chống chỉ định tiêu sợi huyết: chảy máu, phẫu thuật, chống đông, đột quỵ gần đây",
+"!Hạ huyết áp xuống dưới 185/110 trước khi tiêu sợi huyết",
+"Đề nghị chụp mạch (CTA) tìm tắc mạch lớn để lấy huyết khối",
+"Giải thích lợi ích, nguy cơ cho người nhà",
+"Ghi rõ các mốc thời gian"
+],
+"q": [
+{
+"c": "Vì sao phải hạ huyết áp dưới 185/110 trước khi tiêu sợi huyết, nhưng không hạ khi không tiêu sợi huyết?",
+"o": [
+"Huyết áp cao làm tăng nguy cơ chảy máu khi tiêu sợi huyết; nếu không dùng thuốc, áp lực cao giúp tưới máu vùng tranh tối tranh sáng",
+"Vì tiêu sợi huyết chỉ hòa tan được cục máu đông khi huyết áp thấp hơn 185/110; ở mức cao hơn thuốc gần như vô tác dụng",
+"Vì huyết áp cao làm alteplase bị phân hủy nhanh trong máu; khi không dùng thuốc thì tăng áp không gây hại gì",
+"Vì huyết áp luôn tự về bình thường trong vài phút nếu không tiêm thuốc, nên chỉ cần hạ khi có tiêu sợi huyết"
+],
+"e": "Vùng tranh tối tranh sáng phụ thuộc áp lực tưới máu, nên chỉ hạ khi trên 220/120 nếu không tiêu sợi huyết. Với tiêu sợi huyết, giữ dưới 185/110 để giảm chảy máu chuyển dạng."
+},
+{
+"c": "Người bệnh tỉnh dậy với yếu nửa người, không rõ giờ khởi phát. Hướng tiếp cận nào hợp lý?",
+"o": [
+"Coi giờ khởi phát là lúc đi ngủ; cân nhắc hình ảnh nâng cao (MRI, tưới máu) để chọn người còn được tái thông",
+"Coi giờ khởi phát là lúc thức dậy và tiêm tiêu sợi huyết ngay, không cần chụp thêm bất kỳ hình ảnh nào",
+"Không bao giờ được tái thông nên chỉ điều trị nội khoa, kiểm soát huyết áp, đường máu và phục hồi chức năng thật sớm",
+"Chờ 24 giờ cho triệu chứng ổn định hẳn rồi mới quyết định có tái thông mạch máu hay không"
+],
+"e": "Thời điểm cuối cùng còn bình thường là lúc đi ngủ. Hình ảnh nâng cao có thể tìm ra người còn mô cứu được để tái thông."
+}
+],
+"tip": "Hai mốc dễ mất điểm: lấy nhầm giờ phát hiện thay vì giờ cuối cùng còn bình thường, và quên thử đường máu."
+},
+{
+"id": "os_cmp",
+"t": "cmp",
+"ty": "Đọc kết quả",
+"ti": "Tăng kali máu và suy thận cấp",
+"min": 7,
+"door": "Ông Sơn, 74 tuổi, nôn và tiêu chảy 4 ngày, đang dùng enalapril, spironolactone và ibuprofen. Hãy đọc kết quả, nhận định và xử trí.",
+"info": "Na 134 · K 6,8 · Cl 104 · HCO3 16 · Ure 22 · Creatinine 310 µmol/L (nền 95) · Glucose 6,1 · Albumin 38. ECG: sóng T cao nhọn, QRS 0,12 giây.",
+"ck": [
+"Trình bày có hệ thống từng chỉ số",
+"!Nhận định tăng kali máu nặng có biến đổi ECG là cấp cứu",
+"!Cho canxi gluconat (hoặc clorid) tĩnh mạch để ổn định màng tế bào cơ tim",
+"!Insulin nhanh kèm glucose để chuyển kali vào trong tế bào, theo dõi đường máu",
+"Có thể thêm salbutamol khí dung",
+"Đặt monitor tim, kiểm tra lại kali",
+"Nhận định suy thận cấp, nghi trước thận do mất dịch kèm thuốc",
+"!Ngừng enalapril, spironolactone, ibuprofen",
+"Bù dịch, theo dõi nước tiểu",
+"Nêu biện pháp thải kali và chỉ định lọc máu nếu không đáp ứng",
+"Tính khoảng trống anion và nhận định toan chuyển hóa"
+],
+"q": [
+{
+"c": "Vì sao canxi gluconat được cho đầu tiên dù không làm giảm kali máu?",
+"o": [
+"Canxi nâng ngưỡng điện thế khử cực, ổn định màng cơ tim trong vài phút trong khi chờ các biện pháp khác",
+"Canxi gắn trực tiếp với kali trong huyết tương tạo thành phức hợp không tan, sau đó được thải nhanh qua nước tiểu",
+"Canxi kích thích tụy tăng tiết insulin nội sinh, nhờ đó kéo kali vào trong tế bào nhanh hơn",
+"Canxi ức chế men chuyển nên bù lại tác dụng khi phải ngừng đột ngột thuốc enalapril đang dùng"
+],
+"e": "Canxi không đổi nồng độ kali, chỉ bảo vệ tim tạm thời 30 đến 60 phút. Sau đó phải chuyển kali vào tế bào và thải kali ra ngoài."
+},
+{
+"c": "Na 134, Cl 104, HCO3 16, albumin 38 g/L. Khoảng trống anion là bao nhiêu và gợi ý gì?",
+"o": [
+"Khoảng 14, tăng nhẹ, gợi ý toan có tăng khoảng trống như do suy thận",
+"Khoảng 4, giảm, gợi ý toan do mất bicarbonate qua tiêu chảy đơn thuần",
+"Khoảng 30, tăng rất cao, gợi ý chắc chắn nhiễm toan ceton",
+"Không tính được vì thiếu giá trị kali trong công thức"
+],
+"e": "AG = Na − (Cl + HCO3) = 134 − 120 = 14. Albumin bình thường nên không cần hiệu chỉnh. Tiêu chảy gây toan không tăng AG, suy thận gây tăng AG; người bệnh có thể có cả hai."
+}
+],
+"tip": "Trình tự “ổn định màng, chuyển vào tế bào, thải ra ngoài” giúp bạn không bỏ sót bước nào khi bị hỏi dồn."
+},
+{
+"id": "os_arr",
+"t": "arr",
+"ty": "Xử trí cấp cứu",
+"ti": "Nhịp nhanh QRS hẹp",
+"min": 7,
+"door": "Chị Thảo, 34 tuổi, hồi hộp đột ngột 30 phút. Hãy đánh giá và xử trí, trình bày từng bước với giám khảo.",
+"info": "Mạch 188 lần/phút đều, HA 118/74, SpO2 99%, tỉnh, không đau ngực. ECG: nhịp nhanh QRS hẹp, đều, không thấy sóng P.",
+"ck": [
+"Đánh giá ABCDE, gắn monitor, lập đường truyền",
+"!Xác định có dấu hiệu nguy hiểm không: sốc, ngất, đau ngực, suy tim",
+"Đọc ECG: nhịp nhanh QRS hẹp, đều, nghĩ nhịp nhanh trên thất vào lại",
+"!Thử nghiệm phế vị trước (Valsalva cải biên)",
+"!Adenosine 6 mg tiêm nhanh qua tĩnh mạch lớn, bơm đuổi ngay bằng nước muối",
+"Nếu không hiệu quả: adenosine 12 mg, có thể thêm một liều 12 mg",
+"Báo trước cho người bệnh cảm giác khó chịu thoáng qua khi tiêm",
+"Ghi ECG liên tục khi tiêm adenosine",
+"Nêu xử trí nếu thất bại: chẹn kênh canxi hoặc chẹn beta",
+"Nêu nếu không ổn định: sốc điện đồng bộ"
+],
+"q": [
+{
+"c": "Vì sao adenosine phải tiêm thật nhanh và bơm đuổi ngay?",
+"o": [
+"Adenosine bị tế bào máu và nội mô thu nhận rất nhanh, thời gian bán thải chỉ vài giây",
+"Tiêm nhanh giúp adenosine gây co thắt mạch vành mạnh hơn và nhờ đó cắt được cơn nhịp nhanh",
+"Tiêm chậm làm adenosine kết tủa trong dây truyền tĩnh mạch và gây tắc đường truyền ngoại vi",
+"Tiêm nhanh để thuốc lên não trước khi đến tim, làm tăng trương lực phế vị trung ương"
+],
+"e": "Thời gian bán thải dưới 10 giây. Tiêm chậm thì thuốc mất tác dụng trước khi đến nút nhĩ thất."
+},
+{
+"c": "Nếu người bệnh này tụt HA 78/40 và lơ mơ, xử trí nào đúng?",
+"o": [
+"Sốc điện đồng bộ, có an thần nếu điều kiện cho phép",
+"Sốc điện không đồng bộ ở mức năng lượng cao nhất như rung thất",
+"Tiếp tục thử nghiệm phế vị thêm 10 phút trước khi làm gì khác",
+"Truyền amiodarone liều nạp trong một giờ rồi đánh giá lại"
+],
+"e": "Nhịp nhanh có dấu hiệu không ổn định thì sốc điện đồng bộ. Đồng bộ để tránh phóng điện rơi vào sóng T gây rung thất."
+}
+],
+"tip": "Câu hỏi “có ổn định không?” quyết định toàn bộ nhánh xử trí. Nói to tiêu chí không ổn định ngay từ đầu."
+},
+{
+"id": "os_abd",
+"t": "abd",
+"ty": "Khám lâm sàng",
+"ti": "Khám bụng đau hố chậu phải",
+"min": 8,
+"door": "Anh Nam, 24 tuổi, đau bụng 18 giờ, bắt đầu quanh rốn rồi khu trú hố chậu phải. Hãy khám bụng cho người bệnh và trình bày kết quả, chẩn đoán phân biệt.",
+"info": "Gợi ý vai bệnh nhân: sốt 37,9°C, ấn đau và phản ứng ở điểm McBurney, Rovsing (+), đau khi duỗi háng phải.",
+"ck": [
+"Chào hỏi, giới thiệu, xin phép khám, rửa tay",
+"!Tư thế nằm ngửa, bộc lộ bụng phù hợp, giữ kín đáo",
+"Hỏi vùng đau trước để khám vùng đau sau cùng",
+"Quan sát bụng: di động theo nhịp thở, sẹo, chướng",
+"Sờ nông rồi sờ sâu bốn vùng, quan sát nét mặt người bệnh",
+"!Tìm điểm McBurney, phản ứng thành bụng, cảm ứng phúc mạc",
+"Làm dấu Rovsing, dấu cơ thắt lưng chậu, dấu cơ bịt",
+"Gõ bụng, nghe nhu động ruột",
+"Khám lỗ thoát vị bẹn, nêu khám bộ phận sinh dục và thăm trực tràng khi cần",
+"!Trình bày nghi viêm ruột thừa cấp, nêu chẩn đoán phân biệt",
+"Đề nghị xét nghiệm (công thức máu, CRP, nước tiểu) và hình ảnh, nêu thử thai ở nữ",
+"Cảm ơn, che lại cho người bệnh"
+],
+"q": [
+{
+"c": "Vì sao đau viêm ruột thừa bắt đầu ở quanh rốn rồi mới khu trú hố chậu phải?",
+"o": [
+"Ban đầu là đau tạng qua thần kinh tự chủ T10 khó định vị; khi viêm lan phúc mạc thành, đau thân thể định vị rõ",
+"Vì ruột thừa lúc đầu nằm ở quanh rốn, sau đó di chuyển dần xuống hố chậu phải khi tình trạng viêm tiến triển",
+"Vì giun từ ruột non di chuyển xuống manh tràng, gây đau di chuyển theo đúng đường đi của chúng",
+"Vì đau quanh rốn là do viêm loét dạ dày đi kèm, hoàn toàn không liên quan đến ruột thừa đang viêm"
+],
+"e": "Phúc mạc tạng nhận cảm qua sợi tự chủ, đau lan tỏa theo khoanh tủy (ruột giữa, T10, quanh rốn). Phúc mạc thành có thần kinh thân thể nên đau khu trú đúng chỗ."
+},
+{
+"c": "Bệnh nhân 78 tuổi, đau bụng dữ dội nhưng khám bụng mềm, rung nhĩ. Cần nghĩ ngay đến gì?",
+"o": [
+"Thiếu máu mạc treo cấp; chụp CT mạch máu sớm dù khám bụng ít dấu hiệu",
+"Đau bụng chức năng do lo âu, cho giảm đau và theo dõi tại nhà",
+"Viêm dạ dày cấp, chỉ cần thuốc ức chế bơm proton đường uống và hẹn tái khám sau một tuần",
+"Táo bón, cho thuốc nhuận tràng rồi đánh giá lại sau ba ngày"
+],
+"e": "Đau không tương xứng với khám là dấu hiệu kinh điển của thiếu máu mạc treo. Rung nhĩ là nguồn huyết khối. Lactate bình thường không loại trừ."
+}
+],
+"tip": "Khám vùng đau sau cùng và nhìn mặt người bệnh khi sờ. Đừng quên nói “tôi sẽ khám bẹn và thăm trực tràng nếu cần”."
+},
+{
+"id": "os_sepsis",
+"t": "sepsis",
+"ty": "Xử trí cấp cứu",
+"ti": "Nhiễm khuẩn huyết giờ đầu",
+"min": 8,
+"door": "Bà Nga, 71 tuổi, sốt, tiểu buốt 3 ngày, nay lơ mơ. Hãy đánh giá và xử trí trong giờ đầu, trình bày với giám khảo.",
+"info": "Nhiệt độ 39,2°C, mạch 118, HA 84/48, nhịp thở 26, SpO2 93% khí phòng, GCS 13. Nặng 55 kg.",
+"ck": [
+"Đánh giá ABCDE, oxy để SpO2 94 đến 98%, hai đường truyền",
+"!Nhận định nhiễm khuẩn huyết, có tụt huyết áp, nghi nguồn tiết niệu",
+"!Lấy 2 bộ cấy máu trước kháng sinh nhưng không làm chậm kháng sinh",
+"Đo lactate, công thức máu, chức năng gan thận, đông máu, khí máu",
+"Lấy nước tiểu xét nghiệm và cấy",
+"!Kháng sinh phổ rộng tĩnh mạch trong vòng 1 giờ",
+"!Bù dịch tinh thể 30 ml/kg (khoảng 1,6 lít) trong 3 giờ, đánh giá lại sau từng liều",
+"Nêu dùng norepinephrine nếu vẫn tụt áp, đích MAP từ 65 mmHg",
+"Đặt sonde tiểu theo dõi lượng nước tiểu",
+"Tìm và kiểm soát nguồn nhiễm: siêu âm tìm tắc nghẽn đường tiểu",
+"Báo hồi sức, ghi rõ mốc thời gian"
+],
+"q": [
+{
+"c": "Lactate 1,6 mmol/L. Có thể yên tâm loại trừ sốc nhiễm khuẩn không?",
+"o": [
+"Không, sốc nhiễm khuẩn được định nghĩa khi cần vận mạch để giữ MAP ≥65 kèm lactate >2 sau bù dịch; tụt áp vẫn là cấp cứu",
+"Có, lactate dưới 2 mmol/L cho thấy tưới máu mô đã tốt nên có thể ngừng bù dịch, giữ kháng sinh và chỉ cần theo dõi tại khoa",
+"Có, lactate bình thường loại trừ hoàn toàn nhiễm khuẩn huyết nên nên tìm nguyên nhân tụt áp khác",
+"Không, vì lactate chỉ có giá trị tiên lượng ở người dưới 65 tuổi, không dùng được cho bà Nga"
+],
+"e": "Lactate bình thường không loại trừ giảm tưới máu. Người bệnh vẫn tụt áp nên phải bù dịch, kháng sinh và cân nhắc vận mạch."
+},
+{
+"c": "Vì sao cần 2 bộ cấy máu ở 2 vị trí khác nhau?",
+"o": [
+"Tăng độ nhạy và giúp phân biệt vi khuẩn thật với vi khuẩn ngoài da nhiễm bẩn",
+"Vì một bộ cấy máu chỉ phát hiện được vi khuẩn Gram dương, bộ còn lại cho Gram âm",
+"Để có đủ máu làm kháng sinh đồ riêng cho từng loại kháng sinh định dùng",
+"Vì máy cấy máu tự động chỉ chạy được khi số mẫu gửi lên là số chẵn"
+],
+"e": "Tụ cầu không đông huyết tương mọc ở 1 trong 2 bộ thường là nhiễm bẩn; mọc cả 2 bộ thì có ý nghĩa. Thể tích máu đủ cũng tăng độ nhạy."
+}
+],
+"tip": "Nói các mốc thời gian thành tiếng: “cấy máu, rồi kháng sinh trong 1 giờ”. Giám khảo chấm thứ tự và tốc độ ra quyết định."
+},
+{
+"id": "os_ua",
+"t": "ua",
+"ty": "Đọc kết quả",
+"ti": "Nước tiểu sẫm màu sau gắng sức",
+"min": 7,
+"door": "Anh Long, 22 tuổi, tân binh, nước tiểu màu nâu sẫm sau 2 ngày tập luyện cường độ cao, đau cơ toàn thân. Hãy đọc kết quả và trình bày nhận định, xử trí.",
+"info": "Que thử: máu 3+, protein 1+, nitrite âm, bạch cầu âm. Soi cặn: 0 đến 2 hồng cầu/vi trường. Creatinine 160 µmol/L. K 5,4 mmol/L.",
+"ck": [
+"Trình bày có hệ thống kết quả que thử và soi cặn",
+"!Nhận ra mâu thuẫn: que thử máu dương tính mạnh nhưng soi không có hồng cầu",
+"!Nghĩ đến myoglobin niệu do tiêu cơ vân (hoặc hemoglobin niệu)",
+"Đề nghị CK, điện giải, canxi, phosphat, chức năng thận",
+"Đề nghị ECG vì kali tăng",
+"!Bù dịch tinh thể sớm, mạnh, đích nước tiểu khoảng 200 đến 300 ml/giờ",
+"Theo dõi lượng nước tiểu, kali và creatinine",
+"Tìm hội chứng chèn ép khoang",
+"Nêu chỉ định lọc máu khi cần"
+],
+"q": [
+{
+"c": "Vì sao que thử báo máu dương tính dù soi cặn không có hồng cầu?",
+"o": [
+"Que thử phát hiện hoạt tính giống peroxidase của nhân heme, có ở cả myoglobin và hemoglobin tự do",
+"Que thử bị dương tính giả do nước tiểu quá loãng sau khi uống nhiều nước",
+"Hồng cầu đã bị nitrite phá hủy hết trước khi đem soi",
+"Que thử phát hiện cả protein nên mọi trường hợp có protein niệu từ 1+ trở lên đều sẽ báo máu dương tính trên que thử"
+],
+"e": "Que thử dựa trên phản ứng peroxidase của heme, không phân biệt hồng cầu nguyên vẹn với myoglobin hay hemoglobin tự do."
+},
+{
+"c": "Người bệnh khác: creatinine tăng, FENa 0,4%, không dùng lợi tiểu. Gợi ý gì?",
+"o": [
+"Suy thận trước thận: ống thận còn giữ muối tốt do giảm tưới máu",
+"Hoại tử ống thận cấp vì ống thận đã mất khả năng tái hấp thu natri",
+"Tắc nghẽn sau thận chắc chắn, cần đặt sonde ngay",
+"Viêm cầu thận cấp vì FENa thấp luôn đi kèm trụ hồng cầu"
+],
+"e": "FENa dưới 1% cho thấy ống thận còn tái hấp thu natri tốt, gặp ở trước thận. Khi đang dùng lợi tiểu nên dùng FEUrea (dưới 35%)."
+}
+],
+"tip": "Trạm đọc kết quả thường có một điểm “bẫy” mâu thuẫn. Hãy chủ động nói ra mâu thuẫn đó trước khi giám khảo hỏi."
+},
+{
+"id": "os_trauma",
+"t": "trauma",
+"ty": "Xử trí cấp cứu",
+"ti": "Đánh giá ban đầu người bệnh đa chấn thương",
+"min": 8,
+"door": "Anh Quang, 30 tuổi, tai nạn xe máy, được đưa vào phòng cấp cứu. Hãy đánh giá ban đầu và xử trí theo thứ tự, nói to từng bước.",
+"info": "Rên, trả lời lẫn lộn. Nhịp thở 30, SpO2 88%, rì rào phế nang giảm bên phải, gõ vang, khí quản lệch trái. Mạch 130, HA 82/50. GCS 13. Biến dạng đùi trái.",
+"ck": [
+"Phòng hộ cá nhân, gọi hỗ trợ, phân công đội",
+"!Đường thở kèm bảo vệ cột sống cổ",
+"!Nhận ra tràn khí màng phổi áp lực và giải áp ngay (kim hoặc mở màng phổi bằng ngón tay)",
+"Thở oxy liều cao, đánh giá lại sau giải áp",
+"Tuần hoàn: cầm máu ngoài, hai đường truyền lớn, lấy máu nhóm máu, chéo máu",
+"!Kích hoạt truyền máu khối lượng lớn, hạn chế dịch tinh thể",
+"Cân nhắc acid tranexamic sớm",
+"Siêu âm FAST, nẹp cố định gãy xương đùi",
+"Thần kinh: GCS, đồng tử, đường máu",
+"Bộc lộ toàn thân và chống hạ thân nhiệt",
+"Đánh giá lại liên tục, liên hệ phẫu thuật"
+],
+"q": [
+{
+"c": "Vì sao chẩn đoán tràn khí màng phổi áp lực bằng lâm sàng mà không chờ X-quang?",
+"o": [
+"Áp lực trong ngực cản máu về tim gây sốc tắc nghẽn, có thể ngừng tim trong vài phút",
+"Vì X-quang ngực không bao giờ thấy được tràn khí màng phổi",
+"Vì người bệnh chấn thương nặng không được phép chụp X-quang trước khi được phẫu thuật cầm máu",
+"Vì tràn khí áp lực luôn tự khỏi nên X-quang chỉ để lưu hồ sơ"
+],
+"e": "Khí tích tụ đẩy trung thất, giảm máu tĩnh mạch về, gây sốc tắc nghẽn. Đây là chẩn đoán lâm sàng và cần giải áp ngay."
+},
+{
+"c": "Vì sao hạn chế truyền nhiều dịch tinh thể ở người bệnh chấn thương mất máu?",
+"o": [
+"Dịch tinh thể làm loãng yếu tố đông máu, hạ thân nhiệt và toan máu, nặng thêm rối loạn đông máu",
+"Vì dịch tinh thể gây phản ứng dị ứng nặng ở phần lớn người bệnh chấn thương đang mất máu",
+"Vì dịch tinh thể không thể vào được trong lòng mạch khi người bệnh đang tụt huyết áp nặng",
+"Vì dịch tinh thể làm tăng hồng cầu quá nhanh, dễ gây tắc mạch phổi ở người bệnh chấn thương"
+],
+"e": "Hạ thân nhiệt, toan máu và rối loạn đông máu tạo vòng xoắn tử vong. Ưu tiên máu và chế phẩm theo tỉ lệ cân bằng."
+}
+],
+"tip": "Đừng bị cuốn vào vết thương đùi trông ghê nhất. A rồi B: tràn khí áp lực phải được giải áp trước khi chuyển sang C."
+},
+{
+"id": "os_copd",
+"t": "copd",
+"ty": "Tư vấn",
+"ti": "Hướng dẫn dùng bình hít định liều",
+"min": 7,
+"door": "Bà Tâm, 65 tuổi, COPD, vừa được kê bình hít định liều (MDI). Bà nói dùng thuốc “không thấy đỡ”. Hãy kiểm tra và hướng dẫn kỹ thuật dùng bình hít.",
+"info": "Bà đang xịt thuốc vào miệng rồi hít mạnh, nhanh ngay sau khi xịt và thở ra luôn.",
+"ck": [
+"Chào hỏi, giới thiệu, hỏi bà đang dùng thế nào",
+"!Yêu cầu bà làm thử để quan sát lỗi",
+"Lắc bình, mở nắp, kiểm tra ống ngậm",
+"Thở ra hết, ra xa ống ngậm",
+"!Ngậm kín ống ngậm, bắt đầu hít chậm rồi ấn bình, tiếp tục hít chậm và sâu",
+"!Nín thở khoảng 10 giây (hoặc lâu nhất có thể)",
+"Đợi khoảng 30 giây đến 1 phút trước nhát xịt thứ hai",
+"Đề nghị dùng buồng đệm nếu khó phối hợp",
+"Súc miệng sau khi dùng thuốc có corticosteroid",
+"Để bà làm lại và nhận xét (teach-back)"
+],
+"q": [
+{
+"c": "Vì sao bình xịt định liều cần hít chậm, còn bình bột khô cần hít nhanh, mạnh?",
+"o": [
+"Bình xịt đã tự phun hạt nên hít chậm để ít đọng ở họng; bột khô cần dòng hít mạnh để tách bột thành hạt mịn",
+"Bình xịt chứa thuốc dạng lỏng nên phải hít thật chậm để thuốc không bị đông đặc lại trong ống ngậm",
+"Bình bột khô có van một chiều chỉ mở khi hít thật mạnh, còn bình xịt không có van nên hít chậm cũng được",
+"Không có khác biệt thật sự, đây chỉ là thói quen hướng dẫn của từng hãng sản xuất bình hít khác nhau"
+],
+"e": "MDI tạo luồng khí dung tốc độ cao, hít nhanh làm hạt va vào họng. Bột khô cần năng lượng của luồng hít để phân tán thành hạt đủ nhỏ vào phổi."
+},
+{
+"c": "Người bệnh hen chỉ dùng salbutamol khi khó thở, 5 lần mỗi tuần. Nguy cơ chính là gì?",
+"o": [
+"Viêm đường thở không được kiểm soát, tăng nguy cơ cơn hen nặng; cần thêm thuốc chứa corticosteroid hít",
+"Salbutamol gây quen thuốc nên chỉ sau vài tháng dùng thường xuyên là sẽ mất hoàn toàn tác dụng giãn phế quản",
+"Không có nguy cơ gì đáng kể vì salbutamol vừa giãn phế quản vừa chống viêm đường thở rất hiệu quả",
+"Nguy cơ chính là tăng cân và phù do salbutamol giữ muối nước, nên cần giảm liều xuống dưới 3 lần mỗi tuần"
+],
+"e": "SABA chỉ giãn phế quản, không chống viêm. Dùng SABA đơn độc liên quan tăng tử vong do hen; nền tảng là ICS (hoặc ICS-formoterol khi cần)."
+}
+],
+"tip": "Luôn bắt đầu bằng “bà làm thử cho tôi xem”. Điểm cao nhất nằm ở việc phát hiện đúng lỗi của người bệnh."
+},
+{
+"id": "os_abg",
+"t": "abg",
+"ty": "Đọc kết quả",
+"ti": "Đọc khí máu toan chuyển hóa",
+"min": 7,
+"door": "Em Vy, 19 tuổi, đái tháo đường týp 1, nôn và thở nhanh. Hãy đọc khí máu theo từng bước và trình bày chẩn đoán.",
+"info": "pH 7,12 · PaCO2 20 mmHg · HCO3 7 mmol/L · PaO2 102 mmHg (khí phòng) · Na 136 · Cl 100 · Glucose 26 mmol/L · Ceton máu 5,2 mmol/L.",
+"ck": [
+"Đánh giá oxy hóa trước: PaO2 bình thường",
+"!Bước 1: pH 7,12 là toan máu",
+"!Bước 2: HCO3 giảm, rối loạn nguyên phát là toan chuyển hóa",
+"!Bước 3: kiểm tra bù trừ bằng công thức Winter: PaCO2 dự kiến 1,5 × 7 + 8 ± 2 = 16,5 đến 20,5, bù trừ thích hợp",
+"Bước 4: tính khoảng trống anion 136 − (100 + 7) = 29, tăng",
+"Bước 5: tính delta ratio để tìm rối loạn phối hợp",
+"Kết luận toan chuyển hóa tăng khoảng trống anion do nhiễm toan ceton đái tháo đường",
+"Nêu xử trí: dịch, insulin truyền tĩnh mạch, theo dõi và bù kali"
+],
+"q": [
+{
+"c": "Vì sao phải kiểm tra kali trước khi bắt đầu insulin trong nhiễm toan ceton?",
+"o": [
+"Insulin kéo kali vào tế bào; nếu kali đã thấp có thể gây hạ kali nặng và loạn nhịp",
+"Vì insulin làm thận giữ lại kali quá mức, dễ gây tăng kali máu nguy hiểm ở người nhiễm toan ceton",
+"Vì kali làm mất tác dụng của insulin nên phải đợi kali máu giảm hết rồi mới truyền insulin",
+"Vì nồng độ kali máu quyết định lượng glucose cần truyền kèm với insulin trong giờ đầu"
+],
+"e": "Tổng lượng kali cơ thể thiếu dù kali máu có thể bình thường hoặc cao. Nếu K dưới 3,5 thì bù kali trước khi dùng insulin."
+},
+{
+"c": "pH 7,30, PaCO2 60, HCO3 29 ở người COPD đợt cấp. Diễn giải nào đúng?",
+"o": [
+"Toan hô hấp có bù trừ một phần bằng thận, gợi ý có thành phần mạn tính",
+"Toan chuyển hóa nguyên phát vì pH giảm kèm HCO3 tăng cao hơn bình thường",
+"Kiềm hô hấp mất bù do người bệnh thở nhanh, nông trong đợt cấp",
+"Khí máu bình thường vì HCO3 tăng đã bù trừ hoàn toàn cho PaCO2"
+],
+"e": "pH giảm kèm PaCO2 tăng là toan hô hấp. HCO3 tăng cho thấy thận đã giữ bicarbonate, tức là có quá trình kéo dài."
+}
+],
+"tip": "Nói đủ 5 bước theo thứ tự, kể cả khi đáp án đã rõ. Ở trạm này, giám khảo chấm cách bạn đi từng bước."
+},
+{
+"id": "os_gout",
+"t": "gout",
+"ty": "Tư vấn",
+"ti": "Điều trị cơn gout cấp an toàn",
+"min": 7,
+"door": "Ông Bình, 60 tuổi, sưng đau ngón chân cái phải từ đêm qua. Bệnh thận mạn (eGFR 35), đang dùng clarithromycin cho viêm phổi. Hãy trình bày lựa chọn điều trị và tư vấn.",
+"info": "Khớp bàn ngón chân cái sưng nóng đỏ. Nhiệt độ 37,6°C. Từng có 2 cơn tương tự. Đau dạ dày khi dùng ibuprofen trước đây.",
+"ck": [
+"Chào hỏi, khai thác cơn đau, tiền sử, thuốc đang dùng",
+"!Nêu cần loại trừ viêm khớp nhiễm khuẩn khi có sốt (chọc dịch khớp nếu nghi ngờ)",
+"!Tránh NSAID do bệnh thận mạn và tiền sử đau dạ dày",
+"!Tránh colchicine khi đang dùng clarithromycin (ức chế CYP3A4 và P-gp gây ngộ độc)",
+"Chọn corticosteroid uống ngắn ngày (hoặc tiêm nội khớp)",
+"Dặn tác dụng phụ steroid: tăng đường huyết, tăng huyết áp",
+"Chườm lạnh, nghỉ ngơi, kê cao chân",
+"Tư vấn lối sống: rượu bia, đồ uống nhiều đường fructose, giảm cân",
+"Nêu kế hoạch thuốc hạ acid uric sau cơn và theo dõi"
+],
+"q": [
+{
+"c": "Vì sao clarithromycin làm colchicine trở nên nguy hiểm?",
+"o": [
+"Clarithromycin ức chế CYP3A4 và P-glycoprotein, làm colchicine tích tụ gây độc tủy xương, cơ và thần kinh",
+"Clarithromycin gắn với colchicine tạo thành chất kết tủa không tan trong ống thận, gây sỏi và suy thận cấp",
+"Clarithromycin làm tăng acid uric máu đột ngột nên colchicine mất tác dụng và cơn gout nặng thêm",
+"Clarithromycin gây tiêu chảy kéo dài nên colchicine bị thải ra quá nhanh, không đủ nồng độ điều trị"
+],
+"e": "Colchicine có cửa sổ điều trị hẹp, chuyển hóa qua CYP3A4 và thải qua P-gp. Ức chế cả hai làm nồng độ tăng mạnh, có thể tử vong."
+},
+{
+"c": "Người bệnh viêm khớp dạng thấp dùng prednisolone 20 mg/ngày kéo dài, cần lưu ý dự phòng gì?",
+"o": [
+"Dự phòng viêm phổi do Pneumocystis bằng cotrimoxazole khi dùng liều cao kéo dài",
+"Dự phòng sốt rét bằng chloroquine cho mọi người dùng corticosteroid liều cao trên bốn tuần",
+"Không cần dự phòng gì vì prednisolone 20 mg là liều sinh lý",
+"Tiêm vắc xin sống giảm độc lực ngay để tăng miễn dịch"
+],
+"e": "Corticosteroid tương đương ≥20 mg prednisone trên 4 tuần (nhất là kèm thuốc ức chế miễn dịch khác) làm tăng nguy cơ PCP. Tránh vắc xin sống."
+}
+],
+"tip": "Trạm dược lý thường giấu một tương tác thuốc trong đề. Đọc kỹ danh sách thuốc đang dùng trước khi chọn điều trị."
+},
+{
+"id": "os_micro",
+"t": "micro",
+"ty": "Thủ thuật",
+"ti": "Lấy máu cấy đúng kỹ thuật",
+"min": 7,
+"door": "Ông Đức, 67 tuổi, sốt rét run, nghi nhiễm khuẩn huyết. Hãy thực hiện (trên mô hình) và trình bày quy trình lấy 2 bộ cấy máu.",
+"info": "Người bệnh có đường truyền ngoại vi ở tay trái đặt từ hôm qua. Chưa dùng kháng sinh.",
+"ck": [
+"Chào hỏi, giới thiệu, xác nhận danh tính, giải thích, xin đồng ý",
+"Rửa tay, chuẩn bị dụng cụ, kiểm tra hạn dùng chai cấy",
+"!Lấy máu trước khi dùng kháng sinh",
+"!Lấy từ tĩnh mạch ngoại vi mới, không lấy qua đường truyền đang dùng",
+"Sát khuẩn nắp chai cấy",
+"!Sát khuẩn da bằng chlorhexidine trong cồn, để khô, không sờ lại vị trí",
+"Lấy đủ thể tích mỗi chai (khoảng 8 đến 10 ml người lớn)",
+"Cho máu vào chai kỵ khí trước nếu dùng bơm kim tiêm",
+"!Bộ thứ hai lấy ở vị trí khác",
+"Ghi nhãn đầy đủ: tên, thời gian, vị trí lấy; gửi ngay",
+"Bỏ vật sắc nhọn đúng nơi quy định, rửa tay"
+],
+"q": [
+{
+"c": "Cấy máu mọc tụ cầu vàng (S. aureus) ở 1 trong 2 bộ. Cách hiểu đúng là gì?",
+"o": [
+"Luôn coi là nhiễm khuẩn huyết thật, cần điều trị và tìm ổ nhiễm như viêm nội tâm mạc",
+"Nhiễm bẩn từ da người bệnh vì chỉ mọc ở 1 trong 2 bộ, nên không cần dùng kháng sinh điều trị",
+"Cấy máu lại sau một tuần, nếu vẫn mọc tụ cầu vàng thì mới quyết định có điều trị hay không",
+"Chỉ điều trị khi người bệnh còn sốt sau ba ngày theo dõi, nếu hết sốt thì coi là nhiễm bẩn"
+],
+"e": "S. aureus trong máu hiếm khi là nhiễm bẩn. Cần kháng sinh, cấy máu lại và siêu âm tim tìm viêm nội tâm mạc."
+},
+{
+"c": "Vì sao thể tích máu mỗi chai cấy lại quan trọng?",
+"o": [
+"Mật độ vi khuẩn trong máu người lớn rất thấp, lấy ít máu làm giảm rõ khả năng phát hiện",
+"Vì máu quá ít làm chai cấy bị vỡ trong máy ủ",
+"Vì lấy nhiều máu giúp kháng sinh trong chai diệt vi khuẩn nhiễm bẩn",
+"Vì thể tích máu chỉ ảnh hưởng đến thời gian trả kết quả cấy, hoàn toàn không ảnh hưởng đến độ nhạy phát hiện"
+],
+"e": "Người lớn nhiễm khuẩn huyết thường dưới 1 vi khuẩn/ml máu. Độ nhạy tăng theo thể tích máu cấy."
+}
+],
+"tip": "Ba lỗi hay bị trừ điểm: lấy qua đường truyền cũ, sờ lại da sau sát khuẩn, và chỉ lấy một bộ."
+}
+];
+
 
 </script>
 <script>
@@ -583,6 +1373,7 @@ const QB=window.QB||[];
 const BY={};QB.forEach((q,i)=>{q.id=i;q.key=String(i);(BY[q.t]=BY[q.t]||[]).push(q)});
 const CH=window.CH||[];const CHBY={};const KQ={};QB.forEach(q=>KQ[q.key]=q);
 const STEPLBL=["Hiện tượng","Cơ chế (vì sao)","Hệ quả lâm sàng"];
+const OS=window.OS||[];OS.forEach(st=>{st.qs=st.q.map((x,j)=>{const q={t:st.t,c:x.c,o:x.o,e:x.e,key:"o:"+st.id+":"+j,osce:st};KQ[q.key]=q;return q})});
 CH.forEach(ch=>{(CHBY[ch.t]=CHBY[ch.t]||[]).push(ch);ch.qs=ch.s.map((st,j)=>{const q={t:ch.t,c:st.c,o:st.o,e:st.e,key:"c:"+ch.id+":"+j,chain:ch,step:j};KQ[q.key]=q;return q})});
 const STORY=[
 ["Chương 1 · Ngọn đèn đầu tiên","Sáng nay LiLa thắp ngọn đèn tri thức đầu tiên ở quảng trường Aesculia. Ánh sáng còn nhỏ, nhưng sương lãng quên đã lùi lại một bước.","Dưới ánh đèn hiện ra một dòng chữ khắc trên đá: “Người hiểu vì sao sẽ không bao giờ quên.” Ai đã khắc nó?"],
@@ -613,7 +1404,7 @@ const NOTES=["Mỗi ngọn đèn hôm nay là một lý do bạn sẽ còn nhớ
 // ================== SAVE ==================
 const KEY="lila_ccs_v1";
 let S;
-function blank(){return{stars:{},crys:0,curse:{},seen:{},snd:true,open:false,dq:{d:"",n:0},streak:{d:"",n:0},introSeen:{},bossWon:false,fire:null,freeze:1,mis:"",cal:{s:0,sOk:0,g:0,gOk:0},lib:{},chap:0,fireMsg:""}}
+function blank(){return{stars:{},crys:0,curse:{},seen:{},snd:true,open:false,dq:{d:"",n:0},streak:{d:"",n:0},introSeen:{},bossWon:false,fire:null,freeze:1,mis:"",cal:{s:0,sOk:0,g:0,gOk:0},lib:{},chap:0,fireMsg:"",osce:{},omin:8}}
 function load(){try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=blank()}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function today(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
@@ -723,6 +1514,7 @@ function calTxt(){const c=S.cal;if(c.s<5)return"";return`🎯 Khi chắc chắn 
 function renderTitle(){checkFire();const n=sealCount(),done=S.mis===today(),F=S.fire;
   let h=`<div class="fire">${F.n>0?"🔥":"🕯️"} <b>${F.n}</b> <span class="small">ngày</span> · ❄️ ${S.freeze}</div>`;
   h+=`<div class="center">${done?"✅ Đã thắp đèn hôm nay. Hẹn mai nhé!":"Hôm nay chưa thắp đèn. 5 phút là đủ."}</div>`;
+  const od=osceDue().length;h+=`<div class="center small" style="margin-top:4px">🩺 ${OS.filter(st=>S.osce[st.id]).length}/${OS.length} trạm OSCE đã luyện${od?` · <b style="color:var(--acc)">${od} trạm đến hạn</b>`:""}</div>`;
   h+=`<div class="center small" style="margin-top:4px">🔮 ${n}/17 phong ấn · 🗼 ${libCount()}/${CH.length} chuỗi · 📕 ${dueCurses().length} lời nguyền đến hạn · 💎 ${S.crys}</div>`;
   const ct=calTxt();if(ct)h+=`<div class="center small" style="margin-top:4px">${ct}</div>`;
   if(S.fireMsg)h+=`<div class="center small" style="margin-top:6px;color:var(--acc)">${esc(S.fireMsg)}</div>`;
@@ -731,7 +1523,7 @@ function renderTitle(){checkFire();const n=sealCount(),done=S.mis===today(),F=S.
   $("bStart").textContent=n?"🗺️ Bản đồ phong ấn":"🗺️ Bắt đầu hành trình"}
 function renderMap(){
   $("pSeals").textContent="🔮 "+sealCount()+"/17";$("pCrys").textContent="💎 "+S.crys;
-  const done=S.mis===today();$("dqTxt").textContent=done?"đã xong ✅":"chưa làm";$("dqBar").style.width=done?"100%":"0%";$("bDaily2").textContent=done?"Ôn thêm một nghi lễ":"Bắt đầu nghi lễ 5 phút";$("towerN").textContent=`(${libCount()}/${CH.length})`;$("pStreak").textContent="🔥 "+S.fire.n+" · ❄️ "+S.freeze;
+  const done=S.mis===today();$("dqTxt").textContent=done?"đã xong ✅":"chưa làm";$("dqBar").style.width=done?"100%":"0%";$("bDaily2").textContent=done?"Ôn thêm một nghi lễ":"Bắt đầu nghi lễ 5 phút";$("towerN").textContent=`(${libCount()}/${CH.length})`;$("osceN").textContent=`(${OS.filter(st=>S.osce[st.id]).length}/${OS.length}${osceDue().length?" · "+osceDue().length+" đến hạn":""})`;$("pStreak").textContent="🔥 "+S.fire.n+" · ❄️ "+S.freeze;
   const dc=dueCurses().length,tot=Object.keys(S.curse).length;$("curseN").textContent=tot?`(${dc}/${tot})`:"";
   $("bBoss").disabled=sealCount()<17&&!S.open;$("bBoss").textContent=S.bossWon?"🌕 Đêm Trăng (đã thắng)":"🌑 Đêm Trăng";
   $("chkOpen").checked=!!S.open;$("bSound").textContent="🔊 Âm thanh: "+(S.snd?"bật":"tắt");
@@ -757,7 +1549,7 @@ function updHud(){if(B.noDie){$("bossBar").style.width=Math.max(0,(1-B.answered/
 function askQ(){
   if(B.i>=B.qs.length){B.qs=B.qs.concat(shuffle(B.qs))} // recycle if needed
   const q=B.qs[B.i];B.cur=q;B.pick=null;const r=REALMS.find(x=>x.id===q.t);
-  const pre=q.chain?"🗼 "+q.chain.ti+" · Bước "+(q.step+1)+"/3: "+STEPLBL[q.step]:(B.mode==="realm"?"":r.ic+" "+r.tp);
+  const pre=q.chain?"🗼 "+q.chain.ti+" · Bước "+(q.step+1)+"/3: "+STEPLBL[q.step]:q.osce?"🩺 Giám khảo hỏi · "+q.osce.ti:(B.mode==="realm"?"":r.ic+" "+r.tp);
   $("qMeta").textContent=pre+(B.noDie?" · Câu "+(B.answered+1)+"/"+B.qs.length:(pre?" · ":"")+"Câu "+(B.answered+1)+" · cần "+(B.need-B.hit)+" đòn đúng nữa");
   $("qcase").textContent=q.c;
   const order=shuffle([0,1,2,3].slice(0,q.o.length));B.order=order;
@@ -785,7 +1577,7 @@ function answer(k,btn,sure){
     note=sure?"<div class='tag' style='color:var(--acc)'>🔥 Sai khi đang chắc chắn: đây là lúc trí nhớ sửa lỗi tốt nhất. Đọc kỹ lý do. Câu này sẽ quay lại sau 1, 3, 7 và 21 ngày.</div>":"<div class='tag'>📕 Câu này vào Sổ Lời Nguyền, quay lại sau 1, 3, 7 ngày.</div>"}
   if(q.chain&&q.step===2){const first=!S.lib[q.chain.id];S.lib[q.chain.id]=1;note+=`<div class="card" style="margin-top:8px;border-color:var(--acc)"><b>📜 ${first?"Thẻ bản chất mới":"Thẻ bản chất"}: ${esc(q.chain.ti)}</b><div style="margin-top:4px">${esc(q.chain.k)}</div></div>`}
   S.seen[ck]=(S.seen[ck]||0)+1;save();
-  $("expl").innerHTML=(ok?"<b style='color:var(--grn)'>Chính xác!</b> ":"<b style='color:var(--red)'>Chưa đúng.</b> Đáp án: <i>"+esc(q.o[0])+"</i><br>")+esc(q.e)+note+(q.t==="abg"||q.chain?"<div class='tag'>Soạn từ kiến thức chuẩn, không lấy từ slide.</div>":"");
+  $("expl").innerHTML=(ok?"<b style='color:var(--grn)'>Chính xác!</b> ":"<b style='color:var(--red)'>Chưa đúng.</b> Đáp án: <i>"+esc(q.o[0])+"</i><br>")+esc(q.e)+note+(q.t==="abg"||q.chain||q.osce?"<div class='tag'>Soạn từ kiến thức chuẩn, không lấy từ slide.</div>":"");
   $("expl").style.display="block";
   B.i++;updHud();
   const end=B.noDie?B.answered>=B.qs.length:(B.hit>=B.need||B.hearts<=0||(B.mode==="curse"&&B.answered>=B.qs.length));
@@ -824,8 +1616,9 @@ function finishCalm(){ST.bossDead=true;burst(186,100,"#ffd166",60);SFX.win();
     if(S.chap<STORY.length){const c=STORY[S.chap];S.chap++;lines.push("📖 "+c[0],c[1],c[2])}else lines.push("📖 "+NOTES[dayNum()%NOTES.length]);
     S.fireMsg=""}
   S.crys+=gain;save();
-  $("rStars").textContent=B.mode==="daily"?"☀️":"🗼";
-  $("rTitle").textContent=B.mode==="daily"?"Đã thắp đèn hôm nay!":"Đã leo xong một tầng tháp";
+  $("rStars").textContent=B.mode==="daily"?"☀️":B.mode==="osce"?"🩺":"🗼";
+  $("rTitle").textContent=B.mode==="daily"?"Đã thắp đèn hôm nay!":B.mode==="osce"?"Hoàn thành trạm OSCE":"Đã leo xong một tầng tháp";
+  if(B.mode==="osce"&&B.osceScore!=null)extra=` · bảng kiểm ${B.osceScore}%`+extra;
   $("rSub").textContent=`+${gain} 💎 · đúng ${B.hit}/${B.answered}`+extra+(B.mode==="daily"?` · 🔥 ${S.fire.n} ngày`:"");
   paintPortrait("cRes","happy");
   const w=B.wrong.filter((q,i,a)=>a.indexOf(q)===i);
@@ -833,7 +1626,59 @@ function finishCalm(){ST.bossDead=true;burst(186,100,"#ffd166",60);SFX.win();
   show("sResult");
   if(lines.length)setTimeout(()=>dialog(lines,"LiLa"),500);
   if(B.mode==="chain"){$("rAgain").style.display="block";$("rAgain").textContent="Chuỗi tiếp theo";$("rAgain").onclick=()=>{const c=nextChain();c?startChain(c):(renderTower(),show("sTower"))}}
+  else if(B.mode==="osce"){$("rAgain").style.display="block";$("rAgain").textContent="Về phòng thi OSCE";$("rAgain").onclick=()=>{renderOsce();show("sOsce")}}
   else $("rAgain").style.display="none"}
+// ================== OSCE ==================
+let OV=null,otmr=null;
+function fmt(t){t=Math.max(0,t);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")}
+function osceDue(){const d=dayNum();return OS.filter(st=>S.osce[st.id]&&S.osce[st.id].due<=d)}
+function renderOsce(){const d=dayNum(),done=OS.filter(st=>S.osce[st.id]).length;$("pOsce").textContent="🩺 "+done+"/"+OS.length;$("bOsceMin").textContent="⏱️ "+S.omin+" phút";
+  const L=$("osceList");L.innerHTML="";
+  const order=OS.slice().sort((a,b)=>{const ra=S.osce[a.id],rb=S.osce[b.id];const ka=ra?(ra.due<=d?0:2):1,kb=rb?(rb.due<=d?0:2):1;return ka-kb||OS.indexOf(a)-OS.indexOf(b)});
+  order.forEach(st=>{const r=S.osce[st.id],rm=REALMS.find(x=>x.id===st.t),b=document.createElement("button");b.className="stbtn";
+    const stt=r?(r.due<=d?`<span style="color:var(--acc)">⏰ đến hạn luyện lại</span> · lần trước ${r.last}%`:`✅ lần trước ${r.last}% · cao nhất ${r.best}% · luyện lại sau ${r.due-d} ngày`):"🆕 chưa luyện";
+    b.innerHTML=`<b>${rm.ic} ${esc(st.ti)}</b><span class="small">${esc(st.ty)} · ${stt}</span>`;b.onclick=()=>{SFX.tap();openStation(st)};L.appendChild(b)})}
+function stopTimer(){clearInterval(otmr);otmr=null}
+function openStation(st){stopTimer();OV={st,phase:"door",checks:st.ck.map(()=>false)};
+  $("pStType").textContent=st.ty;$("stTitle").textContent=st.ti;$("stDoor").textContent=st.door;$("stInfo").textContent=st.info||"";$("stInfo").style.display=st.info?"block":"none";
+  $("stCheck").innerHTML="";$("stScore").innerHTML="";$("stTimer").style.display="none";$("stTimer").className="timer";
+  $("stPhase").textContent="Đọc kỹ yêu cầu ở cửa trạm. Khi sẵn sàng, bắt đầu 1 phút đọc đề.";
+  $("stMain").style.display="block";$("stMain").textContent="Bắt đầu: 1 phút đọc đề";$("stMain").onclick=()=>{SFX.tap();readPhase()};
+  $("stAlt").style.display="block";$("stAlt").textContent="Bỏ qua đọc đề, vào trạm ngay";$("stAlt").onclick=()=>{SFX.tap();runPhase()};
+  show("sStation")}
+function tick(left,onEnd,warnAt){const el=$("stTimer");el.style.display="block";let t=left;el.textContent=fmt(t);stopTimer();
+  otmr=setInterval(()=>{t--;OV.left=t;el.textContent=fmt(t);
+    if(warnAt&&t===warnAt){el.classList.add("warn");tone(880,.25,"square",.07);setTimeout(()=>tone(880,.25,"square",.07),350);toast("Còn 1 phút")}
+    if(t<=0){stopTimer();onEnd()}},1000)}
+function readPhase(){OV.phase="read";$("stPhase").textContent="⏳ 1 phút đọc đề: nghĩ trước khung trình bày và các mục bắt buộc.";$("stAlt").style.display="none";
+  $("stMain").textContent="Vào trạm ngay";$("stMain").onclick=()=>{SFX.tap();runPhase()};tick(60,runPhase)}
+function runPhase(){OV.phase="run";OV.t0=Date.now();$("stTimer").className="timer";
+  $("stPhase").textContent="🎙️ Làm thành tiếng như đang có giám khảo. Có thể nhờ bạn đóng vai người bệnh theo phần gợi ý.";
+  tone(660,.15);setTimeout(()=>tone(990,.2),160);
+  $("stAlt").style.display="none";$("stMain").textContent="Xong trạm, tự chấm";$("stMain").onclick=()=>{SFX.tap();checkPhase(false)};
+  tick(S.omin*60,()=>checkPhase(true),60)}
+function checkPhase(timeUp){stopTimer();OV.phase="check";const used=OV.t0?Math.round((Date.now()-OV.t0)/1000):0;
+  if(timeUp){$("stTimer").className="timer over";$("stTimer").textContent="00:00";flash("#ff6b81");[0,300,600].forEach(x=>setTimeout(()=>tone(520,.3,"square",.08),x))}
+  $("stPhase").innerHTML=(timeUp?"<b style='color:var(--red)'>Hết giờ!</b> ":"Bạn dùng "+fmt(used)+". ")+"Chạm vào những mục bạn đã làm hoặc đã nói ra. Mục có ⭐ là mục bắt buộc.";
+  $("stDoor").style.display="none";$("stInfo").style.display="none";
+  const C=$("stCheck");C.innerHTML="";OV.st.ck.forEach((it,i)=>{const crit=it[0]==="!",b=document.createElement("button");b.className="ckit"+(crit?" crit":"");b.textContent=(crit?"⭐ ":"")+(crit?it.slice(1):it);b.onclick=()=>{OV.checks[i]=!OV.checks[i];b.classList.toggle("on",OV.checks[i]);tone(OV.checks[i]?990:440,.03,"square",.03)};C.appendChild(b)});
+  $("stMain").style.display="block";$("stMain").textContent="Chấm điểm";$("stMain").onclick=()=>{SFX.tap();scorePhase()};$("stAlt").style.display="none";
+  setTimeout(()=>window.scrollTo(0,0),30)}
+function scorePhase(){OV.phase="score";const st=OV.st,n=st.ck.length,got=OV.checks.filter(Boolean).length,pct=Math.round(got/n*100);
+  const miss=st.ck.map((it,i)=>[it,OV.checks[i]]).filter(x=>!x[1]),critMiss=miss.filter(x=>x[0][0]==="!");
+  const d=dayNum(),gap=critMiss.length||pct<70?1:pct<90?3:7,r=S.osce[st.id]||{best:0,n:0};
+  S.osce[st.id]={last:pct,best:Math.max(r.best,pct),n:r.n+1,due:d+gap};S.crys+=Math.round(pct/10);save();
+  $("stCheck").innerHTML="";
+  let h=`<div class="result">${pct>=90&&!critMiss.length?"🌟":pct>=70&&!critMiss.length?"👍":"📌"}</div><div class="center"><b>Bảng kiểm: ${got}/${n} mục (${pct}%)</b></div>`;
+  if(critMiss.length)h+=`<div class="card" style="border-color:var(--acc)"><b>⭐ Mục bắt buộc còn thiếu</b><div class="list">${critMiss.map(x=>`<div class="it">• ${esc(x[0].slice(1))}</div>`).join("")}</div></div>`;
+  const other=miss.filter(x=>x[0][0]!=="!");if(other.length)h+=`<div class="card"><b>Mục khác còn thiếu</b><div class="list">${other.map(x=>`<div class="it">• ${esc(x[0])}</div>`).join("")}</div></div>`;
+  h+=`<div class="card"><b>💡 Mẹo trạm này</b><div style="margin-top:4px">${esc(st.tip)}</div></div><div class="small center">Trạm này sẽ quay lại sau ${gap} ngày${critMiss.length?" vì còn thiếu mục bắt buộc":""}.</div>`;
+  $("stScore").innerHTML=h;$("stPhase").textContent="";$("stTimer").style.display="none";
+  $("stMain").textContent="Trả lời 2 câu hỏi của giám khảo";$("stMain").onclick=()=>{SFX.tap();startBattle({mode:"osce",noDie:true,osceScore:pct,realm:REALMS.find(x=>x.id===st.t),qs:st.qs.slice(),need:st.qs.length,title:"Trạm OSCE",boss:"Giám khảo",seed:777+OS.indexOf(st)})};
+  $("stAlt").style.display="block";$("stAlt").textContent="Làm lại trạm này";$("stAlt").onclick=()=>{SFX.tap();openStation(st)};
+  window.scrollTo(0,0)}
+$("bStBack").onclick=()=>{if(OV&&(OV.phase==="read"||OV.phase==="run")&&!confirm("Rời trạm? Lần luyện này sẽ không được tính."))return;stopTimer();renderOsce();show("sOsce")};
+$("bOsceMin").onclick=()=>{const a=[5,7,8,10],i=a.indexOf(S.omin);S.omin=a[(i+1)%a.length];save();renderOsce()};
 function nextChain(){return CH.find(c=>!S.lib[c.id]&&S.stars[c.t]>0)||CH.find(c=>!S.lib[c.id])||null}
 function startChain(ch){startBattle({mode:"chain",noDie:true,realm:REALMS.find(r=>r.id===ch.t),qs:ch.qs.slice(),need:3,title:"Tháp Bản Chất",boss:"Tầng "+(CH.indexOf(ch)+1),seed:4242+CH.indexOf(ch)})}
 function startDaily(){
@@ -856,7 +1701,7 @@ function renderLib(){$("pLib").textContent="📜 "+libCount()+"/"+CH.length;
   const got=CH.filter(c=>S.lib[c.id]);
   $("libCards").innerHTML=got.length?"<div class='card list lib'>"+got.map(c=>{const r=REALMS.find(x=>x.id===c.t);return`<div class="it"><b>${r.ic} ${esc(c.ti)}</b><div style="margin-top:4px">${esc(c.k)}</div></div>`}).join("")+"</div>":"<div class='card small'>Chưa có thẻ nào. Đi hết một chuỗi trong Tháp Bản Chất (hoặc trong nghi lễ hằng ngày) để nhận thẻ bản chất đầu tiên.</div>"}
 $("rMap").onclick=()=>{renderMap();show("sMap")};
-$("bFlee").onclick=()=>{if(confirm("Rút lui? Tiến độ trận này sẽ mất.")){if(B&&B.mode==="daily"){renderTitle();show("sTitle")}else if(B&&B.mode==="chain"){renderTower();show("sTower")}else{renderMap();show("sMap")}}};
+$("bFlee").onclick=()=>{if(confirm("Rút lui? Tiến độ trận này sẽ mất.")){if(B&&B.mode==="daily"){renderTitle();show("sTitle")}else if(B&&B.mode==="chain"){renderTower();show("sTower")}else if(B&&B.mode==="osce"){renderOsce();show("sOsce")}else{renderMap();show("sMap")}}};
 
 // curse review & final boss
 $("bCurse").onclick=()=>{const due=dueCurses();const all=Object.keys(S.curse);let ids=due.length?due:all;if(!ids.length){toast("Sổ Lời Nguyền đang trống");return}
@@ -872,6 +1717,8 @@ $("bStart").onclick=()=>{SFX.tap();renderMap();show("sMap");if(!S.introSeen._pro
 $("bHow").onclick=()=>show("sHow");
 $("bDaily").onclick=()=>{SFX.tap();startDaily()};$("bDaily2").onclick=()=>{SFX.tap();startDaily()};
 $("bTower").onclick=$("bTower2").onclick=()=>{SFX.tap();renderTower();show("sTower")};
+$("bOsce").onclick=$("bOsce2").onclick=()=>{SFX.tap();renderOsce();show("sOsce")};
+$("bOsceBack").onclick=()=>{renderTitle();show("sTitle")};
 $("bLib").onclick=()=>{SFX.tap();renderLib();show("sLib")};
 $("bTowerBack").onclick=$("bLibBack").onclick=()=>{renderTitle();show("sTitle")};$("bHowBack").onclick=()=>{renderTitle();show("sTitle")};
 $("bMapBack").onclick=()=>{renderTitle();show("sTitle")};
