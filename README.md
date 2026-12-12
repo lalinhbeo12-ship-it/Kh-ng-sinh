@@ -11,3 +11,7 @@ Trang riêng: `/may-tho/` — gợi ý cài đặt ban đầu, đánh giá lại
 ## LiLa: 19:15 — Cuộc Đua Giờ Vàng
 
 Trang riêng: `/lila-1915/` — game pixel nhập vai nhân – quả về đột quỵ: chặn mẹo dân gian, soi BE-FAST, gọi 115, luồng Code Stroke, ngưỡng huyết áp 185/110 trước tiêu sợi huyết, lấy huyết khối và ép tim. 5 mini-game, 6 kết cục, tua ngược điểm rẽ. Nội dung giáo dục cộng đồng, không thay thế tư vấn y khoa.
+
+## LiLa và Mười Bảy Phong Ấn — ôn thi CCS
+
+Trang riêng: `/lila-ccs/` — game pixel kể chuyện để ôn môn CCS: 17 vùng đất, 160 tình huống và 34 chuỗi câu hỏi "vì sao" (hiện tượng → cơ chế → hệ quả). Có nghi lễ 5 phút mỗi ngày, chuỗi lửa với băng giữ lửa, chấm độ chắc chắn, Sổ Lời Nguyền ôn lại theo lịch giãn cách. Bản Android: `/lila-ccs/LiLa-CCS-v1.2.apk`. Nội dung ôn tập cá nhân, không thay thế đánh giá lâm sàng.
