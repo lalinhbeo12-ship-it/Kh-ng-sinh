@@ -148,7 +148,10 @@ details.more[open]{padding-bottom:12px}
 <section class="view" id="v-cai-dat" aria-labelledby="t1">
   <div class="ph"><h2 id="t1">Bệnh nhân X</h2><span class="pill" id="sampleNote">Ca mẫu — thay số liệu thật</span><button type="button" class="newc" id="newCase">+ Ca mới</button></div>
   <div class="note warn" id="idWarn" hidden style="margin:0 0 10px"></div>
+  <div class="quest" id="questBar" role="group" aria-label="Tiến trình"><button type="button" data-q="1"><b>1</b>Hồ sơ</button><i></i><button type="button" data-q="2"><b>2</b>Duyệt máy</button><i></i><button type="button" data-q="3"><b>3</b>Gợi ý</button></div>
   <div class="grid1">
+   <div class="colL">
+    <div class="qh" id="q1"><span class="qn">1</span><span>Hồ sơ bệnh nhân X</span></div>
     <form class="card f" id="caseForm" autocomplete="off">
       <div class="grp">
         <div class="seg" role="group" aria-label="Giới"><button type="button" data-sex="M" aria-pressed="true">Nam</button><button type="button" data-sex="F" aria-pressed="false">Nữ</button></div>
@@ -190,9 +193,7 @@ details.more[open]{padding-bottom:12px}
       <div id="caseErr" role="alert"></div>
       <p class="sample">App không lưu tên hay mã bệnh nhân.</p>
     </form>
-
-    <div class="stick" id="panel1"></div>
-  </div>
+    <div class="qh" id="q2"><span class="qn">2</span><span>Duyệt cài đặt của bạn</span><em>LiLa chấm</em></div>
   <form class="card f mybox" id="myBox" autocomplete="off">
     <h3>Kiểm tra cài đặt của tôi</h3>
     <p class="sample" style="margin:4px 0 10px">Bạn đã cài máy cho bệnh nhân X? Nhập số đang cài: app đánh giá từng thông số có chấp nhận được không, rồi mới đề nghị tối ưu.</p>
@@ -222,6 +223,12 @@ details.more[open]{padding-bottom:12px}
     <button type="submit" class="btn" style="width:100%;margin-top:10px">Kiểm tra cài đặt</button>
     <div id="myRes" aria-live="polite"></div>
   </form>
+   </div>
+   <div class="colR stick">
+    <div class="qh" id="q3"><span class="qn">3</span><span>Gợi ý tối ưu của app</span></div>
+    <div id="panel1"></div>
+   </div>
+  </div>
 </section>
 
 <style>
@@ -554,11 +561,265 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
   <div class="cr-n">BSNT. Lã Hoàng Linh</div>
   <div class="cr-s">Chuyên ngành Hồi sức cấp cứu · VinUni</div>
   <div class="cr-p">Dự án cá nhân · cùng Claude (Anthropic)</div>
-  <div class="cr-v">Máy thở ED v1.5</div>
+  <div class="cr-v">Máy thở ED v1.6</div>
   <div class="cr-hit" id="crHit" hidden></div>
 <script>(function(){try{if(!/\.github\.io$/.test(location.hostname))return;var k='may-tho',s='hit_'+k,f=null;try{f=sessionStorage.getItem(s)}catch(e){}fetch('https://abacus.jasoncameron.dev/'+(f?'get':'hit')+'/edtools-lhl/'+k).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||typeof d.value!=='number')return;try{sessionStorage.setItem(s,'1')}catch(e){}var el=document.getElementById('crHit');if(!/[?&]tk\b/.test(location.search))return;el.textContent='Lượt truy cập: '+d.value.toLocaleString('vi-VN');el.hidden=false}).catch(function(){})}catch(e){}})();</script>
 </footer>
 </main>
+<style>/* ===== GAME SKIN · LiLa =====
+   Ý tưởng: giao diện game pixel 16-bit — khung vuông viền dày, bóng đổ khối, nhãn HUD chữ đơn cách;
+   LiLa (nhân vật pixel của tác giả) dẫn đường. Hiệu ứng nhẹ, chỉ khi có sự kiện; số liệu lâm sàng vẫn chữ lớn, rõ. */
+:root{--px:#0b0e22;--gold:#ffc531;--mint:#3fe0c5;--grid:rgba(255,255,255,.035);--hud:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+  --bg:#f3f0e6;--card:#fffdf6;--ink:#1d2142;--mute:#5d6386;--line:#cfc9e4;--soft:#ece8f7;--pri:#0a8a80;--pri2:#d4f1ec;--onpri:#ffffff;--red:#d42a46;--redbg:#fde6ea;--amb:#a35f00;--ambbg:#fff0cf;--ok:#0a8a80;--scr:#151a3a;--scr2:#1c2350;--grid:rgba(40,40,90,.05);--pxs:#1d2142;--sh:0 0 0 0 transparent}
+@media (prefers-color-scheme:dark){:root{--bg:#11152c;--card:#1a2045;--ink:#f1f3ff;--mute:#a7afd8;--line:#343e78;--soft:#232a57;--pri:#3fe0c5;--pri2:#173d4a;--onpri:#06231f;--red:#ff5c73;--redbg:#3d1528;--amb:#ffc531;--ambbg:#3a2e10;--ok:#3fe0c5;--scr:#0b0f24;--scr2:#141a3a;--grid:rgba(255,255,255,.035);--pxs:#05071a}}
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:16px 16px}
+.top{background:var(--bg);border-bottom:3px solid var(--pxs)}
+.brand{gap:8px}
+.brand .lav{width:40px;height:40px;flex:none;background:var(--scr);border:2px solid var(--pxs);box-shadow:3px 3px 0 var(--pxs);image-rendering:pixelated;display:block}
+.brand .bt{display:flex;flex-direction:column;line-height:1.05}
+.brand .bt b{font-family:var(--hud);font-size:17px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.brand .bt canvas{width:84px;height:12px;image-rendering:pixelated;margin-top:4px;display:block}
+.step0{border-radius:0;border:2px solid var(--pxs);box-shadow:3px 3px 0 var(--pxs);font-family:var(--hud);letter-spacing:.02em}
+.step0:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--pxs)}
+nav.tabs{border-top:3px solid var(--pxs)}
+nav.tabs a{font-family:var(--hud);font-size:11px;letter-spacing:.02em}
+nav.tabs a .ic{border-radius:0}
+nav.tabs a[aria-current=page] .ic{background:var(--pri);color:var(--onpri);box-shadow:2px 2px 0 var(--pxs)}
+@media(min-width:900px){nav.tabs a{border-radius:0;font-size:13px}nav.tabs a[aria-current=page]{background:var(--pri2);box-shadow:3px 3px 0 var(--pxs)}}
+main *,.mini,.mini *,nav.tabs *,.top *{border-radius:0!important}
+.card{border:2px solid var(--line);box-shadow:4px 4px 0 var(--pxs)}
+.vent{border-radius:0;border:2px solid #2b3570;box-shadow:4px 4px 0 var(--pxs)}
+.tile{border-radius:0}
+.btn{border-radius:0;border:2px solid var(--pxs);box-shadow:0 4px 0 var(--pxs);font-weight:750;transition:transform .05s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pxs)}
+.btn.ghost{background:var(--card);border-color:var(--line);box-shadow:0 4px 0 var(--line)}
+.seg{border-radius:0;border:2px solid var(--line);padding:2px}
+.seg button{border-radius:0;font-family:var(--hud);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--pri);color:var(--onpri);box-shadow:2px 2px 0 var(--pxs)}
+.ip input,.ip select,select,input[type=text]{border-radius:0!important}
+.pill{border-radius:0;font-family:var(--hud);font-size:12px;border:1.5px solid currentColor}
+.newc{border-radius:0;font-family:var(--hud);font-size:13px;box-shadow:2px 2px 0 var(--pxs)}
+.sec{font-family:var(--hud);letter-spacing:.08em;text-transform:uppercase;font-size:12px;color:var(--pri)}
+.sec::before{content:"";display:inline-block;width:8px;height:8px;background:var(--gold);margin-right:8px;box-shadow:2px 2px 0 var(--pxs);vertical-align:1px}
+.ph h2,.tt{font-family:var(--hud);letter-spacing:.02em}
+details.more>summary,.tsig>summary{font-family:var(--hud);font-size:14px}
+.mon,.tcd,.tbar,.qprog,.tsp button,.mpp,.wgo,.tback{border-radius:0!important}
+.wgo{box-shadow:2px 2px 0 var(--pxs)}
+.credit{border-top:3px dashed var(--line);padding-top:18px}
+/* Thanh nhiệm vụ của tab Cài đặt */
+.quest{display:flex;align-items:center;gap:6px;margin:4px 0 12px}
+.quest i{flex:1;height:3px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px);min-width:8px}
+.quest button{display:flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);color:var(--mute);font-family:var(--hud);font-size:13px;font-weight:700;padding:5px 9px 5px 5px;cursor:pointer;box-shadow:2px 2px 0 var(--pxs)}
+.quest button b{display:grid;place-items:center;width:20px;height:20px;background:var(--soft);color:var(--ink)}
+.quest button.done{border-color:var(--pri);color:var(--ink)}.quest button.done b{background:var(--pri);color:var(--onpri)}
+.quest button.now{border-color:var(--gold);color:var(--ink);animation:qpulse 1.6s steps(2) infinite}.quest button.now b{background:var(--gold);color:#1d2142}
+@keyframes qpulse{50%{box-shadow:2px 2px 0 var(--pxs),0 0 0 3px rgba(255,197,49,.35)}}
+.colL{display:grid;gap:10px;align-content:start}.colR{display:grid;gap:10px;align-content:start}
+.qh{display:flex;align-items:center;gap:10px;font-family:var(--hud);font-weight:800;font-size:15px;letter-spacing:.04em;text-transform:uppercase;margin:6px 2px 0}
+.qh .qn{display:grid;place-items:center;width:28px;height:28px;background:var(--gold);color:#1d2142;border:2px solid var(--pxs);box-shadow:2px 2px 0 var(--pxs);flex:none}
+.qh em{margin-left:auto;font-style:normal;font-size:11px;color:var(--pri);border:1.5px solid var(--pri);padding:1px 6px;letter-spacing:.06em}
+.mybox{margin-top:0;border-color:var(--gold)}
+.mybox h3{font-family:var(--hud)}
+@media(min-width:900px){.stick{position:static}.colR{position:sticky;top:120px}}
+/* LiLa hướng dẫn */
+.lguide{display:flex;align-items:flex-end;gap:10px;margin:6px 0 12px;position:relative;min-height:84px}
+.lguide .lsp{flex:none;width:70px;height:74px;position:relative}
+.lguide .lsp canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.lguide .lfx{position:absolute;left:-30px;top:-34px;width:150px;height:130px;pointer-events:none;image-rendering:pixelated}
+.lbub{position:relative;flex:1;background:var(--card);border:2px solid var(--line);box-shadow:4px 4px 0 var(--pxs);padding:10px 12px;font-size:14.5px;line-height:1.45;margin-bottom:10px;min-height:54px}
+.lbub::before{content:"";position:absolute;left:-10px;bottom:14px;width:10px;height:10px;background:var(--card);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:skewY(-35deg)}
+.lbub .lname{display:block;font-family:var(--hud);font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--pri);margin-bottom:2px}
+.lbub.ok{border-color:var(--pri)}.lbub.warn{border-color:var(--gold)}.lbub.red{border-color:var(--red)}
+.lbub .caret{display:inline-block;width:7px;height:13px;background:currentColor;vertical-align:-2px;margin-left:2px;animation:blinkc 1s steps(2) infinite}
+@keyframes blinkc{50%{opacity:0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Tim pixel cho kết luận duyệt máy */
+.hearts{display:inline-flex;gap:3px;margin-left:auto;flex:none}
+.hearts svg{width:20px;height:18px;shape-rendering:crispEdges}
+.myv{border-radius:0;border:2px solid currentColor;box-shadow:4px 4px 0 var(--pxs);align-items:center;animation:pop .32s steps(4)}
+.myv.ok{color:var(--pri)}.myv.warn{color:var(--amb)}.myv.red{color:var(--red)}
+.myv>div{color:var(--ink)}
+.myv .ic2{border-radius:0;box-shadow:2px 2px 0 var(--pxs)}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.03)}100%{transform:none}}
+.myi{animation:slidein .25s steps(3) both}
+@keyframes slidein{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.mynote,.twin,.qfb,.note{border-radius:0}
+.myopt td.to{font-family:var(--hud)}
+@media (prefers-reduced-motion:reduce){.quest button.now,.myv,.myi,.lbub .caret{animation:none!important}}
+.view.on{animation:viewin .28s steps(4)}
+@keyframes viewin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.vent .tile.chg{animation:chg 1.2s steps(2) 2}
+@keyframes chg{50%{outline:2px solid var(--gold);outline-offset:-2px}}
+@media (prefers-reduced-motion:reduce){.view.on,.vent .tile.chg{animation:none!important}}
+</style>
+<script>/* LiLa — nhân vật pixel của tác giả (BSNT. Lã Hoàng Linh), dẫn đường trong app.
+   Sprite theo bản thiết kế LiLa (20×17 đầu + 20×8 thân), vẽ bằng canvas, phóng to nearest-neighbour. */
+(function () {
+  'use strict';
+  const PAL = { 'o': '#3A2E4A', 'g': '#3A2E4A', 'e': '#3A2E4A', 'h': '#26212E', 'H': '#5E5274', 'x': '#4A4458', 's': '#FFDCC4', 'd': '#F2BFA3', 'p': '#FF9C9C', 'm': '#8E2F48', 'r': '#F07A86', 'w': '#FFFFFF', 'c': '#FFFFFF', 'C': '#D2DBEA', 't': '#2BA59E', 'q': '#1E7F7A', 'S': '#555B74', 'M': '#C9D2DE', 'B': '#3D7BD9', 'P': '#4A5070' };
+  const HEAD = ['..........ooo.......', '........oohhho......', '......oohhhhHho.....', '....oohhhhhHHhhho...', '...ohhhhhhHHhhhhho..', '..ohhhhhhhHhhhhhhho.', '.oxhhhhhhHhhhhhhhxo.', '.oxhssssssssssshhxo.', '.oxssssssssssssssxo.', '.osggggggssggggggso.', '.osgswesggggswesgso.', '.osgseesgssgseesgso.', '.osggggggssggggggso.', '.osppssssssssssppso.', '.ossssssmwwmsssssso.', '..odssssmrrmssssdo..', '...oddsssmmsssddo...'];
+  const BODY = ['....occtsssstcco....', '...occSttssttScco...', '...occSttqqttScco...', '...occMccttccBBco...', '...occcccccccccco...', '...occcccCCccccco...', '...occcccCCccccco...', '...oCCCCCCCCCCCCo...'];
+  const W = 32, H = 34;
+  const buf = document.createElement('canvas'); buf.width = W; buf.height = H;
+  const b = buf.getContext('2d');
+  const R = (col, x, y, w, h) => { b.fillStyle = col; b.fillRect(x, y, w, h); };
+
+  function sprite(expr, arm, bob) {
+    b.clearRect(0, 0, W, H);
+    const ox = 6, oy = 3 + (bob || 0);
+    const head = HEAD.map(r => r.split(''));
+    const set = (row, col, str) => { for (let i = 0; i < str.length; i++) head[row][col + i] = str[i]; };
+    if (expr === 'happy') { set(10, 4, 'ses'); set(10, 13, 'ses'); set(11, 4, 'ese'); set(11, 13, 'ese'); }
+    else if (expr === 'blink') { set(10, 4, 'sss'); set(10, 13, 'sss'); set(11, 4, 'eee'); set(11, 13, 'eee'); }
+    else if (expr === 'shock') { set(10, 4, 'wew'); set(10, 13, 'wew'); set(11, 4, 'wew'); set(11, 13, 'wew'); set(14, 7, 'ssmmss'); set(15, 7, 'smrrms'); set(16, 7, 'ssmmss'); }
+    else if (expr === 'skeptic') { set(10, 4, 'eee'); set(10, 13, 'wew'); set(11, 4, 'ses'); set(11, 13, 'ees'); set(14, 7, 'ssssss'); set(15, 7, 'ssmmms'); set(16, 7, 'ssssss'); }
+    else if (expr === 'gentle') { set(14, 7, 'ssssss'); set(15, 7, 'smmmms'); set(16, 7, 'ssssss'); }
+    const ly = oy + 25;
+    R(PAL.o, ox + 5, ly, 4, 3); R(PAL.o, ox + 11, ly, 4, 3); R(PAL.P, ox + 6, ly, 2, 2); R(PAL.P, ox + 12, ly, 2, 2);
+    R(PAL.h, ox + 4, ly + 2, 5, 2); R(PAL.h, ox + 11, ly + 2, 5, 2);
+    for (let r = 0; r < BODY.length; r++) for (let c = 0; c < BODY[r].length; c++) { const col = PAL[BODY[r][c]]; if (col) R(col, ox + c, oy + 17 + r, 1, 1); }
+    R('#3A2E4A', ox + 14, oy + 22, 3, 2); R('#2BA59E', ox + 15, oy + 22, 1, 1);
+    const ay = oy + 18;
+    const armL = () => { R(PAL.o, ox + 1, ay, 3, 6); R(PAL.c, ox + 2, ay + 1, 1, 3); R(PAL.s, ox + 2, ay + 4, 1, 1); };
+    const armR = () => { R(PAL.o, ox + 16, ay, 3, 6); R(PAL.c, ox + 17, ay + 1, 1, 3); R(PAL.s, ox + 17, ay + 4, 1, 1); };
+    if (arm === 'wave') { armL(); R(PAL.o, ox + 17, ay - 5, 3, 6); R(PAL.c, ox + 18, ay - 3, 1, 3); R(PAL.s, ox + 18, ay - 4, 1, 1); }
+    else if (arm === 'stop') { armL(); R(PAL.o, ox + 16, ay - 2, 4, 3); R('#3A2E4A', ox + 19, ay - 9, 7, 7); R('#FF6272', ox + 20, ay - 8, 5, 5); R('#FFFFFF', ox + 21, ay - 6, 3, 1); }
+    else { armL(); armR(); }
+    for (let r = 0; r < head.length; r++) for (let c = 0; c < head[r].length; c++) { const col = PAL[head[r][c]]; if (col) R(col, ox + c, oy + r, 1, 1); }
+    return buf;
+  }
+
+  const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+  /* Canvas sắc nét: kích thước theo bội số nguyên của pixel sprite */
+  function crisp(cv, cssW, srcW, srcH) {
+    const dpr = window.devicePixelRatio || 1;
+    const k = Math.max(1, Math.round(cssW * dpr / srcW));
+    cv.width = srcW * k; cv.height = srcH * k;
+    const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; return { x, k };
+  }
+
+  const views = []; // { cv, x, k, crop }
+  function addView(cv, cssW, crop) { const c = crop || [0, 0, W, H]; const { x, k } = crisp(cv, cssW, c[2], c[3]); const v = { cv, x, k, crop: c }; views.push(v); return v; }
+  let mood = 'smile', arm = 'down', tick = 0, blinkAt = 28, until = 0, lastKey = '';
+  function paint(force) {
+    const t = performance.now();
+    if (until && t > until) { mood = 'smile'; arm = 'down'; until = 0; }
+    const bob = reduce ? 0 : (tick % 10 < 5 ? 0 : 1);
+    const blink = !reduce && (mood === 'smile' || mood === 'gentle') && tick % blinkAt === 0;
+    const key = (blink ? 'blink' : mood) + arm + bob;
+    if (!force && key === lastKey) return; lastKey = key;
+    const src = sprite(blink ? 'blink' : mood, arm, bob);
+    views.forEach(v => { v.x.clearRect(0, 0, v.cv.width, v.cv.height); v.x.drawImage(src, v.crop[0], v.crop[1], v.crop[2], v.crop[3], 0, 0, v.crop[2] * v.k, v.crop[3] * v.k); });
+  }
+
+  /* Hạt pixel (sao, tim, chấm than, giọt mồ hôi) — chỉ khi có sự kiện */
+  let fx = null, parts = [], fxRaf = 0;
+  const SH = {
+    star: ['..y..', '.yyy.', 'yyyyy', '.yyy.', '..y..'],
+    heart: ['.r.r.', 'rrrrr', 'rrrrr', '.rrr.', '..r..'],
+    bang: ['a', 'a', 'a', '.', 'a'],
+    drop: ['.b.', 'bbb', 'bbb', '.b.']
+  };
+  const SC = { y: '#ffc531', r: '#ff5c73', a: '#ffc531', b: '#7fc8ff', t: '#3fe0c5' };
+  function burst(kind) {
+    if (!fx || reduce) return;
+    const cx = 75, cy = 70; parts = [];
+    const n = kind === 'ok' ? 12 : kind === 'warn' ? 3 : 6;
+    for (let i = 0; i < n; i++) {
+      const a = (Math.PI * 2 * i) / n + Math.random() * 0.4;
+      if (kind === 'ok') parts.push({ x: cx, y: cy - 20, vx: Math.cos(a) * 1.6, vy: Math.sin(a) * 1.6 - 1, life: 50, sh: i % 3 ? 'star' : 'heart', col: i % 2 ? null : 't' });
+      else if (kind === 'warn') parts.push({ x: cx + 28 + i * 8, y: cy - 46, vx: 0, vy: -0.3, life: 55, sh: 'bang' });
+      else parts.push({ x: cx + 22 + (i % 3) * 7, y: cy - 44 + Math.floor(i / 3) * 4, vx: 0.5 + Math.random() * 0.6, vy: -0.8, life: 45, sh: 'drop', g: 0.12 });
+    }
+    if (!fxRaf) fxRaf = requestAnimationFrame(fxFrame);
+  }
+  function fxFrame() {
+    fxRaf = 0; if (!fx) return;
+    const x = fx.getContext('2d'); x.clearRect(0, 0, fx.width, fx.height);
+    const k = fx.width / 150;
+    parts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += p.g || 0.03; p.life--;
+      if (p.life <= 0 || (p.life < 12 && p.life % 2)) return;
+      const m = SH[p.sh];
+      for (let r = 0; r < m.length; r++) for (let c = 0; c < m[r].length; c++) { const ch = m[r][c]; if (ch === '.') continue; x.fillStyle = SC[p.col && ch === 'y' ? p.col : ch]; x.fillRect(Math.round(p.x + c * 2) * k, Math.round(p.y + r * 2) * k, 2 * k, 2 * k); }
+    });
+    parts = parts.filter(p => p.life > 0);
+    if (parts.length) fxRaf = requestAnimationFrame(fxFrame); else x.clearRect(0, 0, fx.width, fx.height);
+  }
+
+  /* Bong bóng thoại kiểu game: gõ chữ nhanh, có bản đầy đủ cho trình đọc màn hình */
+  let bub = null, sr = null, typeT = 0;
+  function say(text, kind) {
+    if (!bub) return;
+    bub.className = 'lbub' + (kind ? ' ' + kind : '');
+    sr.textContent = text;
+    const out = bub.querySelector('.ltx');
+    clearInterval(typeT);
+    if (reduce) { out.textContent = text; return; }
+    let i = 0; out.textContent = '';
+    const step = Math.max(1, Math.ceil(text.length / 60));
+    typeT = setInterval(() => { i = Math.min(text.length, i + step); out.textContent = text.slice(0, i); if (i >= text.length) clearInterval(typeT); }, 16);
+  }
+  const MOOD = { ok: ['happy', 'wave'], warn: ['skeptic', 'down'], red: ['shock', 'stop'], calm: ['gentle', 'down'], hi: ['smile', 'wave'] };
+  function react(kind, text, ms) {
+    const m = MOOD[kind] || MOOD.calm; mood = m[0]; arm = m[1]; until = performance.now() + (ms || 2600); paint(true);
+    if (text) say(text, kind === 'calm' || kind === 'hi' ? '' : kind);
+    if (kind === 'ok' || kind === 'warn' || kind === 'red') burst(kind);
+  }
+
+  const TIPS = {
+    'cai-dat': 'Chào bạn! Nhập hồ sơ bệnh nhân X ở bước 1, rồi cho LiLa duyệt máy bạn đang cài ở bước 2. Gợi ý tối ưu của app nằm ở bước 3.',
+    'danh-gia': 'Sau 15–30 phút: nhập SpO2, khí máu, Pplat… LiLa chỉ ra nên chỉnh gì trước, tối đa 2 thay đổi mỗi trục.',
+    'bao-dong': 'Máy kêu? Nếu bệnh nhân xấu đi, bấm Bước 0 trước. Rồi chọn báo động để đi từng bước.',
+    'song': 'Luyện mắt đọc sóng: thư viện để học, Luyện tập để chơi thử thách lên trình expert!',
+    'nguon': 'Mỗi gợi ý đều có nguồn. Bấm vào để đọc bản gốc nhé.'
+  };
+  let lastRoute = '';
+  function route(v) { if (v === lastRoute) return; lastRoute = v; react(v === 'bao-dong' ? 'calm' : 'hi', TIPS[v] || '', 1800); }
+
+  function mount() {
+    const brand = document.querySelector('.brand');
+    if (brand && !brand.querySelector('.lav')) {
+      const old = brand.querySelector('svg'); if (old) old.remove();
+      const cv = document.createElement('canvas'); cv.className = 'lav'; cv.setAttribute('aria-hidden', 'true');
+      brand.insertBefore(cv, brand.firstChild); addView(cv, 36, [6, 1, 20, 20]);
+      const sp = brand.querySelector('span');
+      const wrap = document.createElement('span'); wrap.className = 'bt';
+      wrap.innerHTML = `<b>${sp ? sp.textContent : 'Máy thở ED'}</b><canvas aria-hidden="true"></canvas>`;
+      if (sp) sp.replaceWith(wrap); else brand.appendChild(wrap);
+      ecg(wrap.querySelector('canvas'));
+    }
+    const main = document.querySelector('main');
+    if (main && !document.getElementById('lilaGuide')) {
+      const g = document.createElement('div'); g.className = 'lguide'; g.id = 'lilaGuide';
+      g.innerHTML = `<div class="lsp"><canvas aria-hidden="true"></canvas><canvas class="lfx" aria-hidden="true"></canvas></div><div class="lbub"><span class="lname">LILA</span><span class="ltx" aria-hidden="true"></span><span class="sr" aria-live="polite"></span></div>`;
+      const firstSection = main.querySelector('section.view');
+      main.insertBefore(g, firstSection);
+      addView(g.querySelector('.lsp canvas'), 70, [0, 0, W, H]);
+      fx = g.querySelector('.lfx'); const d = window.devicePixelRatio || 1; fx.width = Math.round(150 * d); fx.height = Math.round(130 * d);
+      bub = g.querySelector('.lbub'); sr = g.querySelector('.sr');
+    }
+    paint(true);
+    setInterval(() => { if (document.hidden) return; tick++; if (tick % blinkAt === 0) blinkAt = 26 + Math.floor(Math.random() * 18); paint(); }, 130);
+  }
+  /* Dải ECG pixel nhỏ dưới tên app */
+  function ecg(cv) {
+    const w = 42, h = 6, d = crisp(cv, 84, w, h), x = d.x, k = d.k;
+    const beat = [0, 0, 0, 0, 0, 1, -2, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    let off = 0;
+    const draw = () => {
+      x.clearRect(0, 0, cv.width, cv.height);
+      for (let i = 0; i < w; i++) {
+        const v = beat[(i + off) % beat.length], y = 3 - v;
+        x.fillStyle = i > w - 4 ? '#ffc531' : '#3fe0c5';
+        x.fillRect(i * k, Math.max(0, Math.min(h - 1, y)) * k, k, k);
+      }
+    };
+    draw(); if (!reduce) setInterval(() => { if (document.hidden) return; off = (off + 1) % beat.length; draw(); }, 110);
+  }
+  window.LiLa = { mount, say, react, route, sprite, addView };
+})();
+</script>
 <button class="mini" id="mini" type="button" aria-label="Xem cài đặt gợi ý"></button>
 
 <style>
@@ -570,7 +831,7 @@ table.pt tr.here td{background:var(--ambbg);font-weight:700}
     <h2 id="dt">Trước khi dùng</h2>
     <p style="margin:0">App gợi ý cài đặt máy thở theo guideline và thử nghiệm đã trích dẫn. Đây là công cụ hỗ trợ quyết định và học tập, <b>không thay thế đánh giá lâm sàng</b>. Mọi con số cần bác sĩ kiểm tra lại trên bệnh nhân và trên máy.</p>
     <p style="margin:0;font-size:14px">Tác giả: <b>BSNT. Lã Hoàng Linh</b> · Chuyên ngành Hồi sức cấp cứu · VinUni</p>
-    <p style="margin:0;color:var(--mute);font-size:14px">Bản 1.5 — các quy tắc chưa được duyệt lâm sàng đầy đủ (xem tab Nguồn).</p>
+    <p style="margin:0;color:var(--mute);font-size:14px">Bản 1.6 — các quy tắc chưa được duyệt lâm sàng đầy đủ (xem tab Nguồn).</p>
     <button class="btn" id="discOk" type="button">Tôi hiểu</button>
   </div>
 </div>
@@ -2061,6 +2322,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const T = s => esc(vn(s));
 var myMode = 'VC', myLast = null;
 const num = v => { if (v === null || v === undefined) return null; const t = String(v).trim().replace(',', '.'); if (t === '') return null; const n = Number(t); return Number.isFinite(n) ? n : NaN; };
+try { window.LiLa && LiLa.mount(); } catch (e) { }
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const srcLinks = ids => (ids || []).map(id => { const s = E.SOURCES[id]; if (!s) return ''; return s.u ? `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t); }).filter(Boolean).join(' · ');
 
@@ -2075,6 +2337,7 @@ function route() {
   if (v === 'danh-gia') prepRe();
   if (v === 'bao-dong') syncM3();
   if (v === 'song') songShow(songLast());
+  if (window.LiLa) LiLa.route(v);
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 $('#go0').addEventListener('click', () => { location.hash = 'bao-dong'; $('#dopes').open = true; setTimeout(() => $('#step0').scrollIntoView({ block: 'start' }), 30); });
@@ -2157,7 +2420,7 @@ function render1() {
   if (!c.height) all.unshift({ k: 'height', msg: 'Cần chiều cao để tính cân nặng lý tưởng' });
   $('#caseErr').innerHTML = all.map(e => `<p class="err">${esc(e.msg)}</p>`).join('');
   $('#mini').innerHTML = '';
-  if (all.length) { $('#panel1').innerHTML = '<div class="vent"><p style="margin:0;color:#b9d3dd">Sửa các ô báo đỏ để xem gợi ý cài đặt.</p></div>'; caseNow = null; initNow = null; return; }
+  if (all.length) { $('#panel1').innerHTML = '<div class="vent"><p style="margin:0;color:#b9d3dd">Sửa các ô báo đỏ để xem gợi ý cài đặt.</p></div>'; caseNow = null; initNow = null; questUpd(); return; }
   saveCase();
   const r = E.initial(c);
   const sig = caseSig(c), ident = c.sex + '|' + c.height;
@@ -2196,7 +2459,12 @@ $('#newCase').addEventListener('click', newCase);
 /* ---------- Kiểm tra cài đặt của tôi ---------- */
 $('#myMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; myMode = b.dataset.m; document.querySelectorAll('#myMode button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); document.querySelectorAll('[data-my]').forEach(x => { x.hidden = x.dataset.my !== myMode; }); myClear(); });
 $('#myBox').addEventListener('input', () => myClear());
-function myClear() { if (myLast) { myLast = null; $('#myRes').innerHTML = '<p class="sample" style="margin-top:10px">Số liệu đã thay đổi — bấm Kiểm tra lại.</p>'; } }
+function questUpd() {
+  const st = [!!caseNow, !!myLast, !!initNow];
+  document.querySelectorAll('#questBar button').forEach((bq, i) => { bq.classList.toggle('done', st[i] && (i < 2 || st[1])); bq.classList.toggle('now', !st[i] || (i === 1 && !st[1]) ? (i === st.indexOf(false)) : false); });
+}
+$('#questBar').addEventListener('click', e => { const bq = e.target.closest('[data-q]'); if (!bq) return; const el = $('#q' + bq.dataset.q); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+function myClear() { setTimeout(questUpd, 0); if (myLast) { myLast = null; $('#myRes').innerHTML = '<p class="sample" style="margin-top:10px">Số liệu đã thay đổi — bấm Kiểm tra lại.</p>'; } }
 function myPh() {
   if (!initNow) return; const s = initNow.settings;
   const ph = (id, v) => { const el = $('#' + id); if (el) el.placeholder = 'app: ' + String(v).replace('.', ','); };
@@ -2226,7 +2494,8 @@ $('#myBox').addEventListener('submit', e => {
   const r = E.checkSettings(caseNow, u); myLast = { r, u };
   const V = { ok: ['✓', 'Chấp nhận được', 'Cài đặt phù hợp với bệnh nhân này.'], warn: ['!', 'Chấp nhận tạm — nên tối ưu', 'Không nguy hiểm ngay, nhưng có thông số chưa tối ưu.'], red: ['✕', 'Chưa chấp nhận — cần chỉnh', 'Có thông số có thể gây hại; chỉnh trước khi theo dõi tiếp.'] };
   const v = V[r.verdict], bd = { ok: '✓', warn: '!', red: '✕' };
-  let h = `<div class="myv ${r.verdict}"><span class="ic2">${v[0]}</span><div><b>${v[1]}</b><br>${v[2]} PBW ${String(Math.round(r.W * 10) / 10).replace('.', ',')} kg.</div></div>`;
+  const nH = { ok: 3, warn: 2, red: 1 }[r.verdict], heart = f => `<svg viewBox="0 0 10 9" aria-hidden="true"><path d="M1 0h3v1h2V0h3v1h1v4H9v1H8v1H7v1H6v1H4V8H3V7H2V6H1V5H0V1h1z" fill="${f ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${f ? 0 : 1}"/></svg>`;
+  let h = `<div class="myv ${r.verdict}"><span class="ic2">${v[0]}</span><div><b>${v[1]}</b><br>${v[2]} PBW ${String(Math.round(r.W * 10) / 10).replace('.', ',')} kg.</div><span class="hearts" role="img" aria-label="${nH}/3 tim">${[0, 1, 2].map(i => heart(i < nH)).join('')}</span></div>`;
   h += `<div class="sec" style="margin-top:6px">BƯỚC 1 · ĐÁNH GIÁ TỪNG THÔNG SỐ</div>`;
   const order = { red: 0, warn: 1, ok: 2 };
   h += r.items.slice().sort((a, b) => order[a.lvl] - order[b.lvl]).map(i => `<div class="myi ${i.lvl}"><span class="bd">${bd[i.lvl]}</span><div class="hd"><b>${esc(i.label)} ${esc(i.val)}</b><span>Đích: ${esc(i.tgt)}</span></div><div><p>${esc(i.text)}</p>${i.src && i.src.length ? `<small>${srcLinks(i.src)}</small>` : ''}</div></div>`).join('');
@@ -2241,6 +2510,8 @@ $('#myBox').addEventListener('submit', e => {
   if (myMode === 'VC') h += `<div class="myact">${r.changes.length ? '<button type="button" class="btn" data-use="opt">Áp dụng đề nghị → Đánh giá lại (Module 2)</button>' : ''}<button type="button" class="btn ghost" data-use="mine">Giữ cài đặt của tôi → Đánh giá lại (Module 2)</button></div>`;
   else h += '<p class="sample">Module 2 hiện đánh giá theo số của VC; nếu tiếp tục PC, nhập Vte làm Vt ở Module 2.</p>';
   $('#myRes').innerHTML = h;
+  questUpd();
+  if (window.LiLa) { const nr = r.items.filter(i => i.lvl === 'red').length, nw = r.items.filter(i => i.lvl === 'warn').length; LiLa.react(r.verdict, r.verdict === 'ok' ? 'Chuẩn rồi! Cài đặt chấp nhận được cho bệnh nhân này. Đo lại sau 15–30 phút nhé.' : r.verdict === 'warn' ? `Ổn tạm, nhưng còn ${nw} điểm nên tối ưu — xem bảng đề nghị bên dưới.` : `Khoan đã! ${nr} thông số có thể gây hại — chỉnh trước rồi mới theo dõi tiếp.`, 3200); }
 });
 $('#myRes').addEventListener('click', e => {
   const b = e.target.closest('[data-use]'); if (!b || !myLast || !caseNow) return;
@@ -2375,6 +2646,11 @@ function render2() {
       <button type="button" class="btn" id="apply" ${red || res.infeasible ? 'disabled' : ''}>Áp dụng và đo lại sau 15–30 phút</button>
     </div>` : `<div class="card" style="margin-top:16px"><button type="button" class="btn ghost" id="keep">Ghi vòng này, giữ nguyên cài đặt</button></div>`}`;
   const ack = $('#ack'); if (ack) ack.addEventListener('change', () => { $('#apply').disabled = !ack.checked || !!res.infeasible; });
+  if (window.LiLa) {
+    if (nR || res.conflict.length || res.data.length) LiLa.react('red', `Có ${nR || res.conflict.length || res.data.length} điểm đỏ — đọc phần cảnh báo trước khi đổi máy.`, 3000);
+    else if (res.changed.length) LiLa.react('warn', `LiLa đề nghị đổi ${res.changed.length} thông số (ô vàng). Áp dụng rồi đo lại sau 15–30 phút.`, 3000);
+    else LiLa.react('ok', res.missing.length ? 'Số đã nhập chưa cần đổi máy — nhưng còn thiếu dữ liệu, xem mục chưa đánh giá.' : 'Các số đo đều trong đích. Giữ nguyên và theo dõi tiếp!', 3000);
+  }
 }
 $('#panel2').addEventListener('click', e => {
   if (!lastRes) return;
@@ -2566,6 +2842,7 @@ function resetM3(msg) {
   $('#adetail').innerHTML = `<p class="empty" style="margin:0">${msg}</p>`;
 }
 function openAlarm(id) {
+  if (window.LiLa) LiLa.react('calm', 'Bình tĩnh nhé. Làm theo từng bước; bệnh nhân xấu đi thì tháo máy bóp bóng và đi DOPES trước.', 2400);
   if (LADDERS[id]) { LS = { id, path: [LADDERS[id].start], done: false, pk: null, pl: null, br: null, sig: m3sig() }; renderLadder(); }
   else { LS = null; $('#adetail').innerHTML = STATIC[id].html() + `<p class="sample" style="margin-top:12px">Nguồn: ${srcLinks(['hess', 'owens'])}</p>`; }
 }
