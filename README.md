@@ -15,3 +15,7 @@ Trang riêng: `/lila-1915/` — game pixel nhập vai nhân – quả về độ
 ## LiLa và Mười Bảy Phong Ấn — ôn thi CCS
 
 Trang riêng: `/lila-ccs/` — game pixel kể chuyện để ôn môn CCS (thi OSCE): 17 trạm OSCE có bấm giờ, bảng kiểm tự chấm và câu hỏi giám khảo; 17 vùng đất, 160 tình huống và 34 chuỗi câu hỏi "vì sao" (hiện tượng → cơ chế → hệ quả). Mỗi câu có ý cốt lõi và lý do từng đáp án sai. Có nghi lễ 5 phút mỗi ngày, chuỗi lửa với băng giữ lửa, chấm độ chắc chắn, Sổ Lời Nguyền ôn lại theo lịch giãn cách. Bản Android: `/lila-ccs/LiLa-CCS-v1.4.apk`. Nội dung ôn tập cá nhân, không thay thế đánh giá lâm sàng.
+
+## LiLa · Ca Trực Máy Thở
+
+Trang riêng: `/lila-may-tho/` — game mô phỏng máy thở: 8 bài học từng nút (phương trình chuyển động, Vt và cân nặng lý tưởng, RR và CO2, FiO2, PEEP, thời gian và bẫy khí, thở kiểm soát áp lực, báo động đỏ), 8 ca bệnh có cài đặt ban đầu sai để sửa (phổi lành, toan ceton, ARDS, hen ác tính, COPD, chấn thương sọ não, sốc nhiễm khuẩn, béo phì) và 6 tình huống báo động đỏ theo DOPES. Bản Android: `/lila-may-tho/LiLa-May-Tho-v1.0.apk`. Mô hình sinh lý đơn giản hóa để học, không dùng để quyết định lâm sàng.
