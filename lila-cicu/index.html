@@ -2051,11 +2051,11 @@ const JPPL={
   N:{n:'',r:'',c:'#7688A8'}
 };
 const JBEDS={
-  tu:{bed:'Giường 1',name:'Ông Tư, 68 tuổi',dx:'Nhồi máu cơ tim thành trước rộng · sốc tim',who:'thợ sửa xe đạp, có cô cháu gái tên Bông'},
-  hanh:{bed:'Giường 2',name:'Cô Hạnh, 52 tuổi',dx:'Sau nhồi máu cơ tim · theo dõi',who:'giáo viên dạy văn'},
-  bay:{bed:'Giường 3',name:'Chú Bảy, 60 tuổi',dx:'Đang trên đường từ phòng can thiệp',who:'chạy xe ôm'},
-  long:{bed:'Giường 4',name:'Anh Long, 41 tuổi',dx:'Vừa đặt máy tạo nhịp tạm thời',who:'kỹ sư cầu đường'},
-  nam:{bed:'Giường 5',name:'Bà Năm, 75 tuổi',dx:'Suy tim nặng · rung nhĩ',who:'bán xôi đầu ngõ 40 năm'}
+  tu:{bed:'Giường 1',name:'Ông Tư, 68 tuổi',dx:'Nhồi máu cơ tim thành trước rộng · sốc tim',who:'thợ sửa xe đạp, có cô cháu gái tên Bông',am:'Đã đặt stent · Impella · đang hồi dần'},
+  hanh:{bed:'Giường 2',name:'Cô Hạnh, 52 tuổi',dx:'Ngày 3 sau nhồi máu cơ tim · theo dõi',who:'giáo viên dạy văn',am:'Đã lên phòng mổ sửa van'},
+  bay:{bed:'Giường 3',name:'Chú Bảy, 60 tuổi',dx:'Đang trên đường từ phòng can thiệp',who:'chạy xe ôm',am:'Tạo nhịp hai buồng · HA ổn'},
+  long:{bed:'Giường 4',name:'Anh Long, 41 tuổi',dx:'Vừa đặt máy tạo nhịp tạm thời',who:'kỹ sư cầu đường',am:'Đã dẫn lưu màng ngoài tim'},
+  nam:{bed:'Giường 5',name:'Bà Năm, 75 tuổi',dx:'Suy tim nặng · nhịp xoang',who:'bán xôi đầu ngõ 40 năm',am:'Nhịp xoang · đã chống đông'}
 };
 /* hình tim cho từng tình huống: [ca bệnh, thông số, lớp phủ] */
 const JH={
@@ -2081,14 +2081,14 @@ const JCH=[
 /* ------------------------------------------------------------------ */
 {id:0,time:'19:00',ten:'Nhận ca',kn:'Tim là một cái bơm',bed:null,beats:[
  {t:'say',who:'N',x:'19:00. Đêm đầu tiên LiLa trực CICU. Đèn hành lang vàng vọt, monitor kêu tít tít như dàn đồng ca.'},
- {t:'say',who:'L',e:'doubt',x:'Năm giường, toàn sốc tim với hở van. Mình đọc sách rồi mà sao tim đập nhanh thế này.'},
+ {t:'say',who:'L',e:'doubt',x:'Năm giường, ca nào cũng nặng. Mình đọc sách rồi mà sao tim mình đập nhanh thế này.'},
  {t:'say',who:'M',x:'Bác sĩ mới hả? Chị là Mai, trực CICU mười lăm năm. Máy kêu là có chuyện, không phải nó hát cho em nghe đâu.'},
  {t:'ward'},
  {t:'say',who:'K',x:'Anh là Khoa, trưởng ca. Đêm nay anh còn phải chạy cấp cứu dưới khoa, nên em giữ tầng này nhé.'},
  {t:'say',who:'K',x:'Anh chỉ dặn một câu: gặp gì cũng hỏi "bản chất là gì?". Thuốc thay đổi, bản chất thì không.'},
  {t:'say',who:'L',e:'smile',x:'Vậy bản chất của tim là gì ạ?'},
  {t:'say',who:'K',x:'Một cái bơm. Mỗi nhát bơm ra một ít máu, nhân với số nhát mỗi phút là ra cung lượng.'},
- {t:'ess',x:'Cung lượng tim (CO) = máu mỗi nhát (SV) × số nhát mỗi phút (nhịp). Mọi thuốc ở CICU đều chỉ đang vặn một trong hai thừa số này.'},
+ {t:'ess',x:'Cung lượng tim (CO) = máu mỗi nhát (SV) × số nhát mỗi phút (nhịp). Thuốc ở CICU hoặc vặn một trong hai thừa số này, hoặc vặn sức cản mạch máu.'},
  {t:'pick',q:'SV 50 mL, nhịp 80/phút. Cung lượng khoảng bao nhiêu?',o:['0,4 L/phút','4 L/phút','40 L/phút'],a:1,why:'50 mL × 80 = 4.000 mL, tức 4 L mỗi phút. Không cần nhớ số, chỉ cần nhớ phép nhân.'},
  {t:'say',who:'K',x:'SV lại do ba thứ quyết định: máu đổ về bao nhiêu, cơ tim bóp mạnh cỡ nào, và phía trước cản bao nhiêu.'},
  {t:'ess',x:'Ba núm vặn của SV: tiền tải (đổ đầy), co bóp (sức siết), hậu tải (sức cản phía trước). Đêm nay em sẽ gặp từng núm một.'},
@@ -2098,10 +2098,11 @@ const JCH=[
 ]},
 /* ------------------------------------------------------------------ */
 {id:1,time:'19:40',ten:'Cánh cửa',kn:'Hậu tải',bed:'tu',beats:[
- {t:'mon',h:'tu',v:{hr:96,bp:'82/52',map:62,spo2:94,cvp:14,lac:4.1},x:'Ông Tư, 68 tuổi, thợ sửa xe đạp. Nhồi máu thành trước rộng, đang chạy noradrenalin.'},
+ {t:'mon',h:'tu',v:{hr:96,bp:'82/52',map:62,spo2:94,cvp:14,lac:4.1},x:'Ông Tư, 68 tuổi, thợ sửa xe đạp, nhồi máu thành trước rộng. Phòng can thiệp đang bận một ca khác, ông chạy noradrenalin chờ đến lượt.'},
  {t:'say',who:'M',x:'MAP 62, tay chân lạnh, nước tiểu hai tiếng được 30 mL. Bác sĩ có muốn tăng noradrenalin không?'},
  {t:'say',who:'L',e:'doubt',x:'Tăng thì huyết áp đẹp ngay... nhưng anh Khoa bảo phải hỏi bản chất trước đã.'},
- {t:'say',who:'L',e:'smile',x:'Noradrenalin co mạch. Co mạch là làm cánh cửa phía trước tim nặng thêm. Thử xem cửa nặng thì tim khỏe ra sao đã.'},
+ {t:'say',who:'L',e:'smile',x:'Noradrenalin co mạch, tức là làm cánh cửa phía trước tim nặng thêm.'},
+ {t:'say',who:'L',e:'smile',x:'Thử xem cửa nặng thì một trái tim khỏe xoay xở ra sao đã.'},
  {t:'lab',m:0,ph:'meta',need:3,x:'Kéo cần gạt: cánh cửa càng nặng, xem tim khỏe bơm ra mỗi nhát thế nào.'},
  {t:'ess',x:'Cửa càng nặng (SVR cao), tim phải tốn sức mở cửa nên tống ra ít máu hơn (SV giảm), máu tồn trong thất nhiều hơn.'},
  {t:'say',who:'L',e:'gentle',x:'Tim khỏe còn gồng được. Còn tim ông Tư thì yếu sẵn rồi.'},
@@ -2113,14 +2114,14 @@ const JCH=[
    {x:'Giữ noradrenalin vừa đủ MAP khoảng 65, thêm thuốc tăng co bóp, đánh giá lại tưới máu.',ok:1,h:'tuDob',v:{hr:102,bp:'92/58',map:68,lac:3.6},r:'MAP 68, chi ấm dần, lactate bắt đầu giảm. Chị Mai gật đầu một cái rất nhẹ.',k:'Đúng hướng: không đuổi theo con số MAP, mà giúp tim bơm và giữ áp lực vừa đủ.'},
    {x:'Ngưng noradrenalin vì sợ hậu tải.',ok:0,h:'tu',v:{hr:112,bp:'64/40',map:46,lac:4.8},r:'MAP tụt còn 46. Mạch vành của ông Tư cũng cần áp lực để được tưới máu.',k:'Hậu tải thấp quá cũng nguy hiểm: không đủ áp lực thì tim và não thiếu máu.'}]},
  {t:'say',who:'M',x:'Được đó. Bác sĩ mới mà không vội vặn thuốc là chị quý rồi.'},
- {t:'say',who:'B',n:'Bông (cháu ông Tư)',x:'Bác sĩ ơi, ông cháu có sao không? Ông hứa mai sửa xe đạp cho cháu.'},
- {t:'say',who:'L',e:'gentle',x:'Bác sĩ đang giúp tim ông bơm đỡ mệt hơn. Em ngồi đây với ông nhé.'},
+ {t:'say',who:'B',n:'Bông (cháu ông Tư, ở phòng chờ)',x:'Bác sĩ ơi, ông cháu có sao không? Ông hứa mai sửa xe đạp cho cháu.'},
+ {t:'say',who:'L',e:'gentle',x:'Các bác sĩ đang giúp tim ông bơm đỡ mệt hơn. Em ngủ một chút, có gì chị Mai gọi em.'},
  {t:'end',hook:'22:10. Chị Mai gọi gấp: ông Tư ho, thở rít, SpO₂ tụt xuống 88%.'}
 ]},
 /* ------------------------------------------------------------------ */
 {id:2,time:'22:10',ten:'Quả bóng',kn:'Tiền tải',bed:'tu',beats:[
  {t:'mon',h:'tuWet',v:{hr:108,bp:'96/60',map:70,spo2:88,cvp:18,lac:3.4},x:'Ông Tư ngồi bật dậy, thở nhanh, nghe phổi ran ẩm hai đáy.'},
- {t:'say',who:'B',n:'Bông (cháu ông Tư)',x:'Ông cháu mệt quá, sao không truyền thêm nước cho ông khỏe lại ạ?'},
+ {t:'say',who:'B',n:'Bông (gọi vào máy chị Mai)',x:'Ông cháu mệt quá, sao không truyền thêm nước cho ông khỏe lại ạ?'},
  {t:'say',who:'L',e:'doubt',x:'Câu này hay. Truyền dịch là bơm thêm nước vào quả bóng tim.'},
  {t:'lab',m:1,ph:'meta',need:3,x:'Kéo cần gạt: bơm nước vào quả bóng, xem nó căng ra và áp lực trong bóng thay đổi ra sao.'},
  {t:'ess',x:'Tiền tải là độ căng của tim trước khi bóp. Bóng càng căng, áp lực bên trong (PCWP) càng cao.'},
@@ -2133,7 +2134,7 @@ const JCH=[
  {t:'pick',q:'PCWP của ông Tư đang 30. Thêm 500 mL dịch, điều gì xảy ra trước tiên?',o:['Cung lượng tăng mạnh','Phổi ướt thêm, oxy tụt','Huyết áp tăng gấp đôi'],a:1,why:'Bóng đã căng thì thêm nước chỉ làm áp lực vọt lên. Áp lực ấy dồn thẳng lên phổi.'},
  {t:'dec',q:'SpO₂ 88%, phổi ran, PCWP cao, HA tâm thu 96. Bác sĩ làm gì?',o:[
    {x:'Truyền nhanh 500 mL vì bệnh nhân "mệt".',ok:0,h:'tuWet',v:{hr:118,bp:'90/58',map:66,spo2:82,cvp:22,lac:3.9},r:'SpO₂ rơi xuống 82%. Ông Tư vật vã, chị Mai đẩy xe đặt nội khí quản lại gần.',k:'Tim suy ở nhánh phẳng: dịch không thành cung lượng mà thành nước trong phổi.'},
-   {x:'Nâng đầu giường, hỗ trợ oxy, lợi tiểu tĩnh mạch; cân nhắc thuốc giãn tĩnh mạch nếu huyết áp cho phép.',ok:1,h:'tuDry',v:{hr:100,bp:'94/60',map:70,spo2:94,cvp:15,lac:3.2},r:'Một tiếng sau ông Tư đi tiểu được, SpO₂ 94%. Bông thở phào cùng ông.',k:'Rút bớt nước khỏi quả bóng: áp lực giảm, phổi khô dần mà cung lượng gần như giữ nguyên.'},
+   {x:'Nâng đầu giường, hỗ trợ oxy (cân nhắc thở không xâm lấn), lợi tiểu tĩnh mạch; tránh nitrat vì ông đang sốc, phải dùng vận mạch.',ok:1,h:'tuDry',v:{hr:100,bp:'94/60',map:70,spo2:94,cvp:15,lac:3.2},r:'Một tiếng sau ông Tư đi tiểu được, SpO₂ 94%. Chị Mai nhắn cho Bông: "Ông đỡ rồi."',k:'Rút bớt nước khỏi quả bóng: áp lực giảm, phổi khô dần mà cung lượng gần như giữ nguyên.'},
    {x:'Chờ đến sáng hỏi ý kiến anh Khoa.',ok:0,h:'tuWet',v:{hr:122,bp:'88/56',map:64,spo2:84,cvp:20,lac:4.2},r:'Hai tiếng chờ, phù phổi nặng thêm. Phổi ướt không tự khô.',k:'Phù phổi cấp cần xử trí ngay tại giường; báo trưởng ca nhưng không đứng chờ.'}]},
  {t:'say',who:'L',e:'happy',x:'Vậy là không phải mệt thì cho nước. Phải hỏi tim đang ở đoạn nào trên đường cong đã.'},
  {t:'say',who:'M',x:'Câu đó ghi vào sổ tay đi bác sĩ. Đêm nay còn dùng nhiều.'},
@@ -2147,18 +2148,20 @@ const JCH=[
  {t:'ess',x:'Co bóp mạnh hơn thì tống được nhiều máu hơn (SV tăng). Nhưng cơ bóp mạnh thì đốt nhiều oxy hơn.'},
  {t:'lab',m:2,ph:'real',need:3,x:'Tim ông Tư: thử tăng sức bóp và để ý đồng hồ "tiền điện" cơ tim.'},
  {t:'ess',x:'Thuốc tăng co bóp là đi vay oxy của chính cơ tim. Tim đang thiếu máu thì chỉ nên vay vừa đủ.'},
- {t:'pick',q:'Tăng dobutamin lên mức cao ở tim đang thiếu máu. Rủi ro rõ nhất là gì?',o:['Phù phổi','Loạn nhịp và thiếu máu cơ tim nặng thêm','Hạ đường huyết'],a:1,why:'Nhịp nhanh và nhu cầu oxy tăng trong khi mạch vành đang hẹp. Cơ tim thiếu oxy thì dễ loạn nhịp.'},
+ {t:'pick',q:'Tăng dobutamin lên mức cao ở tim đang thiếu máu. Rủi ro rõ nhất là gì?',o:['Phù phổi','Loạn nhịp và thiếu máu cơ tim nặng thêm','Hạ đường huyết'],a:1,why:'Nhịp nhanh và nhu cầu oxy tăng trong khi mạch vành đang tắc, nên cơ tim dễ loạn nhịp. Dobutamin còn có thể giãn mạch (β2) làm tụt HA.'},
  {t:'dec',q:'Đã có dobutamin liều thấp, chi vẫn lạnh. Bước tiếp?',o:[
    {x:'Tăng dobutamin lên tối đa luôn cho nhanh.',ok:0,h:'tuDob',v:{hr:128,bp:'94/56',map:68,spo2:94,lac:3.5},r:'Monitor hiện chuỗi ngoại tâm thu thất liên tiếp. Chị Mai đã cầm sẵn bàn sốc điện.',k:'Vay oxy quá tay: cơ tim thiếu máu sinh loạn nhịp.'},
    {x:'Tăng từng bậc nhỏ, đánh giá lại tưới máu (chi, nước tiểu, lactate) sau mỗi bậc.',ok:1,h:'tuDob',v:{hr:106,bp:'94/60',map:71,spo2:95,lac:2.9},r:'Lactate 2,9 và đang giảm. Nhịp tim tăng nhẹ, chưa có loạn nhịp.',k:'Đúng: tăng co bóp từng bước, lấy tưới máu làm thước đo chứ không phải con số trên máy.'}]},
  {t:'say',who:'K',x:'(nhắn tin) Giường 1 thế nào rồi em?'},
  {t:'say',who:'L',e:'happy',x:'Ba núm vặn đã chỉnh xong ạ: bớt nước, cửa vừa đủ, bắp tay tăng từng bậc.'},
- {t:'say',who:'K',x:'Tốt. Nhưng nhớ: thuốc chỉ mua thời gian. Mạch vành tắc mới là gốc.'},
- {t:'end',hook:'00:20. Monitor giường 5 hú dài: nhịp 152, không đều. Bà Năm bán xôi kêu khó thở.'}
+ {t:'say',who:'K',x:'Tốt. Nhưng thuốc chỉ mua thời gian thôi.'},
+ {t:'pick',q:'Sốc tim do nhồi máu cấp: điều trị nào đã được chứng minh giảm tử vong rõ nhất?',o:['Dobutamin liều cao','Tái thông mạch vành thủ phạm sớm','VA-ECMO thường quy cho mọi ca'],a:1,why:'Mạch tắc thì cơ tim còn chết thêm. Mở lại mạch thủ phạm là điều trị gốc; thuốc và máy chỉ là cầu nối.'},
+ {t:'say',who:'K',x:'Phòng can thiệp vừa trống. Đẩy ông Tư xuống ngay, anh xuống làm cùng ê-kíp.'},
+ {t:'end',hook:'Xe đẩy ông Tư vừa khuất cửa thang máy. 00:20, monitor giường 5 hú dài: nhịp 152, không đều.'}
 ]},
 /* ------------------------------------------------------------------ */
 {id:4,time:'00:20',ten:'Đồng hồ',kn:'Nhịp tim',bed:'nam',beats:[
- {t:'mon',h:'nam',v:{hr:152,bp:'78/50',map:58,spo2:90,cvp:16,lac:3.8},x:'Bà Năm, 75 tuổi, suy tim nặng. Điện tim: rung nhĩ đáp ứng thất nhanh 152/phút.'},
+ {t:'mon',h:'nam',v:{hr:152,bp:'78/50',map:58,spo2:90,cvp:16,lac:3.8},x:'Bà Năm, 75 tuổi, suy tim nặng, chiều nay còn nhịp xoang. Điện tim: rung nhĩ mới khởi phát, thất đáp ứng 152/phút.'},
  {t:'say',who:'B',n:'Bà Năm',x:'Tim bà đập như trống trường. Bác sĩ cho bà viên gì cho nó chậm lại đi.'},
  {t:'say',who:'L',e:'doubt',x:'Nhịp nhanh thì cung lượng phải cao chứ nhỉ? Sao huyết áp lại tụt?'},
  {t:'lab',m:4,ph:'meta',need:3,x:'Kéo cần gạt: tăng tốc đồng hồ, xem cung lượng và tiền điện cơ tim.'},
@@ -2168,16 +2171,16 @@ const JCH=[
  {t:'pick',q:'Vì sao ở bà Năm, nhịp 150 lại làm cung lượng giảm?',o:['Tim bóp yếu đi vì mệt','Không đủ thời gian đổ đầy, mất co nhĩ nên SV tụt mạnh','Mạch máu giãn ra'],a:1,why:'CO = SV × nhịp. Nhịp tăng mà SV tụt còn mạnh hơn thì tích số giảm.'},
  {t:'dec',q:'Rung nhĩ nhanh, HA 78/50, phổi ran, có dấu hiệu sốc. Bác sĩ làm gì?',o:[
    {x:'Tiêm chẹn beta tĩnh mạch để kéo nhịp xuống.',ok:0,h:'nam',v:{hr:118,bp:'62/38',map:46,spo2:88,lac:4.6},r:'Nhịp chậm hơn, nhưng HA rơi xuống 62/38. Chẹn beta lấy mất sức bóp vốn đã yếu.',k:'Trong suy tim mất bù và sốc, chẹn beta thường bị tránh vì làm huyết động xấu thêm.'},
-   {x:'Huyết động không ổn do rung nhĩ: sốc điện đồng bộ; cân nhắc amiodarone; tìm yếu tố khởi phát (kali, magiê, thiếu máu, nhiễm trùng).',ok:1,h:'namOk',v:{hr:88,bp:'100/62',map:75,spo2:95,lac:2.6},r:'Một cú sốc đồng bộ, nhịp xoang 88. Bà Năm thở chậm lại và hỏi luôn mấy giờ rồi để còn đồ xôi.',k:'Đúng: rung nhĩ gây mất ổn định huyết động thì chuyển nhịp bằng điện; ở suy tim mất bù, amiodarone thường được ưu tiên hơn chẹn beta. [Cần bác sĩ xác nhận theo phác đồ khoa]'},
-   {x:'Truyền nhanh 1 lít dịch cho nhịp tự chậm lại.',ok:0,h:'nam',v:{hr:150,bp:'80/50',map:60,spo2:84,cvp:22,lac:4.2},r:'Nhịp không chậm lại, SpO₂ lại tụt. Tim suy không cần thêm nước.',k:'Nhịp nhanh ở đây là nguyên nhân chứ không phải phản ứng bù trừ do thiếu dịch.'}]},
- {t:'say',who:'M',x:'Nhớ kê thêm chống đông sau chuyển nhịp nha bác sĩ. Chị hay thấy mấy em mới quên.'},
- {t:'say',who:'L',e:'happy',x:'Ghi chú: nhịp nhanh không phải lúc nào cũng tốt. Phải đủ thời gian cho tim đổ đầy.'},
+   {x:'Huyết động không ổn do rung nhĩ mới: an thần nhẹ rồi sốc điện đồng bộ; cân nhắc amiodarone (hoặc digoxin); tìm yếu tố khởi phát (kali, magiê, thiếu máu, nhiễm trùng).',ok:1,h:'namOk',v:{hr:88,bp:'100/62',map:75,spo2:95,lac:2.6},r:'Một cú sốc đồng bộ, nhịp xoang 88. Bà Năm thở chậm lại và hỏi luôn mấy giờ rồi để còn đồ xôi.',k:'Đúng: rung nhĩ làm sập huyết động thì chuyển nhịp bằng điện. Ở suy tim mất bù, amiodarone thường được ưu tiên hơn chẹn beta. [Cần bác sĩ xác nhận theo phác đồ khoa]'},
+   {x:'Truyền nhanh 1 lít dịch cho nhịp tự chậm lại.',ok:0,h:'nam',v:{hr:150,bp:'80/50',map:60,spo2:84,cvp:22,lac:4.2},r:'Nhịp không chậm lại, SpO₂ lại tụt. Tim suy không cần thêm nước.',k:'Ở bà Năm, nhịp nhanh nhiều khả năng là nguyên nhân, không phải phản ứng bù do thiếu dịch.'}]},
+ {t:'say',who:'M',x:'Chống đông càng sớm càng tốt, nhưng đừng để nó làm chậm cú sốc điện nha bác sĩ. Sau đó còn duy trì nhiều tuần.'},
+ {t:'say',who:'L',e:'happy',x:'Ghi sổ tay: nhịp nhanh không phải lúc nào cũng tốt. Tim cần đủ thời gian để đổ đầy.'},
  {t:'end',hook:'01:15. Cô Hạnh giường 2 đột ngột ngồi bật dậy, thở hổn hển. Nghe tim có tiếng thổi mới mà chiều nay chưa có.'}
 ]},
 /* ------------------------------------------------------------------ */
 {id:5,time:'01:15',ten:'Van tim hở',kn:'Hở hai lá cấp',bed:'hanh',beats:[
- {t:'mon',h:'hanh',v:{hr:112,bp:'88/56',map:66,spo2:86,cvp:16,lac:3.9},x:'Cô Hạnh, 52 tuổi, giáo viên dạy văn. Ngày thứ ba sau nhồi máu. Thổi tâm thu mới, phù phổi đột ngột.'},
- {t:'say',who:'M',x:'Siêu âm tại giường thấy một lá van hai lá lật phật. Chắc đứt dây chằng rồi bác sĩ.'},
+ {t:'mon',h:'hanh',v:{hr:112,bp:'88/56',map:66,spo2:86,cvp:16,lac:3.9},x:'Cô Hạnh, 52 tuổi, giáo viên dạy văn, ngày thứ ba sau nhồi máu. Đột ngột phù phổi, nghe tim có tiếng thổi tâm thu mới.'},
+ {t:'say',who:'M',x:'Siêu âm tại giường thấy một lá van hai lá lật phật. Chắc đứt cơ nhú rồi bác sĩ.'},
  {t:'say',who:'L',e:'shock',x:'Van không đóng kín. Mỗi nhát bóp, máu có hai đường đi: ra trước nuôi cơ thể, hoặc chạy ngược lên phổi.'},
  {t:'lab',m:5,ph:'meta',need:3,x:'Kéo cần gạt: van hở càng nặng, xem luồng ngược và máu đi tiến thay đổi ra sao.'},
  {t:'ess',x:'Máu luôn chọn đường dễ đi. Van hở thì một phần máu thoát ngược về nhĩ trái, làm phổi ngập và cung lượng đi tiến hụt.'},
@@ -2185,66 +2188,78 @@ const JCH=[
  {t:'pick',q:'Tăng noradrenalin để HA đẹp hơn ở cô Hạnh. Phần máu chạy ngược sẽ…',o:['Giảm','Tăng','Không đổi'],a:1,why:'Co mạch làm cửa phía trước nặng thêm. Máu chọn đường dễ hơn: chạy ngược qua van hở.'},
  {t:'dec',q:'Hở hai lá cấp, phù phổi, HA 88/56. Hướng xử trí?',o:[
    {x:'Tăng co mạch mạnh cho HA lên 120.',ok:0,h:'hanh',v:{hr:120,bp:'120/70',map:86,spo2:80,lac:4.6},r:'HA lên, nhưng SpO₂ rơi 80%. Luồng ngược dội cả lên phổi.',k:'Co mạch làm phần hở nặng thêm: HA đẹp mà phổi chìm.'},
-   {x:'Giảm hậu tải (thuốc giãn động mạch nếu HA cho phép, hoặc bóng đối xung IABP), hỗ trợ hô hấp, hội chẩn phẫu thuật tim cấp.',ok:1,h:'hanhOk',v:{hr:104,bp:'94/60',map:72,spo2:93,lac:3.1},r:'Có bóng đối xung, cô Hạnh thở dễ hơn. Ê-kíp phẫu thuật tim nhận lên mổ sáng sớm.',k:'Đúng: giảm cản phía trước để máu đi tiến, và đây là bệnh của cơ học, cần sửa van.'},
+   {x:'Giảm hậu tải (bóng đối xung IABP, thuốc giãn động mạch nếu HA cho phép), hỗ trợ hô hấp, gọi phẫu thuật tim cấp cứu.',ok:1,h:'hanhOk',v:{hr:104,bp:'94/60',map:72,spo2:93,lac:3.1},r:'Có bóng đối xung làm cầu nối, cô Hạnh thở dễ hơn. Ê-kíp phẫu thuật tim xuống đón thẳng lên phòng mổ.',k:'Đúng: giảm cản phía trước để máu đi tiến. Nhưng đứt cơ nhú là bệnh cơ học, phải mổ càng sớm càng tốt; máy chỉ là cầu nối.'},
    {x:'Truyền dịch vì HA thấp.',ok:0,h:'hanh',v:{hr:118,bp:'86/54',map:64,spo2:82,cvp:20,lac:4.2},r:'Phù phổi nặng thêm, SpO₂ 82%.',k:'Thêm dịch chỉ làm nhĩ trái và phổi ứ thêm.'}]},
  {t:'say',who:'B',n:'Cô Hạnh',x:'Cô dạy văn ba mươi năm. Giờ mới hiểu "tim vỡ" là có thật.'},
- {t:'say',who:'L',e:'gentle',x:'Tim cô không vỡ đâu, chỉ có cánh cửa nhỏ bị bung bản lề. Sáng mai các anh mổ sửa lại.'},
+ {t:'say',who:'L',e:'gentle',x:'Tim cô không vỡ đâu, chỉ có một cánh cửa nhỏ bị bung bản lề. Các anh phẫu thuật đang lên đón cô đây.'},
  {t:'end',hook:'02:30. Chú Bảy chuyển lên từ phòng can thiệp. Vừa ngậm một viên nitroglycerin, huyết áp tụt còn 78/50.'}
 ]},
 /* ------------------------------------------------------------------ */
 {id:6,time:'02:30',ten:'Băng chuyền hai tầng',kn:'Nhồi máu thất phải',bed:'bay',beats:[
- {t:'mon',h:'bay',v:{hr:52,bp:'78/50',map:59,spo2:96,cvp:17,lac:2.9},x:'Chú Bảy, 60 tuổi, chạy xe ôm. Nhồi máu thành dưới, vừa can thiệp xong. Phổi trong, tĩnh mạch cổ nổi.'},
- {t:'say',who:'L',e:'doubt',x:'Lạ thật. CVP cao 17 mà phổi lại trong veo, huyết áp tụt.'},
- {t:'say',who:'M',x:'Bác sĩ thử đo thêm chuyển đạo bên phải xem. V4R chênh lên kìa.'},
+ {t:'mon',h:'bay',v:{hr:52,bp:'78/50',map:59,spo2:96,cvp:12,lac:2.9},x:'Chú Bảy, 60 tuổi, chạy xe ôm, nhồi máu thành dưới vừa can thiệp xong. Phổi trong, tĩnh mạch cổ nổi.'},
+ {t:'say',who:'L',e:'doubt',x:'Lạ thật. Tĩnh mạch cổ nổi mà phổi trong veo, huyết áp lại tụt.'},
+ {t:'say',who:'M',x:'Bác sĩ làm thêm chuyển đạo bên phải xem.'},
+ {t:'say',who:'M',x:'(xé dải điện tim) Đây, V4R chênh lên.'},
  {t:'ess',x:'Tim có hai tầng băng chuyền: thất phải đẩy máu qua phổi, rồi thất trái mới có máu để bơm đi.'},
  {t:'ess',x:'Thất phải nhồi máu thì máu ùn ở tầng dưới (CVP cao). Thất trái ở tầng trên lại "đói": SV thấp, huyết áp tụt.'},
  {t:'pick',q:'Bộ ba nào gợi ý nhồi máu thất phải?',o:['Tụt HA, tĩnh mạch cổ nổi, phổi trong','Tụt HA, phổi ran, sốt','Tăng HA, phổi ran, nhịp nhanh'],a:0,why:'Máu ứ phía tim phải (tĩnh mạch cổ nổi) nhưng không tới được phổi và tim trái (phổi trong, HA tụt).'},
  {t:'pick',q:'Vì sao viên nitroglycerin làm HA chú Bảy tụt mạnh?',o:['Nitroglycerin gây dị ứng','Nó giãn tĩnh mạch, giảm máu về, mà thất phải yếu đang sống nhờ tiền tải','Nó làm tim đập chậm'],a:1,why:'Thất phải yếu cần được đổ đầy tốt mới đẩy nổi máu đi. Giảm tiền tải là rút mất chỗ dựa ấy.'},
  {t:'say',who:'K',x:'(qua điện thoại) Lưu ý thêm: vài nghiên cứu gần đây cho thấy nitrat có thể không nguy hiểm như mình từng nghĩ. Nhưng ca đang tụt thì tránh là hợp lý.'},
- {t:'dec',q:'HA 78/50, nhịp 52, CVP 17, phổi trong. Bác sĩ xử trí?',o:[
-   {x:'Tiêm furosemid vì CVP cao.',ok:0,h:'bay',v:{hr:50,bp:'64/40',map:48,lac:3.8},r:'HA rơi 64/40. Rút nước của thất phải đang khát tiền tải.',k:'CVP cao ở đây không phải "thừa nước", mà là máu bị kẹt vì thất phải yếu.'},
-   {x:'Ngưng nitrat; bolus dịch nhỏ, thận trọng và đánh giá đáp ứng; xử trí nhịp chậm, giữ đồng bộ nhĩ–thất; cân nhắc tăng co bóp nếu vẫn tụt.',ok:1,h:'bayOk',v:{hr:72,bp:'98/62',map:74,spo2:97,cvp:15,lac:2.1},r:'Sau một bolus nhỏ và tạo nhịp tạm thời, HA lên 98/62. Chú Bảy hỏi bao giờ được về chạy xe.',k:'Đúng: thất phải nhồi máu nhạy với tiền tải và nhịp. Nhưng dịch phải từng ít một.'},
-   {x:'Truyền ồ ạt 3 lít cho CVP thật cao.',ok:0,h:'bay',v:{hr:54,bp:'72/46',map:54,cvp:24,lac:3.6},r:'CVP 24 mà HA còn tụt thêm. Thất phải giãn căng, đẩy vách liên thất lấn sang thất trái.',k:'Quá nhiều dịch làm thất phải giãn, chèn ép thất trái qua vách liên thất (tương tác hai thất).'}]},
- {t:'ess',x:'Bản chất: thất phải là người cấp máu cho thất trái. Thất phải hỏng thì phải chăm tiền tải và nhịp cho nó, nhưng đừng dìm nó trong nước.'},
+ {t:'ess',x:'CVP còn thấp-vừa thì một bolus dịch nhỏ có thể giúp thất phải. CVP đã cao (khoảng trên 15) thì thêm dịch thường hại hơn lợi.'},
+ {t:'dec',q:'HA 78/50, nhịp 52, CVP 12, phổi trong. Bác sĩ xử trí?',o:[
+   {x:'Tiêm furosemid vì tĩnh mạch cổ nổi.',ok:0,h:'bay',v:{hr:50,bp:'64/40',map:48,lac:3.8},r:'HA rơi 64/40. Rút nước của thất phải đang khát tiền tải.',k:'Tĩnh mạch cổ nổi ở đây không phải "thừa nước", mà là máu bị kẹt vì thất phải yếu.'},
+   {x:'Ngưng nitrat; CVP mới 12 nên thử một bolus dịch nhỏ rồi đánh giá lại; xử trí nhịp chậm (tạo nhịp hai buồng nếu cần); tăng co bóp nếu vẫn tụt.',ok:1,h:'bayOk',v:{hr:72,bp:'98/62',map:74,spo2:97,cvp:13,lac:2.1},r:'Sau một bolus nhỏ và tạo nhịp hai buồng, HA lên 98/62. Chú Bảy hỏi bao giờ được về chạy xe.',k:'Đúng: thất phải nhồi máu nhạy với tiền tải và nhịp. Nhưng dịch phải từng ít một.'},
+   {x:'Truyền ồ ạt 3 lít cho tĩnh mạch cổ thật căng.',ok:0,h:'bay',v:{hr:54,bp:'72/46',map:54,cvp:24,lac:3.6},r:'CVP 24 mà HA còn tụt thêm. Thất phải giãn căng, đẩy vách liên thất lấn sang thất trái.',k:'Quá nhiều dịch làm thất phải giãn, chèn ép thất trái qua vách liên thất (tương tác hai thất).'}]},
+ {t:'ess',x:'Thất phải là người cấp máu cho thất trái. Chăm tiền tải và nhịp cho nó, nhưng đừng dìm nó trong nước.'},
  {t:'end',hook:'03:40. Anh Long giường 4 vừa đặt máy tạo nhịp chiều nay. Huyết áp cứ tụt dần từng bậc, tĩnh mạch cổ nổi căng.'}
 ]},
 /* ------------------------------------------------------------------ */
 {id:7,time:'03:40',ten:'Túi siết',kn:'Chèn ép tim',bed:'long',beats:[
  {t:'mon',h:'long',ov:'tamp',v:{hr:128,bp:'84/70',map:74,spo2:95,cvp:20,lac:3.3},x:'Anh Long, 41 tuổi. Đặt máy tạo nhịp tạm thời chiều nay. Tiếng tim mờ, HA kẹp 84/70.'},
- {t:'say',who:'L',e:'shock',x:'Huyết áp kẹp, tĩnh mạch cổ nổi, tiếng tim mờ. Cái này mình học rồi!'},
+ {t:'say',who:'L',e:'doubt',x:'Tụt HA, tĩnh mạch cổ nổi, phổi trong... y hệt chú Bảy! Cho dịch nhé chị?'},
+ {t:'say',who:'M',x:'Khoan. Anh này vừa đặt điện cực vào tim chiều nay. Bác sĩ nghe tim thử xem.'},
+ {t:'say',who:'L',e:'shock',x:'Tiếng tim mờ hẳn, HA kẹp 84/70. Không phải thất phải rồi!'},
+ {t:'pick',q:'Cùng bộ ba tụt HA, tĩnh mạch cổ nổi, phổi trong: cách nhanh nhất phân biệt chèn ép tim với nhồi máu thất phải tại giường?',o:['Siêu âm tim tại giường','Chụp X-quang ngực','Chờ kết quả men tim'],a:0,why:'Siêu âm thấy ngay dịch quanh tim với buồng tim bị ép xẹp, hay thất phải giãn và yếu.'},
  {t:'pick',q:'Ba dấu hiệu ấy (tam chứng Beck) gợi ý gì?',o:['Nhồi máu thất phải','Chèn ép tim','Phù phổi cấp'],a:1,why:'Tụt HA, tĩnh mạch cổ nổi, tiếng tim mờ: dịch quanh tim đang ép tim.'},
  {t:'ess',x:'Dịch trong túi màng tim ép tim từ bên ngoài. Tim không giãn ra được nên không đổ đầy được, SV nhỏ dù cơ tim vẫn khỏe.'},
- {t:'ess',x:'Hít vào, máu dồn về tim phải, vách liên thất lệch sang trái làm thất trái càng nhỏ. Vì thế HA tụt khi hít vào: mạch nghịch.'},
+ {t:'ess',x:'Hít vào, máu dồn về tim phải, vách liên thất lệch sang trái làm thất trái nhỏ đi.'},
+ {t:'ess',x:'Bình thường HA tâm thu giảm dưới 10 mmHg khi hít vào. Chèn ép làm giảm hơn 10 mmHg: đó là mạch nghịch.'},
  {t:'say',who:'M',x:'Anh Long khó thở quá. Có cần đặt nội khí quản luôn không bác sĩ?'},
  {t:'pick',q:'Đặt nội khí quản thở máy áp lực dương lúc này có nguy cơ gì?',o:['Không có gì','Áp lực dương làm máu về tim giảm thêm, có thể tụt HA nặng, ngừng tim','Làm tràn khí màng phổi'],a:1,why:'Tim đang sống nhờ chút máu đổ về. Áp lực dương trong lồng ngực lấy nốt phần ấy.'},
  {t:'dec',q:'Nghi chèn ép tim, HA đang tụt dần. Bác sĩ làm gì?',o:[
    {x:'Đặt nội khí quản ngay cho an toàn đường thở.',ok:0,h:'long',ov:'tamp',v:{hr:140,bp:'58/48',map:51,lac:4.5},r:'Vừa bóp bóng, HA rơi 58/48. Chị Mai hô chuẩn bị ép tim.',k:'Áp lực dương làm giảm thêm máu về một trái tim đang bị bóp nghẹt.'},
-   {x:'Siêu âm tại giường xác nhận, gọi chọc dịch màng ngoài tim ngay; trong lúc chờ: bù dịch nhẹ, tránh lợi tiểu và giãn mạch, co mạch tạm thời nếu cần.',ok:1,h:'longOk',ov:null,v:{hr:96,bp:'118/72',map:87,spo2:97,cvp:10,lac:2.2},r:'Rút ra 80 mL máu, HA vọt lên 118/72. Chỉ một ít dịch thôi mà khác biệt lớn đến vậy.',k:'Đúng: chèn ép là bệnh cơ học, chữa bằng cách giải phóng dịch. Mấy chục mL đầu tiên thường cứu cả huyết động.'},
+   {x:'Siêu âm tại giường xác nhận, gọi chọc dịch màng ngoài tim ngay; trong lúc chờ: bù dịch nhẹ, tránh lợi tiểu và giãn mạch, co mạch tạm thời nếu cần.',ok:1,h:'longOk',ov:null,v:{hr:96,bp:'118/72',map:87,spo2:97,cvp:10,lac:2.2},r:'Rút ra 80 mL máu, HA vọt lên 118/72. Để lại ống dẫn lưu và báo phẫu thuật tim, vì nghi điện cực làm thủng thành tim.',k:'Đúng: chèn ép là bệnh cơ học, chữa bằng cách giải phóng dịch. Mấy chục mL đầu tiên thường cứu cả huyết động.'},
    {x:'Tiêm furosemid vì tĩnh mạch cổ nổi.',ok:0,h:'long',ov:'tamp',v:{hr:138,bp:'70/60',map:63,lac:4.0},r:'HA tụt thêm. Tim bị ép cần thêm máu đổ về chứ không cần bớt.',k:'Lợi tiểu và giãn mạch làm giảm tiền tải: điều tồi tệ nhất khi tim đang bị bóp.'}]},
+ {t:'ess',x:'Túi màng tim rất cứng: thêm ít dịch là áp lực vọt lên. Nên rút vài chục mL đầu tiên cũng đủ cứu cả huyết động.'},
  {t:'say',who:'B',n:'Anh Long',x:'Nhẹ hẳn rồi bác sĩ ơi. Như ai vừa tháo dây thừng quanh ngực.'},
- {t:'end',hook:'05:00. Chị Mai đứng ở giường 1, mặt nghiêm lại: "Ông Tư lactate 6,8, đã hai thuốc vận mạch, nước tiểu gần như không."'}
+ {t:'say',who:'M',x:'Hồi nãy chị hỏi đặt nội khí quản là thử bác sĩ đó.'},
+ {t:'say',who:'M',x:'Mười năm trước có một bác sĩ trẻ đặt ống cho một ca y hệt. Chị nhớ mãi cái đêm đó.'},
+ {t:'end',hook:'05:00. Ông Tư từ phòng can thiệp về, mạch đã thông. Nhưng chị Mai đứng ở giường 1, mặt nghiêm lại: lactate 6,8.'}
 ]},
 /* ------------------------------------------------------------------ */
 {id:8,time:'05:00',ten:'Máy tim',kn:'Hỗ trợ tuần hoàn cơ học',bed:'tu',beats:[
- {t:'mon',h:'tuD',v:{hr:118,bp:'78/56',map:62,spo2:91,cvp:18,lac:6.8},x:'Ông Tư xấu đi dù đã hai thuốc vận mạch và một thuốc tăng co bóp. Da nổi bông, lơ mơ.'},
+ {t:'mon',h:'tuD',v:{hr:118,bp:'78/56',map:62,spo2:91,cvp:18,lac:6.8},x:'Ông Tư đã được đặt stent lúc nửa đêm, nhưng cơ tim vẫn "choáng". Ông xấu đi dù hai vận mạch, một thuốc tăng co bóp: da nổi bông, lơ mơ.'},
  {t:'say',who:'K',x:'Anh lên rồi đây. Em phân giai đoạn sốc cho anh xem nào.'},
- {t:'ess',x:'Thang SCAI chia sốc tim theo mức nặng: C là đã giảm tưới máu cần can thiệp; D là xấu dần dù đã điều trị ban đầu; E là cực kỳ nặng, sắp sụp đổ.'},
+ {t:'ess',x:'Thang SCAI chia sốc tim theo mức nặng. Giai đoạn C: đã giảm tưới máu, cần thuốc hay máy can thiệp.'},
+ {t:'ess',x:'Giai đoạn D: xấu dần dù đã điều trị ban đầu. Giai đoạn E: cực kỳ nặng, sắp sụp đổ.'},
  {t:'pick',q:'Ông Tư đang ở giai đoạn SCAI nào?',o:['B','C','D'],a:2,why:'Đã nhiều thuốc vận mạch mà tưới máu vẫn xấu đi (lactate tăng): đó là D.'},
  {t:'say',who:'K',x:'Thuốc hết sức rồi. Giờ là lúc nghĩ đến máy. Có ba loại em hay gặp.'},
- {t:'ess',x:'Bóng đối xung (IABP): xẹp ngay trước khi tim bóp nên giảm hậu tải nhẹ, phồng lúc tâm trương nên tưới vành tốt hơn. Hỗ trợ khiêm tốn.'},
+ {t:'ess',x:'Bóng đối xung (IABP) xẹp ngay trước khi tim bóp, nên giảm hậu tải nhẹ.'},
+ {t:'ess',x:'Bóng phồng lúc tâm trương nên tưới vành tốt hơn. Nhưng tổng hỗ trợ chỉ khiêm tốn.'},
  {t:'ess',x:'Impella: một cái bơm nhỏ hút máu từ thất trái đẩy thẳng ra động mạch chủ. Nó xả tải trực tiếp cho thất trái.'},
  {t:'ess',x:'VA-ECMO: lấy máu tĩnh mạch, làm giàu oxy rồi bơm ngược vào động mạch. Gánh cả tuần hoàn lẫn hô hấp.'},
  {t:'say',who:'L',e:'doubt',x:'Khoan. ECMO bơm máu ngược lên động mạch chủ... vậy là cánh cửa phía trước thất trái lại nặng thêm?'},
  {t:'say',who:'K',x:'Chuẩn. Em vừa tự suy ra đúng biến chứng mà nhiều người quên.'},
- {t:'mon',h:'tuEcmo',ov:'ecmo',v:{hr:96,bp:'82/80',map:81,spo2:99,cvp:10,pcwp:32,lac:5.1},x:'Thử nghĩ: ông Tư lên VA-ECMO. MAP đẹp, nhưng huyết áp gần như không còn dao động mạch.'},
+ {t:'mon',h:'tuEcmo',ov:'ecmo',v:{hr:96,bp:'82/80',map:81,spo2:99,cvp:10,pcwp:32,lac:5.1},x:'Giả sử (chỉ là thí nghiệm trong đầu): ông Tư lên VA-ECMO. MAP đẹp, nhưng huyết áp gần như không còn dao động.'},
  {t:'pick',q:'Trên VA-ECMO, thất trái yếu có nguy cơ gì?',o:['Không có nguy cơ gì vì máy đã bơm hộ','Hậu tải tăng, van động mạch chủ có thể không mở: thất trái căng giãn, ứ máu, phù phổi, huyết khối','Thất trái co bóp mạnh lên'],a:1,why:'Dòng ECMO đi ngược lên động mạch chủ làm tăng hậu tải. Thất trái yếu không mở nổi van, máu ứ lại trong thất và phổi.'},
- {t:'ess',x:'Vì thế khi chạy VA-ECMO phải theo dõi thất trái và sẵn sàng "xả tải" (venting), ví dụ thêm IABP hay Impella.'},
+ {t:'ess',x:'Vì thế khi chạy VA-ECMO phải canh thất trái và sẵn sàng "xả tải" (venting), ví dụ thêm IABP hay Impella.'},
+ {t:'ess',x:'Về bằng chứng: ECMO thường quy cho sốc tim do nhồi máu chưa cứu thêm người mà lại nhiều chảy máu. Impella có lợi ở một số ca STEMI chọn lọc. [Cần bác sĩ xác nhận]'},
  {t:'dec',q:'Ông Tư SCAI D. Bước tiếp theo hợp lý nhất?',o:[
    {x:'Thêm thuốc vận mạch thứ ba và chờ thêm.',ok:0,h:'tuD',v:{hr:126,bp:'74/52',map:58,lac:9.0},r:'Lactate 9. Thận và gan bắt đầu suy.',k:'Ở SCAI D, thêm thuốc thường chỉ làm tăng hậu tải và nhu cầu oxy mà không cứu được tưới máu.'},
-   {x:'Gọi nhóm sốc tim (shock team) chọn hỗ trợ cơ học phù hợp; nếu chạy VA-ECMO thì theo dõi giãn thất trái và chuẩn bị xả tải.',ok:1,h:'tuVent',ov:'ecmo',v:{hr:92,bp:'92/70',map:78,spo2:98,cvp:9,pcwp:16,lac:3.9},r:'Ông Tư lên VA-ECMO kèm thiết bị xả tải thất trái. Van động mạch chủ mở lại, phổi bớt mờ.',k:'Đúng: quyết định theo nhóm, chọn máy theo bệnh nhân, và nhớ ECMO cần chăm thất trái. [Chọn thiết bị cụ thể tùy trung tâm, cần bác sĩ xác nhận]'},
+   {x:'Gọi nhóm sốc tim: chọn hỗ trợ cơ học theo bệnh nhân và bằng chứng, nói rõ trước "lối ra" (hồi phục, LVAD hay ghép tim); nếu dùng VA-ECMO thì phải canh giãn thất trái.',ok:1,h:'tuVent',ov:null,v:{hr:92,bp:'92/70',map:78,spo2:96,cvp:9,pcwp:16,lac:3.9},r:'Nhóm sốc tim đặt Impella để xả tải thất trái, có sẵn kế hoạch nếu cần nâng lên ECMO. Một giờ sau lactate bắt đầu giảm.',k:'Đúng: quyết định theo nhóm, chọn máy theo bệnh nhân và bằng chứng, biết trước lối ra. [Chọn thiết bị cụ thể tùy trung tâm, cần bác sĩ xác nhận]'},
    {x:'Chạy VA-ECMO lưu lượng tối đa, không cần theo dõi thất trái.',ok:0,h:'tuEcmo',ov:'ecmo',v:{hr:98,bp:'84/82',map:83,spo2:99,pcwp:34,lac:5.4},r:'Hai giờ sau: van động mạch chủ không mở, phổi trắng xóa trên phim.',k:'Lưu lượng ECMO càng cao, hậu tải với thất trái càng lớn. Thất trái không được xả tải sẽ căng giãn.'}]},
- {t:'say',who:'B',n:'Bông (cháu ông Tư)',x:'Cái máy đó là để tim ông được nghỉ ạ?'},
- {t:'say',who:'L',e:'gentle',x:'Đúng rồi. Máy gánh việc bơm giúp ông, để tim có thời gian hồi lại.'},
+ {t:'say',who:'B',n:'Bông (qua điện thoại)',x:'Cái máy đó là để tim ông được nghỉ ạ?'},
+ {t:'say',who:'L',e:'gentle',x:'Máy bơm hộ một phần để tim ông đỡ vất vả. Các chú vẫn canh từng giờ, chưa ai dám hứa chắc đâu em.'},
  {t:'end',hook:'07:00. Trời sáng. Anh Khoa gom cả khoa vào giao ban. "LiLa, em trình bày ca đêm qua đi."'}
 ]},
 /* ------------------------------------------------------------------ */
@@ -2252,13 +2267,14 @@ const JCH=[
  {t:'ward'},
  {t:'say',who:'N',x:'07:00. Ánh nắng đầu tiên lọt qua rèm. Năm giường, năm trái tim, và một bác sĩ nội trú chưa chợp mắt.'},
  {t:'say',who:'K',x:'Anh không hỏi liều thuốc. Anh hỏi cách em nghĩ.'},
- {t:'rec',q:'Trình bày cách tiếp cận một bệnh nhân sốc tim mới vào CICU (nói thành tiếng như đi thi OSCE).',k:['Xác nhận sốc: tụt HA và/hoặc giảm tưới máu (chi lạnh, lơ mơ, ít nước tiểu, lactate tăng)','Tìm và xử trí nguyên nhân: nhồi máu → tái tưới máu sớm; biến chứng cơ học, loạn nhịp, chèn ép','Đánh giá ba núm vặn: tiền tải (ứ hay thiếu), co bóp, hậu tải; thêm nhịp','Giữ MAP vừa đủ tưới máu, không đuổi theo con số; tăng co bóp từng bậc','Phân giai đoạn SCAI, gọi nhóm sốc tim sớm khi xấu đi để cân nhắc hỗ trợ cơ học','Theo dõi lại tưới máu liên tục: lactate, nước tiểu, tri giác']},
+ {t:'rec',q:'Trình bày cách tiếp cận một bệnh nhân sốc tim mới vào CICU (nói thành tiếng như đi thi OSCE).',k:['Xác nhận sốc: tụt HA và/hoặc giảm tưới máu (chi lạnh, lơ mơ, ít nước tiểu, lactate tăng)','Điện tim, siêu âm tim tại giường; tìm nguyên nhân: nhồi máu → gọi phòng can thiệp tái thông sớm; biến chứng cơ học, loạn nhịp, chèn ép','Đánh giá ba núm vặn: tiền tải (ứ hay thiếu), co bóp, hậu tải; thêm nhịp','Giữ MAP vừa đủ tưới máu, không đuổi theo con số; tăng co bóp từng bậc','Phân giai đoạn SCAI, gọi nhóm sốc tim sớm khi xấu đi để cân nhắc hỗ trợ cơ học','Theo dõi lại tưới máu liên tục: lactate, nước tiểu, tri giác']},
  {t:'rec',q:'Vì sao ở tim suy không nên "đuổi theo" MAP chỉ bằng thuốc co mạch?',k:['Co mạch làm tăng hậu tải (cánh cửa nặng hơn)','Tim yếu rất nhạy với hậu tải: SV và cung lượng giảm','MAP cao hơn nhưng tưới máu tạng có thể kém đi, nhu cầu oxy cơ tim tăng','Mục tiêu là tưới máu, không phải con số']},
+ {t:'cb'},
  {t:'say',who:'K',x:'Câu cuối. Bản chất là gì?'},
  {t:'say',who:'L',e:'happy',x:'Tim là cái bơm. Hỏi nó đang thiếu đổ đầy, thiếu sức bóp, bị cản phía trước, hay bị ép từ ngoài, rồi mới vặn thuốc.'},
  {t:'say',who:'M',x:'(dúi vào tay một hộp xôi) Bà Năm gửi. Bà bảo bác sĩ trực đêm phải ăn sáng.'},
- {t:'say',who:'B',n:'Bông',x:'(đưa một tờ giấy vẽ) Cháu vẽ bác sĩ với cái máy cho tim ông nghỉ.'},
- {t:'end',hook:'Hết đêm thứ nhất. Đêm mai, CICU nhận một ca sốc nhiễm khuẩn trên nền suy tim... (sắp ra mắt)'}
+ {t:'say',who:'B',n:'Bông (ghé qua trước giờ học)',x:'(đưa một tờ giấy vẽ) Cháu vẽ bác sĩ với ông, với cái máy bơm.'},
+ {t:'end',hook:'07:15. Hộp xôi còn chưa kịp mở, máy hỗ trợ tim của ông Tư bỗng hú báo động. (Đêm thứ hai: sắp ra mắt)'}
 ]}
 ];
 
@@ -2322,6 +2338,9 @@ function jrBeat(){
   if(bt.t==='mon'){JR.v={...JR.v,...bt.v};jrSetHeart(bt.h,bt.ov||null);jrMon();jrShowView('mon');return jrSay({who:'N',x:bt.x});}
   if(JR.view==='lab'||JR.view==='end'||JR.view==='map')jrShowView(JCH[JR.ch].bed?'mon':'ward');
   if(JR.view==='mon')jrMon();
+  if(bt.t==='cb'){const M=JR.save.miss||{},ks=Object.keys(M).sort((a,b)=>a-b);let x='Cả đêm không một quyết định nào phải tua lại. Hiếm lắm đấy.';
+    if(ks.length){let o=M[ks[0]].replace(/[.。]+$/,'');if(o.length>70)o=o.slice(0,68)+'…';x='Đêm qua có lúc em chọn “'+o+'”. Không sao: em đã tua lại và hiểu vì sao sai, thế là đủ.';}
+    return jrSay({who:'K',x});}
   if(bt.t==='say')return jrSay(bt);
   if(bt.t==='ess')return jrEss(bt);
   if(bt.t==='lab')return jrLab(bt);
@@ -2408,6 +2427,7 @@ function jrDec(bt){
   }
   function choose(j){
     const o=bt.o[j];tried.add(j);if(JR.run&&!(JR.b in JR.run.first)){JR.run.first[JR.b]=!!o.ok;JR.run.dec[0]++;if(o.ok)JR.run.dec[1]++;}
+    if(!o.ok&&tried.size===1){JR.save.miss=JR.save.miss||{};JR.save.miss[JR.ch]=o.x;jrSave();}
     JR.v={...JR.v,...o.v};jrSetHeart(o.h,o.ov!==undefined?o.ov:JR.ov);jrShowView('mon');jrMon(true);SND[o.ok?'good':'bad']();
     jrDock('<div class="jq jpop"><div class="jqk">'+(o.ok?'Kết quả':'Hậu quả')+'</div><p class="jqq jsm">'+o.x+'</p><div class="jwhy '+(o.ok?'ok':'no')+'"><p>'+o.r+'</p><p class="jy"><b>Bản chất:</b> '+o.k+'</p></div></div>'
       +'<div class="jact">'+(o.ok?'<button class="btn" id="jNext">Tiếp</button>':'<button class="btn ghost" id="jRew">⟲ Tua lại thời gian</button>')+'</div>','tall');
@@ -2433,7 +2453,7 @@ function jrEnd(bt){
   const ess=Object.keys(JR.save.ess).filter(k=>+k.split(':')[0]===JR.ch).map(k=>JR.save.ess[k]);
   $('#jv-end').innerHTML='<div class="jendc jpop"><div class="eyebrow">Hết chương '+ch.id+' · '+ch.time+'</div><h3>'+ch.ten+'</h3>'
     +'<div class="jstars" aria-label="'+st+' trên 3 sao">'+[1,2,3].map(i=>'<i class="'+(i<=st?'on':'')+'">★</i>').join('')+'</div>'
-    +'<div class="jstat"><div><b>'+r.pick[1]+'/'+r.pick[0]+'</b><span>đoán đúng</span></div><div><b>'+r.dec[1]+'/'+r.dec[0]+'</b><span>quyết đúng ngay lần đầu</span></div><div><b>'+JR.save.soon.length+'</b><span>câu trong Sổ ôn</span></div></div>'
+    +'<div class="jstat"><div><b>'+(r.pick[0]?r.pick[1]+'/'+r.pick[0]:JR.save.ok[1]+'/'+JR.save.ok[0])+'</b><span>'+(r.pick[0]?'đoán đúng':'đoán đúng cả đêm')+'</span></div><div><b>'+r.dec[1]+'/'+r.dec[0]+'</b><span>quyết đúng ngay lần đầu</span></div><div><b>'+JR.save.soon.length+'</b><span>câu trong Sổ ôn</span></div></div>'
     +(ess.length?'<div class="jessl"><div class="jessk">Bản chất nhặt được</div><ul>'+ess.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>':'')+'</div>';
   jrShowView('end');
   const last=JR.ch>=JCH.length-1,casei=[null,0,0,0,null,1,null,null,0,null][JR.ch];
@@ -2474,7 +2494,7 @@ function jrEssBook(){
 }
 /* ---------- giường, monitor ---------- */
 function jrWard(){
-  const v=$('#jv-ward');v.innerHTML='<div class="jward">'+Object.keys(JBEDS).map(k=>{const b=JBEDS[k];return '<button class="jbed" data-k="'+k+'"><span class="jbn">'+b.bed+'</span><b>'+b.name+'</b><small>'+b.dx+'</small><i class="jecg" aria-hidden="true"></i></button>';}).join('')+'</div>';
+  const v=$('#jv-ward');v.innerHTML='<div class="jward">'+Object.keys(JBEDS).map(k=>{const b=JBEDS[k];return '<button class="jbed" data-k="'+k+'"><span class="jbn">'+b.bed+'</span><b>'+b.name+'</b><small>'+(JR.ch===9&&b.am?'Sáng: '+b.am:b.dx)+'</small><i class="jecg" aria-hidden="true"></i></button>';}).join('')+'</div>';
   v.querySelectorAll('.jbed').forEach(b=>b.onclick=()=>{const k=b.dataset.k,x=JBEDS[k];jrDock('<div class="jline jpop">'+jrAvatar('M')+'<div class="jbub"><b class="jnm" style="--c:#2BA59E">Chị Mai</b><p>'+x.name+', '+x.who+'. '+x.dx+'.</p></div></div>'+jrNav(true,'Tiếp'));jrWire(jrAdvance);});
 }
 const JVT=[['hr','HR','/ph','c-hr'],['bp','HA','mmHg','c-art'],['spo2','SpO₂','%','c-spo2'],['cvp','CVP','mmHg','c-svo2'],['pcwp','PCWP','mmHg','c-pa'],['lac','Lactate','mmol/L','c-lac']];
