@@ -22,6 +22,6 @@ Trang riêng: `/lila-may-tho/` — game mô phỏng máy thở: 8 bài học t�
 
 ## LiLa · Đêm Trực CICU
 
-Trang riêng: `/lila-cicu/` · APK Android: `/lila-cicu/LiLa-Dem-Truc-CICU-v3.0.1.apk` (targetSdk 34).
+Trang riêng: `/lila-cicu/` · APK Android: `/lila-cicu/LiLa-Dem-Truc-CICU-v3.0.2.apk` (targetSdk 34).
 
 **v3.0 — "Đêm trực đầu tiên":** cốt truyện liền mạch 10 chương (19:00 → 07:00) ở CICU cùng LiLa, chị Mai (điều dưỡng), anh Khoa (trưởng ca) và 5 bệnh nhân. Mỗi mảnh chỉ một ý: hậu tải, tiền tải, Frank-Starling, co bóp, nhịp, hở hai lá cấp (đứt cơ nhú), nhồi máu thất phải, chèn ép tim, sốc tim SCAI và hỗ trợ cơ học (IABP, Impella, VA-ECMO và xả tải thất trái). Có đoán trước kèm chấm độ chắc, quyết định có hậu quả và nút "tua lại", câu hỏi OSCE tự chấm, Sổ ôn câu sai, Sổ tay bản chất, ảnh chia sẻ cuối chương; lưu tiến độ trên máy. Kèm phòng tập 6 ẩn dụ và ca trực tự do 8 giờ (sốc tim, hở hai lá cấp). Nội dung y khoa đối chiếu ESC/ACC/AHA, SCAI, ELSO; chỗ còn tranh luận đánh dấu "[Cần bác sĩ xác nhận]". Mô hình sinh lý đơn giản hóa để học, không dùng để quyết định lâm sàng.
