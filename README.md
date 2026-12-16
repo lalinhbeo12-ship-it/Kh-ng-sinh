@@ -19,3 +19,7 @@ Trang riêng: `/lila-ccs/` — game pixel kể chuyện để ôn môn CCS (thi 
 ## LiLa · Ca Trực Máy Thở
 
 Trang riêng: `/lila-may-tho/` — game mô phỏng máy thở: 8 bài học từng nút (phương trình chuyển động, Vt và cân nặng lý tưởng, RR và CO2, FiO2, PEEP, thời gian và bẫy khí, thở kiểm soát áp lực, báo động đỏ), 8 ca bệnh có cài đặt ban đầu sai để sửa (phổi lành, toan ceton, ARDS, hen ác tính, COPD, chấn thương sọ não, sốc nhiễm khuẩn, béo phì) và 6 tình huống báo động đỏ theo DOPES. Bản Android: `/lila-may-tho/LiLa-May-Tho-v1.0.apk`. Mô hình sinh lý đơn giản hóa để học, không dùng để quyết định lâm sàng.
+
+## LiLa · Đêm Trực CICU
+
+Trang riêng: `/lila-cicu/` — game học huyết động trước khi lên CICU: 6 màn ẩn dụ đời thường có chuyển động (cánh cửa = hậu tải, quả bóng bay = tiền tải, bắp tay = co bóp, quán phở = Frank-Starling, đồng hồ = nhịp tim, van tim hở), mỗi màn kéo cần gạt 5 mức rồi xem tim mô phỏng đập và vòng áp suất–thể tích đổi theo, sang bệnh nhân thật và thử thách. Ca trực 8 giờ: sốc tim sau nhồi máu và hở hai lá cấp, đoán trước vòng dịch chuyển rồi mới cho thuốc (noradrenalin, vasopressin, dobutamin, milrinone, adrenalin, nitroglycerin, nitroprusside, furosemid, esmolol, IABP, truyền dịch). Mô hình sinh lý đơn giản hóa để học, không dùng để quyết định lâm sàng.

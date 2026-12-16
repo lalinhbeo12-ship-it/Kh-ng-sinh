@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiLa · Đêm Trực CICU</title>
+<meta name="theme-color" content="#050B14">
+<meta property="og:title" content="LiLa · Đêm Trực CICU">
+<meta property="og:description" content="Kéo cần gạt, nhìn tim đập và vòng áp suất–thể tích đổi theo. 6 màn ẩn dụ, 2 ca sốc tim và hở hai lá cấp.">
+<meta property="og:image" content="https://lalinhbeo12-ship-it.github.io/Kh-ng-sinh/lila-cicu/og.png">
+<link rel="icon" type="image/png" href="icon.png">
+<meta name="description" content="Game học huyết động cho bác sĩ nội trú trước khi vào CICU: PV loop, Frank-Starling, thuốc vận mạch, tăng co bóp, IABP.">
+<meta name="claude:search" content="Game mô phỏng huyết động tim phổi cho bác sĩ hồi sức tim mạch. Người chơi trực đêm ở CICU, đoán trước rồi xem vòng áp suất-thể tích, đường Starling và sóng áp lực thay đổi khi dùng thuốc, rồi theo dõi biến chứng theo giờ. Có hai ca: sốc tim sau nhồi máu và hở hai lá cấp. Giao diện giống màn hình theo dõi cạnh giường bệnh.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ ĐÊM TRỰC CICU · hệ thiết kế "monitor đêm" ============
+   Một chủ đề tối duy nhất cho mọi màn: nền như phòng CICU tắt đèn,
+   dữ liệu phát sáng theo màu kênh của monitor đầu giường. */
+:root{
+  --bg:#050B14; --paper:#07111E; --panel:#0C1727; --panel2:#112036;
+  --ink:#E8EFF8; --muted:#8B9CB7; --line:#1C2D46; --edge:#2A4167;
+  --grid:rgba(75,227,181,.055); --grid2:rgba(75,227,181,.15);
+  --accent:#4BE3B5; --accentSoft:rgba(75,227,181,.12); --onacc:#04251B; --accDeep:#1B9E7B;
+  --espvr:#FFB547; --edpvr:#B59CFF; --ea:#70A9FF; --ghost:#7688A8;
+  --good:#4BE3B5; --warn:#FFC24B; --bad:#FF6B7A;
+  --c-hr:#5BEA7E; --c-art:#FF5D73; --c-ci:#EAF1FB; --c-pa:#FFD24D; --c-svo2:#7FD1FF; --c-lac:#C9A2FF; --c-spo2:#3FC6FF; --c-o2:#FF9F5A;
+  --lila:#3D7BD9;
+  --display:'Bricolage Grotesque','Be Vietnam Pro',system-ui,sans-serif;
+  --body:'Be Vietnam Pro',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  --r:14px; --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 18px 40px -18px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{background:
+  radial-gradient(1200px 500px at 15% -10%,rgba(75,227,181,.08),transparent 60%),
+  radial-gradient(900px 500px at 110% 10%,rgba(61,123,217,.10),transparent 60%),
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/28px 28px,
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/28px 28px,var(--bg);
+  background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[role=button]:focus-visible,input:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+b,strong{font-weight:700}
+svg.i{width:18px;height:18px;flex:none;display:block}
+.sr{position:absolute;left:-9999px}
+.wrap{max-width:1360px;margin:0 auto;padding:14px 18px 0}
+
+/* ---------- thanh trên cùng ---------- */
+.appbar{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;padding:4px 0 14px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:0}
+.logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(145deg,#12324A,#0A1A2B);border:1px solid var(--edge);box-shadow:0 0 22px rgba(75,227,181,.18)}
+.logo svg{width:30px;height:30px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em;line-height:1.05;margin:0}
+h1 small{display:block;font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.cases{display:inline-flex;padding:4px;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.cases .tab{border:0;background:transparent;padding:8px 14px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted);white-space:nowrap}
+.cases .tab[aria-pressed="true"]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge),0 0 16px rgba(75,227,181,.12)}
+.cases .tab[aria-pressed="true"]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);margin-right:8px;vertical-align:2px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tbtn{display:inline-flex;align-items:center;gap:8px;min-height:42px;border:1px solid var(--edge);background:var(--panel);border-radius:11px;padding:8px 14px;font-weight:600;font-size:14px;white-space:nowrap;transition:border-color .15s,background .15s}
+.tbtn:hover{border-color:var(--accent);background:var(--panel2)}
+.tbtn.hot{background:linear-gradient(180deg,rgba(75,227,181,.18),rgba(75,227,181,.06));border-color:rgba(75,227,181,.55)}
+.tbtn svg{width:18px;height:18px}
+.sndb[aria-pressed="false"]{color:var(--muted)}
+@media (max-width:720px){
+  .wrap{padding:10px 12px 0}
+  .appbar{gap:10px}
+  .logo{width:38px;height:38px}.logo svg{width:26px;height:26px}
+  .cases{order:3;width:100%}.cases .tab{flex:1;padding:9px 6px;font-size:13.5px}
+  .tools{order:4;width:100%;display:grid;grid-template-columns:1fr 1fr auto}
+  .tbtn{justify-content:center;padding:8px 10px;font-size:13.5px}
+  .tbtn .lbl{display:none}.tools .tbtn:not(.sndb) .lbl{display:inline}
+}
+
+/* ---------- monitor đầu giường (dính trên đầu) ---------- */
+.monitor{position:sticky;top:0;z-index:5;margin:0 -18px 16px;padding:10px 18px;background:rgba(5,11,20,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.vitals{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;max-width:1324px;margin:0 auto}
+.tile{--c:var(--ink);position:relative;border:1px solid var(--line);border-radius:11px;padding:7px 10px 6px;background:linear-gradient(180deg,#0B1626,#08111E);overflow:hidden;min-width:0}
+.tile::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--c);opacity:.65}
+.tile .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--c);opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v{font-family:var(--mono);font-weight:600;font-size:clamp(20px,2.1vw,28px);line-height:1.1;color:var(--c);font-variant-numeric:tabular-nums;text-shadow:0 0 14px color-mix(in srgb,var(--c) 45%,transparent);white-space:nowrap}
+.tile .u{font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.c-hr{--c:var(--c-hr)}.tile.c-art{--c:var(--c-art)}.tile.c-ci{--c:var(--c-ci)}.tile.c-pa{--c:var(--c-pa)}
+.tile.c-svo2{--c:var(--c-svo2)}.tile.c-lac{--c:var(--c-lac)}.tile.c-spo2{--c:var(--c-spo2)}.tile.c-o2{--c:var(--c-o2)}
+.tile.warn{border-color:rgba(255,194,75,.55)}
+.tile.bad{border-color:rgba(255,107,122,.75);background:linear-gradient(180deg,rgba(255,107,122,.16),rgba(255,107,122,.04));animation:alarm 1.4s ease-in-out infinite}
+.tile.warn .k::before,.tile.bad .k::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:1px;background:var(--warn)}
+.tile.bad .k::before{background:var(--bad);box-shadow:0 0 6px var(--bad)}
+@keyframes alarm{50%{box-shadow:inset 0 0 0 1px rgba(255,107,122,.6),0 0 18px rgba(255,107,122,.25)}}
+@media (max-width:980px){.vitals{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}}
+@media (max-width:720px){.monitor{margin:0 -12px 12px;padding:7px 10px}.tile{padding:5px 7px 4px;border-radius:9px}.tile .v{font-size:18px}.tile .k,.tile .u{font-size:9.5px;letter-spacing:.02em}}
+
+/* ---------- lưới chính ---------- */
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+@media (max-width:980px){
+  .cols{display:flex;flex-direction:column;gap:14px}
+  .stack{display:contents}
+  #case{order:1}.sec-pv{order:2}.sec-time{order:3}.sec-drugs{order:4}.sec-feed{order:5}.sec-wave{order:6}.sec-st{order:7}
+}
+.card{background:linear-gradient(180deg,var(--panel),#0A1422);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-family:var(--display);font-weight:700;font-size:18px;margin:0;letter-spacing:-.01em}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fb{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.case h2{font-size:20px;margin:2px 0 6px}
+.case p{margin:6px 0;color:#C9D5E6}
+.case .eyebrow{color:var(--accent)}
+.goal{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--paper);white-space:nowrap}
+.chip.ok{border-color:rgba(75,227,181,.6);color:var(--good);background:rgba(75,227,181,.08)}
+.chip.no{border-color:rgba(255,107,122,.55);color:var(--bad);background:rgba(255,107,122,.07)}
+.scopeBox{position:relative;border-radius:11px;overflow:hidden;background:var(--paper);border:1px solid var(--edge)}
+.scopeBox::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(0,0,0,.35)),repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px)}
+canvas{display:block;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-top:10px;color:var(--muted)}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px;border-radius:2px}
+.time{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+.clock{font-family:var(--mono);font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--accent);text-shadow:0 0 16px rgba(75,227,181,.35);line-height:1.1}
+.tbar{display:flex;gap:3px;margin-top:6px}
+.tbar i{width:18px;height:5px;border-radius:2px;background:var(--line)}
+.tbar i.on{background:var(--accent);box-shadow:0 0 6px rgba(75,227,181,.6)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--accent);background:var(--accent);color:var(--onacc);border-radius:11px;padding:9px 18px;font-weight:700;box-shadow:0 4px 0 var(--accDeep),0 0 18px rgba(75,227,181,.25);transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:hover:not(:disabled){filter:brightness(1.06)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--accDeep)}
+.btn.ghost{background:var(--panel2);color:var(--ink);border-color:var(--edge);box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.btn.ghost:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{background:var(--panel);color:var(--muted);border-color:var(--line);box-shadow:0 4px 0 rgba(0,0,0,.35);cursor:not-allowed}
+.meters{display:grid;gap:8px;margin-top:14px}
+.meter{display:grid;grid-template-columns:136px 1fr 34px;align-items:center;gap:10px;font-size:13.5px;color:#C9D5E6}
+.bar{height:8px;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--good);border-radius:6px;transition:width .5s;box-shadow:0 0 8px currentColor;color:var(--good)}
+.bar b.warn{background:var(--warn);color:var(--warn)} .bar b.bad{background:var(--bad);color:var(--bad)}
+.meter span:last-child{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.toggles{display:grid;gap:4px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer}
+.toggle input{accent-color:var(--accent);width:16px;height:16px}
+.drug{display:grid;grid-template-columns:minmax(110px,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.drug:first-of-type{border-top:0}
+.drug .n{font-weight:600;display:flex;align-items:center}
+.drug .c{font-size:12px;color:var(--muted)}
+.drug.on .n{color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:var(--paper)}
+.seg button{border:0;background:transparent;padding:7px 12px;min-height:36px;font-size:13px;border-right:1px solid var(--line);color:var(--muted);transition:background .15s,color .15s}
+.seg button:last-child{border-right:0}
+.seg button:hover{color:var(--ink);background:var(--panel2)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--onacc);font-weight:700}
+.seg button[aria-pressed="true"][data-l="0"]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge)}
+.learn{border:1px solid var(--edge);background:var(--panel2);color:var(--accent);border-radius:50%;width:22px;height:22px;font-size:12px;line-height:1;margin-left:8px;font-weight:700;padding:0;flex:none}
+.learn:hover{background:var(--accent);color:var(--onacc)}
+.fluid{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;border-top:1px solid var(--line);padding-top:10px}
+.feed .note{font-size:14px}
+table.d{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px;margin:10px 0;font-variant-numeric:tabular-nums}
+table.d td,table.d th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+table.d th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+table.d td:first-child,table.d th:first-child{text-align:left;font-family:var(--body)}
+.up{color:var(--warn)} .dn{color:var(--accent)}
+.log{max-height:220px;overflow:auto;font-size:13px;display:grid;gap:6px;margin-top:10px}
+.log div{padding:3px 0 3px 10px;border-left:3px solid var(--line);color:#C9D5E6}
+.log .w{border-left-color:var(--warn)} .log .b{border-left-color:var(--bad)} .log .g{border-left-color:var(--good)}
+.disc{font-size:12px;color:var(--muted);margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line)}
+
+/* ---------- hộp thoại ---------- */
+.modal{position:fixed;inset:0;background:rgba(2,6,12,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}
+.modal[hidden]{display:none}
+.sheet{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--edge);border-radius:18px;max-width:540px;width:100%;padding:20px;max-height:92dvh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(75,227,181,.06);animation:pop .28s ease-out}
+.sheet h3{font-family:var(--display);font-size:22px;margin:2px 0 6px;letter-spacing:-.01em}
+.sheet .eyebrow{color:var(--accent)}
+.q{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.sheet.wide{max-width:940px}
+.lbody{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:10px}
+@media (max-width:760px){.lbody{grid-template-columns:minmax(0,1fr)}.q{grid-template-columns:1fr}.sheet{padding:16px}}
+#ltxt p{margin:0 0 10px}
+#ltxt ul{margin:0 0 10px;padding-left:18px;display:grid;gap:4px}
+.say{border-left:3px solid var(--accent);background:var(--accentSoft);padding:7px 12px;border-radius:0 8px 8px 0}
+.sl{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin:12px 0 2px}
+.sl b{font-family:var(--mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+#lctl{margin-top:4px}
+#law{margin-top:10px}
+.lila{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
+.bub{position:relative;background:var(--accentSoft);border:1px solid rgba(75,227,181,.25);border-radius:4px 14px 14px 14px;padding:8px 12px;font-size:14px}
+.bub .nm{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lpx{image-rendering:pixelated;flex:none}
+
+/* ---------- footer tác giả ---------- */
+.credit{display:flex;flex-direction:column;align-items:center;text-align:center;margin:40px 8px 0;padding:8px 0 28px;color:var(--muted)}
+.cr-pulse{width:min(220px,60%);height:auto;color:var(--accent);opacity:.9;margin-bottom:14px;filter:drop-shadow(0 0 6px rgba(75,227,181,.5))}
+.cr-k{font-size:12px;letter-spacing:.24em;font-weight:600;padding-left:.24em}
+.cr-n{font-size:20px;font-weight:800;color:var(--ink);margin-top:6px;letter-spacing:-.01em;line-height:1.25}
+.cr-s{font-size:15px;margin-top:4px;line-height:1.35}
+.cr-p{font-size:14px;margin-top:12px;border:1.5px solid var(--edge);border-radius:999px;padding:6px 16px;line-height:1.35;max-width:100%}
+.cr-v{font-size:11px;margin-top:10px;opacity:.75}
+.cr-hit{font-size:11px;margin-top:6px;opacity:.75}
+
+.pop{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes blink{50%{opacity:.15}}
+
+/* ================= CỐT TRUYỆN: khung vừa một màn hình ================= */
+#story{position:fixed;inset:0;z-index:9;overflow:hidden;color:var(--ink);background:
+  radial-gradient(900px 420px at 50% -8%,rgba(75,227,181,.10),transparent 65%),
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/26px 26px,
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/26px 26px,var(--bg)}
+#story[hidden],#story [hidden]{display:none!important}
+.swrap{height:100%;max-width:1240px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.shead{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 18px;padding:12px 20px 10px}
+.stt{min-width:0}
+.srow1{display:flex;align-items:center;gap:10px}
+#sK{color:var(--accent)}
+.shead h2{font-family:var(--display);font-weight:800;font-size:clamp(22px,2.8vw,30px);letter-spacing:-.02em;margin:1px 0 0;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sPh{display:flex;align-items:center;gap:0}
+#sPh b{position:relative;font:600 12.5px var(--body);padding:5px 12px;color:var(--muted);white-space:nowrap}
+#sPh b+b{margin-left:18px}
+#sPh b+b::before{content:"";position:absolute;left:-16px;top:50%;width:14px;height:2px;background:var(--line)}
+#sPh b.d{color:var(--accent)}
+#sPh b.d::after{content:" ✓"}
+#sPh b.d+b::before,#sPh b.n::before{background:rgba(75,227,181,.55)}
+#sPh b.n{background:var(--accent);color:var(--onacc);border-radius:999px;box-shadow:0 0 14px rgba(75,227,181,.45)}
+.sright{display:flex;align-items:center;gap:8px}
+.sprog{display:flex;gap:5px;align-items:center;margin-right:6px}
+.sprog i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);font:700 12.5px var(--mono);font-style:normal;color:var(--muted)}
+.sprog i.done{background:rgba(75,227,181,.14);color:var(--accent);border-color:rgba(75,227,181,.6)}
+.sprog i.now{background:var(--accent);color:var(--onacc);border-color:var(--accent);box-shadow:0 0 14px rgba(75,227,181,.6)}
+.sprog i.go{cursor:pointer}.sprog i.go:hover{border-color:var(--accent)}
+.ibtn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--panel);font-size:13.5px;font-weight:600;white-space:nowrap}
+.ibtn:hover{border-color:var(--accent)}
+.ibtn svg{width:18px;height:18px}
+
+.sbody{min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 20px 14px;scroll-behavior:smooth}
+.sgrid{--hw:clamp(290px,calc((100dvh - 300px)/1.29),470px);display:grid;grid-template-columns:minmax(0,1fr) var(--hw);gap:18px;align-items:start;min-height:100%}
+#sGrid[data-ph="intro"]{--hw:clamp(260px,calc((100dvh - 300px)/1.32),440px);grid-template-columns:var(--hw);justify-content:center;align-content:center}
+#sLeft{display:grid;gap:14px;min-width:0}
+.sctl{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:stretch}
+#sRight{display:grid;gap:10px;align-content:start;min-width:0}
+#story .scopeBox{border:1px solid var(--edge);border-radius:14px;box-shadow:0 0 0 1px rgba(75,227,181,.05),0 16px 36px rgba(0,0,0,.45);background:var(--paper)}
+.cardh{display:flex;align-items:center;gap:8px;padding:7px 12px;font:600 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);background:linear-gradient(90deg,rgba(75,227,181,.14),transparent 70%);border-bottom:1px solid var(--line)}
+.cardh .cl{margin-left:auto;font:700 13.5px var(--body);letter-spacing:0;text-transform:none;text-align:right;color:var(--accent)}
+.cardh i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);flex:none}
+.cardh.live i{background:var(--bad);box-shadow:0 0 9px var(--bad);animation:blink 1.1s steps(2,jump-none) infinite}
+#sEcg{display:block;width:100%;background:rgba(0,0,0,.3);border-bottom:1px solid var(--line)}
+#sHBox{width:100%}
+.stamp{position:absolute;right:12px;top:46px;z-index:2;font:800 15px var(--display);letter-spacing:.08em;color:var(--onacc);background:var(--accent);padding:6px 12px;border-radius:9px;transform:rotate(-6deg);box-shadow:0 0 0 3px rgba(4,37,27,.6),0 0 28px rgba(75,227,181,.8);pointer-events:none;opacity:0}
+.stamp.on{animation:stamp 1.6s ease-out forwards}
+@keyframes stamp{0%{opacity:0;transform:rotate(-6deg) scale(2.2)}18%{opacity:1;transform:rotate(-6deg) scale(.92)}28%{transform:rotate(-6deg) scale(1)}80%{opacity:1}100%{opacity:.0;transform:rotate(-6deg) scale(1)}}
+#story.win #sHBox{animation:winGlow 1.6s ease-out}
+@keyframes winGlow{0%,100%{box-shadow:0 16px 36px rgba(0,0,0,.45)}25%{box-shadow:0 0 0 2px var(--accent),0 0 46px rgba(75,227,181,.55)}}
+/* màn chờ: monitor đang chờ tín hiệu */
+.swait{position:relative;display:grid;place-items:center;text-align:center;aspect-ratio:1/1.12;border:1px solid var(--edge);border-radius:14px;color:var(--muted);font-size:15px;padding:24px;overflow:hidden;
+  background:linear-gradient(transparent calc(50% - 1px),rgba(75,227,181,.55) calc(50% - 1px),rgba(75,227,181,.55) calc(50% + 1px),transparent calc(50% + 1px)),
+  linear-gradient(var(--grid2) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid2) 1px,transparent 1px) 0 0/24px 24px,var(--paper)}
+.swait::after{content:"";position:absolute;left:0;top:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent);animation:sweep 2.6s linear infinite}
+@keyframes sweep{from{left:-10px}to{left:100%}}
+.swait>div{position:relative;z-index:1;background:rgba(7,17,30,.88);border:1px solid var(--line);border-radius:12px;padding:14px 18px;max-width:280px;margin-top:38%}
+.swait b{display:block;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+/* cần gạt */
+.lever{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:12px 14px 14px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--edge);border-radius:14px;box-shadow:0 16px 36px rgba(0,0,0,.4)}
+.lever .lt{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px}
+.lever .lt label{font-weight:700;font-size:14.5px}
+.tried{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted)}
+.tried i{width:12px;height:12px;border-radius:4px;border:1px solid var(--edge);background:var(--paper)}
+.tried i.on{background:var(--accent);border-color:var(--accent);box-shadow:0 0 8px var(--accent)}
+#sLev{-webkit-appearance:none;appearance:none;display:block;width:calc(80% + 34px);margin:8px 0 4px calc(10% - 17px);height:34px;background:transparent;cursor:pointer;--f:.5}
+#sLev::-webkit-slider-runnable-track{height:10px;border-radius:6px;border:1px solid var(--edge);background:
+  radial-gradient(circle,var(--edge) 2.5px,transparent 3px) 12px 50%/calc((100% - 34px)/4) 100% repeat-x,
+  linear-gradient(90deg,var(--accent) calc(17px + (100% - 34px)*var(--f)),var(--paper) 0)}
+#sLev::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-13px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#EFFFF9,var(--accent) 55%);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--accent),0 0 18px rgba(75,227,181,.8);transition:transform .12s}
+#sLev:active::-webkit-slider-thumb{transform:scale(1.15)}
+#sLev::-moz-range-track{height:10px;border-radius:6px;border:1px solid var(--edge);background:var(--paper)}
+#sLev::-moz-range-progress{height:10px;border-radius:6px 0 0 6px;background:var(--accent)}
+#sLev::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#EFFFF9,var(--accent) 55%);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--accent),0 0 18px rgba(75,227,181,.8)}
+#sLev:focus-visible{outline:none}
+#sLev:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--warn),0 0 18px rgba(255,194,75,.8)}
+#story[data-try="0"] #sLev::-webkit-slider-thumb{animation:thumbp 1.3s ease-in-out infinite}
+#story[data-try="0"] #sLev::-moz-range-thumb{animation:thumbp 1.3s ease-in-out infinite}
+@keyframes thumbp{50%{box-shadow:0 0 0 2px var(--accent),0 0 0 10px rgba(75,227,181,.22),0 0 24px rgba(75,227,181,.9)}}
+.ticks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.ticks button{min-height:42px;border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:5px 2px;font-size:12.5px;line-height:1.2;color:var(--muted);transition:all .15s}
+.ticks button:hover{border-color:var(--accent);color:var(--ink)}
+.ticks button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--onacc);font-weight:700;box-shadow:0 0 14px rgba(75,227,181,.45)}
+.ptabs{display:flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.ptabs button{flex:1;min-height:36px;border:0;background:transparent;border-radius:9px;padding:6px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.ptabs button[aria-pressed="true"]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge)}
+/* đồng hồ đo */
+.gauges{display:grid;gap:10px;align-content:center;padding:12px 14px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--edge);border-radius:14px;box-shadow:0 16px 36px rgba(0,0,0,.4)}
+.gcap{font-size:12px;color:var(--muted)}
+.g{display:grid;gap:5px;border-radius:10px}
+.g .gl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;font-weight:600}
+.g .gv{font-family:var(--mono);font-weight:600;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.g .gb{position:relative;height:14px;background:var(--paper);border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+.g .gb .band{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(75,227,181,.16) 0 4px,rgba(75,227,181,.05) 4px 8px);border-left:1px dashed rgba(75,227,181,.8);border-right:1px dashed rgba(75,227,181,.8)}
+.g .gb b{position:absolute;left:0;top:2px;bottom:2px;border-radius:0 6px 6px 0;transition:width .9s cubic-bezier(.2,.8,.2,1),background .9s;box-shadow:0 0 10px currentColor}
+.g.hl .gl{color:var(--accent)}
+.g.focus{padding:10px 12px;background:var(--accentSoft);border:1px solid rgba(75,227,181,.5);animation:ringp 1.7s ease-in-out infinite}
+.g.focus .gb{height:18px}
+.g.focus .gv{font-size:18px;color:var(--accent)}
+@keyframes ringp{50%{box-shadow:0 0 0 3px rgba(75,227,181,.22)}}
+/* đáy: LiLa + nút */
+.sdock{display:flex;align-items:flex-end;gap:14px;padding:10px 20px 14px;border-top:1px solid var(--edge);background:linear-gradient(180deg,rgba(12,23,39,.96),rgba(5,11,20,.98));box-shadow:0 -14px 30px rgba(0,0,0,.35)}
+.slila{display:flex;gap:12px;align-items:flex-end;flex:1;min-width:0}
+.slila .lpx{flex:none;margin-bottom:2px;animation:bob 1.6s steps(2) infinite;filter:drop-shadow(0 0 10px rgba(75,227,181,.3))}
+.slila .bub{position:relative;flex:1;min-width:0;background:var(--panel);border:1px solid var(--edge);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.45);padding:14px 16px 12px;font-size:16px;line-height:1.5;margin-bottom:4px;max-height:34dvh;overflow:auto}
+.slila .bub::before{content:"";position:absolute;left:-7px;bottom:26px;width:12px;height:12px;background:var(--panel);border-left:1px solid var(--edge);border-bottom:1px solid var(--edge);transform:rotate(45deg)}
+.slila .bub .nm{display:inline-block;margin:0 8px 0 0;background:var(--lila);color:#fff;font:700 10.5px var(--mono);letter-spacing:.1em;padding:2px 8px;border-radius:6px;vertical-align:2px}
+.slila #sTxt{display:inline}
+.slila .bub .btn{margin-top:10px;display:flex;width:max-content}
+.slila .tag{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font:600 12px var(--mono);letter-spacing:.04em;color:var(--accent)}
+.tag .sp{display:inline-flex;gap:3px}
+.tag .sp i{width:16px;height:5px;border-radius:2px;background:var(--line)}
+.tag .sp i.on{background:var(--accent);box-shadow:0 0 6px rgba(75,227,181,.6)}
+.slila .cnt{color:var(--muted);font-family:var(--mono);font-size:13px}
+.more-btn{display:block;margin-top:10px;background:transparent;border:1px dashed var(--accent);border-radius:9px;color:var(--accent);font-size:13.5px;font-weight:600;padding:6px 12px}
+.more{margin-top:8px}
+.slila .note{margin-top:8px;background:var(--accentSoft);border-radius:9px;padding:8px 12px;font-size:14.5px}
+.slila .note.trap{background:rgba(255,194,75,.09);border-left:3px solid var(--warn)}
+#story .btn{min-height:46px;padding:10px 20px;font-size:15.5px}
+#story .btn.sm{min-height:40px;padding:6px 14px;font-size:14px;font-weight:600}
+#sBub{animation:glow 1.7s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 4px 0 var(--accDeep),0 0 24px rgba(75,227,181,.8)}}
+.srow{display:flex;flex-direction:column;gap:8px;align-items:stretch;flex:none;width:clamp(170px,20vw,250px);margin-bottom:4px}
+.srow #sNext{order:-1}
+
+@media (max-width:860px){
+  .shead{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px 8px}
+  #sPh{grid-column:1/-1;order:3}
+  .sgrid{grid-template-columns:minmax(0,1fr);gap:12px}
+  #sGrid[data-ph="intro"]{--hw:min(100%,clamp(240px,calc((100dvh - 330px)/1.29),400px))}
+  #sLeft,#sRight,.sctl{display:contents}
+  #sLeft>.scopeBox{order:1}.lever{order:2}#sWait{order:3}#sTabs{order:4}#sHBox{order:5}#sGauges{order:6}
+  #sHBox{max-width:min(100%,430px);justify-self:center}
+  .swait{aspect-ratio:auto;min-height:120px}.swait>div{margin-top:0}
+  .sbody{padding:2px 12px 12px}
+}
+@media (max-width:640px){
+  .shead{gap:6px 10px}
+  .shead h2{font-size:22px}
+  .ibtn .lbl{display:none}.ibtn{padding:7px 9px}
+  .sprog{display:none}
+  #sPh b{padding:4px 9px;font-size:12px}
+  #sPh b+b{margin-left:12px}#sPh b+b::before{left:-11px;width:9px}
+  #sPh b:not(.n){font-size:0;padding:0;width:9px;height:9px;border-radius:50%;background:var(--line)}
+  #sPh b.d:not(.n){background:var(--accent)}
+  #sPh b.d::after{content:none}
+  .sdock{flex-direction:column;align-items:stretch;gap:8px;padding:8px 10px 10px}
+  .slila{gap:8px}
+  .slila .bub{font-size:15px;padding:11px 12px 10px;max-height:30dvh}
+  .slila .bub::before{bottom:18px}
+  .srow{flex-direction:row;width:auto;margin:0}
+  .srow #sNext{order:0;flex:1}.srow #sBack{flex:none}
+  #story .btn{min-height:44px;padding:8px 14px;font-size:15px}
+  .lever{padding:10px 10px 12px}
+  .ticks button{font-size:11.5px;min-height:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  .pop,.slila .lpx,.cardh.live i,#sBub,.g.focus,.tile.bad,.swait::after,.stamp.on,#story.win #sHBox,.sheet,#story[data-try="0"] #sLev::-webkit-slider-thumb,#story[data-try="0"] #sLev::-moz-range-thumb{animation:none}
+  .stamp.on{opacity:1}
+  .bar b,.g .gb b{transition:none}
+}
+.sctl:has(#sGauges[hidden]){grid-template-columns:minmax(0,1fr)}
+.lbody.solo{grid-template-columns:minmax(0,1fr);max-width:640px}
+.lbody.solo>div:first-child{display:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-snd" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ic-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.2 9.5 4.2 12 6c2.5-1.8 5.5-1.8 8-.5V19c-2.5-1.3-5.5-1.3-8 .5-2.5-1.8-5.5-1.8-8-.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 6v13.5" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="ic-cap" viewBox="0 0 24 24"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M6.5 11.5v4.2c3.2 2.4 7.8 2.4 11 0v-4.2M21.5 9.5v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="ic-mon" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 11h3l1.5-3 2 6 1.5-3h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 20.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+</svg>
+<div class="wrap">
+  <header class="appbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 27C9 22 4 17.5 4 11.8 4 8.6 6.5 6 9.6 6c2.6 0 4.6 1.5 6.4 3.6C17.8 7.5 19.8 6 22.4 6 25.5 6 28 8.6 28 11.8 28 17.5 23 22 16 27z" fill="#FF5D73" opacity=".22"/><path d="M3 16h7l2-4 3.5 9 3-12 2.5 7H29" fill="none" stroke="#4BE3B5" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+      <h1><small>LiLa · mô phỏng huyết động</small>Đêm trực CICU</h1>
+    </div>
+    <div class="cases" role="group" aria-label="Chọn ca bệnh">
+      <button class="tab" id="tab1" aria-pressed="true">Ca 1 · Sốc tim</button>
+      <button class="tab" id="tab2" aria-pressed="false">Ca 2 · Hở hai lá cấp</button>
+    </div>
+    <div class="tools">
+      <button class="tbtn hot" id="storyBtn">Cốt truyện của LiLa</button>
+      <button class="tbtn" id="tutor"><svg class="i"><use href="#ic-cap"/></svg><span class="lbl">Lớp học 5 phút</span></button>
+      <button class="tbtn sndb" id="sndBtn" aria-pressed="true"></button>
+    </div>
+  </header>
+
+  <div class="monitor"><div class="vitals" id="vitals" aria-live="off"></div></div>
+
+  <div class="cols">
+    <div class="stack">
+      <section class="card case" id="case"></section>
+      <section class="card sec-pv">
+        <div class="fb"><h2>Vòng áp suất–thể tích thất trái</h2><span class="eyebrow" id="pvTag"></span></div>
+        <div class="scopeBox"><canvas id="pv" aria-label="Vòng áp suất thể tích thất trái"></canvas></div>
+        <div class="legend">
+          <span><i style="border-color:var(--accent)"></i>Vòng hiện tại</span>
+          <span><i style="border-color:var(--ghost);border-top-style:dashed"></i>Vòng trước khi đổi</span>
+          <span><i style="border-color:var(--espvr)"></i>ESPVR (độ dốc = Ees, co bóp)</span>
+          <span><i style="border-color:var(--ea)"></i>Ea (hậu tải hiệu dụng)</span>
+          <span><i style="border-color:var(--edpvr)"></i>EDPVR (độ cứng thì tâm trương)</span>
+        </div>
+      </section>
+      <section class="card sec-wave">
+        <div class="fb"><h2>Sóng áp lực</h2><span class="eyebrow">ART · PCWP</span></div>
+        <div class="scopeBox"><canvas id="wave" aria-label="Sóng động mạch và mao mạch phổi"></canvas></div>
+        <div class="legend"><span><i style="border-color:var(--bad)"></i>Động mạch xâm lấn</span><span><i style="border-color:var(--accent)"></i>PCWP (áp lực mao mạch phổi bít)</span></div>
+      </section>
+      <section class="card sec-st">
+        <div class="fb"><h2>Đường Frank-Starling</h2><span class="eyebrow">SV tiến theo PCWP</span></div>
+        <div class="scopeBox"><canvas id="st" aria-label="Đường Frank Starling"></canvas></div>
+        <div class="legend"><span><i style="border-color:var(--ghost);border-top-style:dashed"></i>Tim bình thường</span><span><i style="border-color:var(--accent)"></i>Bệnh nhân này</span></div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="card sec-time">
+        <div class="time">
+          <div><div class="eyebrow">Thời gian ca trực</div><div class="clock" id="clock">0 / 8 giờ</div><div class="tbar" id="tbar" aria-hidden="true"></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn ghost" id="hint">Gợi ý</button>
+            <button class="btn" id="wait">Chờ 1 giờ</button>
+          </div>
+        </div>
+        <div class="meters" id="meters"></div>
+      </section>
+      <section class="card sec-drugs">
+        <div class="fb"><h2>Thuốc và can thiệp</h2>
+          <div class="toggles"><label class="toggle"><input type="checkbox" id="predOn" checked> Đoán trước khi đổi</label><label class="toggle"><input type="checkbox" id="lessOn" checked> Học trước mỗi thuốc mới</label></div></div>
+        <div id="drugs"></div>
+        <div class="fluid">
+          <div><div class="n" style="font-weight:600;display:flex;align-items:center">Truyền dịch 250 mL<button class="learn" id="fluidLearn" aria-label="Học về truyền dịch">?</button></div><div style="font-size:12px;color:var(--muted)">Bolus một lần</div></div>
+          <button class="btn ghost" id="fluid">Truyền</button>
+        </div>
+      </section>
+      <section class="card feed sec-feed">
+        <div class="fb"><h2>Vừa xảy ra</h2></div>
+        <div id="last" class="note">Chọn một thuốc để bắt đầu. Bạn sẽ được đoán trước độ dịch chuyển của vòng.</div>
+        <div class="log" id="log" aria-live="polite"></div>
+        <p class="disc">Mô hình đơn giản hóa để học khái niệm. Con số là ước lượng định tính, không dùng để quyết định điều trị thật. Hệ số thuốc chỉ minh họa sinh lý, không phải liều–đáp ứng. MAP tăng không bảo đảm tưới máu tốt: luôn xem cung lượng, tri giác, mao mạch, nước tiểu và lactate.</p>
+      </section>
+    </div>
+  </div>
+
+  <footer class="credit">
+    <svg class="cr-pulse" viewBox="0 0 200 28" aria-hidden="true"><path d="M2 14h68l6-8 6 18 8-20 6 10h102" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <div class="cr-k">PHÁT TRIỂN BỞI</div>
+    <div class="cr-n">BSNT. Lã Hoàng Linh</div>
+    <div class="cr-s">Chuyên ngành Hồi sức cấp cứu · VinUni</div>
+    <div class="cr-p">Dự án cá nhân · cùng Claude (Anthropic)</div>
+    <div class="cr-v">LiLa · Đêm Trực CICU v2.0</div>
+    <div class="cr-hit" id="crHit" hidden></div>
+<script>(function(){try{if(!/\.github\.io$/.test(location.hostname))return;var k='lila-cicu',s='hit_'+k,f=null;try{f=sessionStorage.getItem(s)}catch(e){}fetch('https://abacus.jasoncameron.dev/'+(f?'get':'hit')+'/edtools-lhl/'+k).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||typeof d.value!=='number')return;try{sessionStorage.setItem(s,'1')}catch(e){}if(!/[?&]tk\b/.test(location.search))return;var el=document.getElementById('crHit');el.textContent='Lượt xem: '+d.value.toLocaleString('vi-VN');el.hidden=false}).catch(function(){})}catch(e){}})();</script>
+  </footer>
+</div>
+
+<div id="story" hidden data-ph="intro"><div class="swrap">
+  <div class="shead">
+    <div class="stt"><div class="srow1"><div class="eyebrow" id="sK"></div></div><h2 id="sT"></h2></div>
+    <div class="phs" id="sPh"></div>
+    <div class="sright"><div class="sprog" id="sProg" role="img" aria-label="Tiến độ 6 màn"></div><button class="ibtn sndb" id="sSnd" aria-pressed="true"></button><button class="ibtn" id="sExit"><svg class="i"><use href="#ic-mon"/></svg><span class="lbl">Về ca trực</span></button></div>
+  </div>
+  <div class="sbody" id="sBody">
+  <div class="sgrid" id="sGrid" data-ph="intro">
+    <div id="sLeft">
+      <div class="scopeBox"><div class="cardh"><i></i>Hình ví dụ<span class="cl" id="sStLab"></span></div><canvas id="sStage" aria-label="Hình ví dụ đời thường"></canvas></div>
+      <div class="sctl" id="sCtl">
+        <div class="lever"><div class="lt"><label for="sLev">Kéo thanh để đổi mức</label><span class="tried" id="sTried"></span></div><input id="sLev" type="range" min="0" max="4" step="1" value="2"><div class="ticks" id="sTicks"></div></div>
+        <div class="gauges" id="sGauges"></div>
+      </div>
+    </div>
+    <div id="sRight">
+      <div class="swait" id="sWait" hidden><div><b>Chờ tín hiệu</b><span id="sWaitT"></span></div></div>
+      <div class="ptabs" id="sTabs" role="group" aria-label="Chọn hình"><button data-t="heart" aria-pressed="true">Tim mô phỏng</button><button data-t="loop" aria-pressed="false">Đường cong</button></div>
+      <div class="scopeBox" id="sHBox"><div class="cardh live"><i></i><span id="sHCap">Tim mô phỏng</span></div><div class="stamp" id="sStamp" aria-hidden="true">ĐẠT ✓</div><canvas id="sEcg" aria-hidden="true"></canvas><canvas id="sHeart" aria-label="Tim mô phỏng đang đập"></canvas><canvas id="sLoop" aria-label="Vòng áp suất thể tích" hidden></canvas></div>
+    </div>
+  </div>
+  </div>
+  <div class="sdock">
+    <div class="slila" id="sLila" aria-live="polite"></div>
+    <div class="srow"><button class="btn ghost sm" id="sBack">Quay lại</button><button class="btn" id="sNext">Tiếp</button></div>
+  </div>
+</div></div>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div class="modal" id="lm" hidden><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="lt">
+  <div class="eyebrow" id="lk"></div><h3 id="lt"></h3>
+  <div class="lbody"><div><div class="scopeBox" id="lcw"><canvas id="lc" aria-label="Đường cong minh họa"></canvas></div><div class="scopeBox" id="law"><canvas id="la" aria-label="Hình ví dụ trực quan"></canvas></div><div id="lctl"></div></div><div><div id="ltxt"></div><div id="lila"></div></div></div>
+  <div class="row"><button class="btn ghost" id="lSkip">Bỏ qua</button><button class="btn ghost" id="lBack">Quay lại</button><button class="btn" id="lNext">Tiếp</button></div>
+</div></div>
+
+<script>
+/*MODEL_START*/
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const K=1.7/(1400*70);            // Ea = K * SVR * HR  (bình thường: Ea 1,7 khi SVR 1400, HR 70)
+const REF_PVA=590000;             // PVA*HR của tim bình thường = chỉ số 100
+const CH=[
+ {id:1,tab:'Ca 1 · Sốc tim',title:'Sốc tim sau nhồi máu cơ tim thành trước',
+  story:'Nam 62 tuổi, nhồi máu cơ tim thành trước, đã đặt stent LAD cách đây 6 giờ. Lạnh, vã mồ hôi, khó thở, nước tiểu ít. Thất trái giãn, EF khoảng 18%.',
+  goal:'Trong 8 giờ: CI ≥ 2,2 · MAP ≥ 65 · PCWP ≤ 18 · lactate < 4 · không biến chứng nặng.',
+  base:{ees:0.6,svr:1350,hr:100,p:26,iabp:0},edpvr:{a:0.72,b:0.025,Vd:40},V0:20,bsa:1.9,mr:0,mrP:0,svr0:1350,
+  M0:{isch:20,arr:5,aki:10,edema:30,cn:0},lact0:4.8,
+  goalFn:m=>[['CI ≥ 2,2',m.CI>=2.2],['MAP ≥ 65',m.MAP>=65],['PCWP ≤ 18',m.P<=18]],lactMax:4,
+  hints:['Huyết áp chưa phải là cung lượng. Hãy nhìn CI và SvO₂, rồi nhìn chiều rộng của vòng.','Vòng đang lệch phải và hẹp: tim giãn, ESPVR dốc rất thấp. Cần tăng co bóp và hạ hậu tải, không phải tăng hậu tải.','Thử một thuốc tăng co bóp, cộng một thuốc giảm PCWP. Chú ý chỉ số nhu cầu oxy cơ tim.']},
+ {id:2,tab:'Ca 2 · Hở hai lá cấp',title:'Đứt cơ nhú, hở hai lá cấp sau nhồi máu',
+  story:'Nữ 68 tuổi, ngày thứ 4 sau nhồi máu thành sau. Đột ngột khó thở, phù phổi cấp, âm thổi tâm thu mới. Siêu âm: đứt cơ nhú, hở hai lá nặng, EF còn tốt. Đang chờ phẫu thuật.',
+  goal:'Cầu nối 8 giờ đến phẫu thuật: CI ≥ 2,2 · MAP ≥ 60 · PCWP ≤ 22 · phân suất hở ≤ 45% · không biến chứng nặng.',
+  base:{ees:1.9,svr:1400,hr:112,p:28,iabp:0},edpvr:{a:0.9,b:0.028,Vd:20},V0:10,bsa:1.7,mr:0.72,mrP:12,svr0:1400,
+  M0:{isch:10,arr:5,aki:8,edema:45,cn:0},lact0:3.9,
+  goalFn:m=>[['CI ≥ 2,2',m.CI>=2.2],['MAP ≥ 60',m.MAP>=60],['PCWP ≤ 22',m.P<=22],['Hở ≤ 45%',m.RF<=0.45]],lactMax:4,
+  hints:['Tim co bóp tốt nhưng một phần máu chạy ngược vào nhĩ trái. Vòng rộng mà cung lượng tiến vẫn thấp.','Phần chạy ngược phụ thuộc vào hậu tải. Tăng SVR làm hở nhiều hơn.','Giảm hậu tải làm máu đi về phía trước nhiều hơn, nhưng huyết áp có thể tụt. Theo dõi cả CI lẫn MAP.']}
+];
+const LV=['Tắt','Thấp','Vừa','Cao'];
+const DRUGS=[
+ {id:'ne',name:'Noradrenalin',cls:'Co mạch α',max:3,f:d=>({svr:1+0.25*d,ees:1+0.05*d,p:1*d}),
+  note:'Co mạch α mạnh: SVR tăng nhiều, co bóp tăng nhẹ. Huyết áp lên, nhưng tim yếu phải bơm chống hậu tải cao hơn nên thể tích nhát bóp có thể giảm. Nguy cơ: loạn nhịp, thiếu máu ngón và ruột.'},
+ {id:'vp',name:'Vasopressin',cls:'Co mạch V1',max:2,f:d=>({svr:1+0.22*d,hr:-2*d,p:0.5*d}),
+  note:'Co mạch qua thụ thể V1, không tăng co bóp. Có ích khi giãn mạch sau mổ tim. Ở thất trái suy chỉ làm hậu tải tăng. Nguy cơ: thiếu máu mạch vành, ruột, hạ natri.'},
+ {id:'dob',name:'Dobutamin',cls:'Tăng co bóp β1',max:3,f:d=>({ees:1+0.2*d,hr:6*d,svr:1-0.05*d,p:-1*d}),
+  note:'Kích thích β1: ESPVR dốc hơn, vòng rộng ra về bên trái. Nhịp tim tăng, giãn mạch nhẹ. Diện tích PVA và nhu cầu oxy tăng. Nguy cơ: loạn nhịp, thiếu máu cơ tim.'},
+ {id:'mil',name:'Milrinone',cls:'Ức chế PDE3',max:3,f:d=>({ees:1+0.15*d,svr:1-0.10*d,hr:2*d,p:-2*d}),
+  note:'Tăng co bóp và giãn mạch (cả mạch phổi), giảm PCWP rõ, ít tăng nhịp hơn dobutamin. Thải qua thận nên tác dụng kéo dài. Nguy cơ: tụt huyết áp, loạn nhịp.'},
+ {id:'epi',name:'Adrenalin',cls:'α và β',max:3,f:d=>({ees:1+0.25*d,hr:9*d,svr:[1,0.95,1.10,1.30][d],p:0.5*d}),
+  note:'Liều thấp: β chiếm ưu thế (co bóp, nhịp nhanh, giãn mạch nhẹ). Liều cao: α chiếm ưu thế, SVR tăng mạnh. Nhu cầu oxy tăng nhiều, lactate tăng do chuyển hóa (loại B).'},
+ {id:'ntg',name:'Nitroglycerin',cls:'Giãn tĩnh mạch',max:3,f:d=>({p:-4*d,svr:1-0.04*d,hr:2*d}),
+  note:'Giãn tĩnh mạch là chính: PCWP và tiền tải giảm, hậu tải giảm ít. Hợp với phù phổi khi huyết áp còn đủ. Nguy cơ: tụt huyết áp (nhất là nhồi máu thất phải), nhờn thuốc sau 24–48 giờ.'},
+ {id:'snp',name:'Nitroprusside',cls:'Giãn động mạch',max:3,f:d=>({svr:1-0.2*d,p:-2*d,hr:4*d}),
+  note:'Giãn động mạch mạnh: SVR giảm, vòng rộng ra, PCWP giảm. Trong hở hai lá cấp, giảm luồng máu chạy ngược. Nguy cơ: tụt huyết áp đột ngột, ngộ độc cyanide khi liều cao hoặc kéo dài.'},
+ {id:'fur',name:'Furosemid',cls:'Lợi tiểu quai',max:3,f:d=>({p:-1.5*d}),
+  note:'Giảm thể tích tuần hoàn: PCWP giảm dần theo từng giờ. Nếu tim đang ở nhánh phẳng của Starling thì cung lượng gần như không đổi. Nguy cơ: hạ kali gây loạn nhịp, suy thận do mất nước quá tay.'},
+ {id:'esm',name:'Esmolol',cls:'Chẹn β',max:2,f:d=>({ees:1-0.2*d,hr:-14*d}),
+  note:'Nhịp chậm, co bóp giảm. Ở sốc tim, đây là thuốc rất nguy hiểm vì lấy đi chỗ dựa cuối của cung lượng tim.'},
+ {id:'iabp',name:'Bóng đối xung (IABP)',cls:'Hỗ trợ cơ học',max:1,f:d=>({svr:1-0.12*d,p:-2*d}),
+  note:'Bóng xẹp ngay trước khi tim bóp (cuối tâm trương): giảm hậu tải và PCWP. Bóng phồng ngay khi van chủ đóng (đầu tâm trương): tăng áp lực tâm trương, tưới máu vành tốt hơn. Hỗ trợ khiêm tốn, khoảng 0,5 L/phút, tùy bệnh nhân. Chống chỉ định: bóc tách động mạch chủ, hở van chủ nặng. Nguy cơ: thiếu máu chi, chảy máu.'}
+];
+const FLUID_NOTE='Truyền 250 mL làm PCWP tăng, vòng dịch sang phải. Chỉ có lợi khi tim còn ở nhánh dốc của Starling. Ở tim đã giãn hay phổi đã ướt, thường chỉ thêm phù phổi.';
+
+function targetS(c,doses,vol,isch){
+  let ees=c.base.ees*(1-0.2*isch/100),svr=c.base.svr,hr=c.base.hr,p=c.base.p+vol,iabp=0;
+  for(const d of DRUGS){const l=doses[d.id]||0;if(!l)continue;const e=d.f(l);
+    if(e.ees)ees*=e.ees; if(e.svr)svr*=e.svr; if(e.hr)hr+=e.hr; if(e.p)p+=e.p;}
+  if(doses.iabp)iabp=1;
+  return {ees:Math.max(0.15,ees),svr:Math.max(300,svr),hr:clamp(hr,38,175),p,iabp};
+}
+function edpvr(e,V){return e.a*(Math.exp(e.b*(V-e.Vd))-1);}
+function compute(c,S){
+  const hr=S.hr,ees=S.ees,svr=S.svr,Ea=K*svr*hr;
+  let RF=0,dP=0;
+  if(c.mr){RF=clamp(c.mr*svr/c.svr0,0.05,0.85);dP=c.mrP*(RF/c.mr-1);}
+  const P=clamp(S.p+dP,2,42),e=c.edpvr;
+  let EDV=e.Vd+Math.log(P/e.a+1)/e.b;
+  EDV*=1-Math.max(0,hr-110)*0.0025;
+  const Eap=Ea*(1-RF);
+  const SVt=ees/(ees+Eap)*(EDV-c.V0), SVf=SVt*(1-RF), ESV=EDV-SVt, Pes=Eap*SVt;
+  const CO=SVf*hr/1000, CI=CO/c.bsa, cvp=clamp(4+0.25*(P-8),2,25);
+  let MAP=CO*svr/80+cvp, SBP=Pes, DBP=clamp((3*MAP-SBP)/2,22,Math.max(24,SBP-6));
+  if(S.iabp){DBP+=10;MAP+=4;}
+  const EDP=edpvr(e,EDV);
+  const PVA=0.5*Pes*Math.max(0,ESV-c.V0)+SVt*(Pes+DBP)/2*0.9;
+  const mvo2=PVA*hr*(1+0.3*(ees/c.base.ees-1))/REF_PVA*100;
+  const SvO2=clamp(20+16*CI,25,80);
+  return {hr,ees,svr,Ea,Eap,RF,P,EDV,ESV,SVt,SVf,Pes,CO,CI,cvp,MAP,SBP,DBP,EDP,mvo2,SvO2,vAmp:c.mr?50*RF:2.5,iabp:S.iabp};
+}
+const NORMAL_CH={base:{ees:2.8,svr:1400,hr:70,p:8},edpvr:{a:0.72,b:0.025,Vd:20},V0:10,bsa:1.9,mr:0,mrP:0,svr0:1400};
+function svAt(c,S,P){return compute(c,{...S,p:P-(c.mr?compute(c,S).P-S.p:0)}).SVf;}
+/*MODEL_END*/
+
+/*GAME_START*/
+const $=s=>document.querySelector(s);
+const cssv=n=>getComputedStyle((typeof ST!=='undefined'&&ST.open)?document.getElementById('story'):document.documentElement).getPropertyValue(n).trim();
+let G=null, chIdx=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function freshGame(i){const c=CH[i];return {ch:i,hour:0,doses:{},vol:0,M:{...c.M0},lact:c.lact0,pred:{n:0,ok:0},over:null,hint:0,last:null,log:[],ghost:null};}
+function cur(){return CH[G.ch];}
+function tgt(){return targetS(cur(),G.doses,G.vol,G.M.isch);}
+function met(){return compute(cur(),tgt());}
+
+let disp=null;
+function resetDisp(){disp={...tgt()};G.ghost=compute(cur(),disp);}
+
+/* ---------- UI build ---------- */
+function buildDrugs(){
+  const box=$('#drugs');box.innerHTML='';
+  for(const d of DRUGS){
+    const row=document.createElement('div');row.className='drug';
+    const labels=d.max===1?['Tắt','Bật']:d.max===2?['Tắt','Thấp','Cao']:LV;
+    row.innerHTML='<div><div class="n">'+d.name+'<button class="learn" aria-label="Học về '+d.name+'">?</button></div><div class="c">'+d.cls+'</div></div><div class="seg" role="group" aria-label="'+d.name+'" data-id="'+d.id+'"></div>';
+    const seg=row.querySelector('.seg');
+    row.querySelector('.learn').addEventListener('click',()=>drugLesson(d,null));
+    labels.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.dataset.l=i;b.id='dr-'+d.id+'-'+i;b.addEventListener('click',()=>tryDose(d,i));seg.appendChild(b);});
+    box.appendChild(row);
+  }
+}
+function refreshDrugs(){
+  for(const d of DRUGS){const l=G.doses[d.id]||0;
+    const sg=document.querySelector('#drugs .seg[data-id="'+d.id+'"]');if(sg){sg.closest('.drug').classList.toggle('on',l>0);sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.l===l)));}}
+}
+function renderCase(){
+  const c=cur(),m=met();
+  const chips=c.goalFn(m).map(([t,ok])=>'<span class="chip '+(ok?'ok':'no')+'">'+(ok?'✓ ':'')+t+'</span>').join('');
+  const lactOk=G.lact<c.lactMax;
+  $('#case').innerHTML='<div class="eyebrow">Bệnh án</div><h2>'+c.title+'</h2><p>'+c.story+'</p><p><b>Mục tiêu.</b> '+c.goal+'</p><div class="goal">'+chips+'<span class="chip '+(lactOk?'ok':'no')+'">'+(lactOk?'✓ ':'')+'Lactate &lt; '+c.lactMax+'</span></div>';
+  $('#pvTag').textContent=c.mr?'hở hai lá cấp':'suy bơm thất trái';
+}
+function tileCls(v,good,warn){return v>=good?'good':v>=warn?'warn':'bad';}
+function renderVitals(m){
+  const c=cur();
+  const spo2=Math.round(clamp(98-G.M.edema*0.22,70,99));
+  const T=[
+    ['Nhịp tim',Math.round(m.hr),'/phút',m.hr>120||m.hr<50?'bad':m.hr>105?'warn':'good'],
+    ['Huyết áp',Math.round(m.SBP)+'/'+Math.round(m.DBP),'MAP '+Math.round(m.MAP),m.MAP>=65?'good':m.MAP>=55?'warn':'bad'],
+    ['CI',m.CI.toFixed(2),'L/phút/m²',tileCls(m.CI,2.2,1.8)],
+    ['PCWP',Math.round(m.P),'mmHg',m.P<=18?'good':m.P<=24?'warn':'bad'],
+    ['SvO₂',Math.round(m.SvO2),'%',tileCls(m.SvO2,60,50)],
+    ['Lactate',G.lact.toFixed(1),'mmol/L',G.lact<2.5?'good':G.lact<4?'warn':'bad'],
+    ['SpO₂',spo2,'%',tileCls(spo2,94,90)],
+    ['O₂ cơ tim',Math.round(m.mvo2),'chuẩn = 100',m.mvo2<=130?'good':m.mvo2<=150?'warn':'bad']
+  ];
+  const CHN=['hr','art','ci','pa','svo2','lac','spo2','o2'];$('#vitals').innerHTML=T.map((t,i)=>'<div class="tile c-'+CHN[i]+' '+t[3]+'"><div class="k">'+t[0]+'</div><div class="v">'+t[1]+'</div><div class="u">'+t[2]+'</div></div>').join('');
+}
+const MLAB={isch:'Thiếu máu cơ tim',arr:'Nguy cơ loạn nhịp',aki:'Tổn thương thận',edema:'Phù phổi',cn:'Độc cyanide'};
+function renderMeters(){
+  $('#meters').innerHTML=Object.keys(MLAB).map(k=>{const v=Math.round(G.M[k]);const cl=v>=75?'bad':v>=50?'warn':'';
+    return '<div class="meter"><span>'+MLAB[k]+'</span><div class="bar"><b class="'+cl+'" style="width:'+v+'%"></b></div><span>'+v+'</span></div>';}).join('');
+  $('#clock').textContent=G.hour+' / 8 giờ';$('#tbar').innerHTML=Array.from({length:8},(_,i)=>'<i class="'+(i<G.hour?'on':'')+'"></i>').join('');
+  $('#wait').textContent=G.hour>=8?'Xem kết quả':'Chờ 1 giờ';
+  $('#wait').disabled=!!G.over&&G.hour<8;
+}
+function renderLog(){
+  $('#log').innerHTML=G.log.slice().reverse().map(e=>'<div class="'+e[0]+'">'+e[1]+'</div>').join('');
+}
+function renderLast(){
+  const L=G.last;if(!L){$('#last').innerHTML=lilaRow(cur().mr?'Bác sĩ ơi, phổi ướt, âm thổi mới xuất hiện. Tim này bóp khỏe nhưng máu đang chạy ngược vào nhĩ. Nhìn vòng và sóng v nhé, rồi chọn thuốc đầu tiên.':'Chào bác sĩ trực. Bệnh nhân lạnh, vòng thì hẹp và lệch phải. Trước khi cho thuốc, thử đoán xem núm nào cần vặn. Bấm dấu ? cạnh thuốc nếu cần mình giảng.');return;}
+  const rows=[['PCWP','P',0,' mmHg'],['SVR','svr',0,''],['Co bóp Ees','ees',2,''],['Nhịp tim','hr',0,''],['SV tiến','SVf',0,' mL'],['CI','CI',2,''],['MAP','MAP',0,''],['Nhu cầu O₂','mvo2',0,'']];
+  let t='<table class="d"><tr><th></th><th>Trước</th><th>Sau</th></tr>';
+  for(const [n,k,dg] of rows){const a=L.before[k],b=L.after[k];const dif=b-a;const cl=Math.abs(dif)<Math.pow(10,-dg)*0.5?'':dif>0?'up':'dn';
+    t+='<tr><td>'+n+'</td><td>'+a.toFixed(dg)+'</td><td class="'+cl+'">'+b.toFixed(dg)+(cl?(dif>0?' ▲':' ▼'):'')+'</td></tr>';}
+  t+='</table>';
+  let pr='';
+  if(L.pred){pr='<p><b>Bạn đoán đúng '+L.pred.ok+'/3.</b> '+L.pred.detail+'</p>';}
+  $('#last').innerHTML='<b>'+L.title+'</b><p>'+L.note+'</p>'+t+pr+lilaRow(L.quip);
+}
+
+/* ---------- actions ---------- */
+function describe(action){return action.type==='fluid'?'Truyền dịch 250 mL':action.drug.name+' · '+(action.drug.max===1?(action.level?'Bật':'Tắt'):LV[action.level]);}
+function afterState(action){
+  const doses={...G.doses};let vol=G.vol;
+  if(action.type==='fluid')vol=Math.min(15,vol+3);else doses[action.drug.id]=action.level;
+  return {doses,vol};
+}
+function tryDose(d,level){
+  if((G.doses[d.id]||0)===level||G.over)return;
+  const a={type:'dose',drug:d,level};
+  const go=()=>{if($('#predOn').checked)openPredict(a);else commit(a,null);};
+  if(level>0&&$('#lessOn').checked&&!G.seen[d.id]){G.seen[d.id]=1;drugLesson(d,go);}else go();
+}
+function tryFluid(){if(G.over)return;const a={type:'fluid'};
+  const go=()=>{if($('#predOn').checked)openPredict(a);else commit(a,null);};
+  if($('#lessOn').checked&&!G.seen.fluid){G.seen.fluid=1;drugLesson(FLUID_D,go);}else go();}
+const DIM=[['Tiền tải (PCWP)','p',1.5,true],['Hậu tải (SVR)','svr',0.04,false],['Co bóp (Ees)','ees',0.04,false]];
+function sgn(a,b,thr,abs){const d=abs?b-a:(b-a)/a;return d>thr?1:d<-thr?-1:0;}
+function openPredict(a){
+  const c=cur(),B=met(),n=afterState(a),A=compute(c,targetS(c,n.doses,n.vol,G.M.isch));
+  const truth=DIM.map(([_,k,thr,abs])=>sgn(B[k==='p'?'P':k],A[k==='p'?'P':k],thr,abs));
+  const ans=[null,null,null];
+  const sh=$('#sheet');
+  const names=['Giảm','Giữ nguyên','Tăng'];
+  sh.innerHTML='<div class="eyebrow">Đoán trước</div><h3>'+describe(a)+'</h3><p style="margin:4px 0 8px;color:var(--muted)">Vòng sẽ dịch chuyển thế nào? Chọn rồi xem kết quả thật.</p>'+
+    DIM.map((d,i)=>'<div class="q"><span>'+d[0]+'</span><div class="seg" data-i="'+i+'">'+names.map((t,j)=>'<button data-v="'+(j-1)+'" aria-pressed="false">'+t+'</button>').join('')+'</div></div>').join('')+
+    '<div class="row"><button class="btn ghost" id="pSkip">Bỏ qua, cho luôn</button><button class="btn" id="pOk" disabled>Xác nhận và cho</button></div>';
+  $('#modal').hidden=false;
+  sh.querySelectorAll('.seg').forEach(seg=>seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    const i=+seg.dataset.i;ans[i]=+b.dataset.v;seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    $('#pOk').disabled=ans.some(v=>v===null);})));
+  $('#pSkip').onclick=()=>{$('#modal').hidden=true;commit(a,null);};
+  $('#pOk').onclick=()=>{
+    $('#modal').hidden=true;
+    let ok=0;const det=[];
+    DIM.forEach((d,i)=>{const right=ans[i]===truth[i];if(right)ok++;
+      det.push(d[0].split(' (')[0]+': '+(right?'đúng':'thực tế '+names[truth[i]+1].toLowerCase()));});
+    G.pred.n+=3;G.pred.ok+=ok;
+    commit(a,{ok,detail:det.join(' · ')+'.'});
+  };
+}
+function commit(a,pred){
+  const c=cur(),before=met();
+  G.ghost=before;
+  const n=afterState(a);G.doses=n.doses;G.vol=n.vol;
+  const after=met();
+  G.last={title:describe(a),note:a.type==='fluid'?FLUID_NOTE:a.drug.note,before,after,pred,quip:lilaQuip(before,after)};
+  refreshDrugs();renderLast();renderCase();renderVitals(after);try{const el=$('#last'),r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});}catch(e){}
+}
+
+function stepHour(){
+  if(G.over){return;}
+  const c=cur(),S=tgt(),m=compute(c,S),M=G.M,d=G.doses,x=id=>d[id]||0;
+  const ev=[];
+  const L0=G.lact;
+  // thể tích
+  G.vol=clamp(G.vol-1.5*x('fur')+(m.CI<2?0.5:0),-12,15);
+  // lactate
+  G.lact=clamp(G.lact+clamp(1.6*(2.2-m.CI),-0.9,1.2)+0.3*x('epi'),1,15);
+  // thiếu máu cơ tim
+  let di=Math.max(0,m.mvo2-150)*0.35+Math.max(0,42-m.DBP)*1.2;
+  if(d.iabp&&di>0)di*=0.6;
+  if(di===0&&m.mvo2<130&&m.DBP>=50)di=-2;
+  M.isch=clamp(M.isch+di,0,100);
+  // loạn nhịp
+  let da=Math.max(0,m.hr-112)*0.7+6*x('epi')+3.5*x('dob')+2*x('mil')+2*x('fur')-4;
+  if(m.hr<50){da+=25;ev.push(['b','Nhịp chậm '+Math.round(m.hr)+'/phút, nghi block nhĩ thất do chẹn β.']);}
+  M.arr=clamp(M.arr+da,0,100);
+  // thận
+  let dk=(m.MAP<60?10:0)+(m.CI<2?7:0)+(m.P<8&&x('fur')?8:0)+1.5*x('fur');
+  if(m.MAP>=65&&m.CI>=2.2)dk-=3;
+  M.aki=clamp(M.aki+dk,0,100);
+  // phổi
+  M.edema=clamp(M.edema+Math.max(0,m.P-20)*3-(m.P<=16?8:0),0,100);
+  // cyanide
+  const sn=x('snp');
+  M.cn=clamp(M.cn+2.4*sn*sn-(sn?0.5:1.5),0,100);
+  G.hour++;
+  const dl=G.lact-L0;
+  ev.push([dl<=-0.2?'g':dl>=0.3?'w':'',  'Giờ '+G.hour+': lactate '+G.lact.toFixed(1)+' ('+(dl>=0?'+':'')+dl.toFixed(1)+'), CI '+m.CI.toFixed(2)+', MAP '+Math.round(m.MAP)+', PCWP '+Math.round(m.P)+'.']);
+  if(dl<=-0.2)ev.push(['g','Lila: lactate đang xuống, mô bắt đầu được tưới máu trở lại. Giữ vững nhé.']);
+  else if(dl>=0.3)ev.push(['w','Lila: lactate vẫn nhích lên, nghĩa là dòng máu chưa đủ. Nhìn lại chiều rộng của vòng.']);
+  if(M.arr>=60&&M.arr<100)ev.push(['w','Ngoại tâm thu thất dày. Xem lại kali, nhịp tim và liều thuốc tăng co bóp.']);
+  if(M.isch>=60&&M.isch<100)ev.push(['w','ST chênh thêm, troponin tăng nhanh: cơ tim đang thiếu oxy vì nhu cầu quá cao hoặc áp lực tâm trương thấp.']);
+  if(M.aki>=60&&M.aki<100)ev.push(['w','Nước tiểu rất ít, creatinine tăng.']);
+  if(M.cn>=50&&M.cn<100)ev.push(['w','Toan chuyển hóa tăng dù cung lượng tốt: nghi tích lũy cyanide do nitroprusside.']);
+  if(M.edema>=60&&M.edema<100)ev.push(['w','Ran ẩm lan lên hai đỉnh phổi, SpO₂ giảm.']);
+  ev.forEach(e=>G.log.push(e));
+  // thất bại
+  let why=null;
+  if(M.arr>=100)why='Rung thất. Loạn nhịp do nhịp quá nhanh hoặc dùng nhiều thuốc kích thích β, thiếu kali.';
+  else if(M.isch>=100)why='Nhồi máu lan rộng, cơ tim mất thêm co bóp. Nhu cầu oxy quá cao hoặc áp lực tâm trương quá thấp trong nhiều giờ.';
+  else if(M.aki>=100)why='Suy thận cấp cần lọc máu. MAP thấp, cung lượng thấp hoặc lợi tiểu quá tay kéo dài.';
+  else if(M.edema>=100)why='Phù phổi nặng cần đặt nội khí quản. PCWP cao quá lâu.';
+  else if(M.cn>=100)why='Ngộ độc cyanide. Nitroprusside liều cao hoặc kéo dài.';
+  else if(G.lact>=12||m.CI<1.0||m.MAP<40)why='Sốc không hồi phục: cung lượng quá thấp, lactate tăng không kiểm soát.';
+  if(why){G.over={win:false,why};G.log.push(['b','Giờ '+G.hour+': '+why]);}
+  renderMeters();renderLog();renderVitals(met());renderCase();
+  if(G.over||G.hour>=8)showResult();
+}
+function showResult(){
+  const c=cur(),m=met(),M=G.M;
+  const crit=c.goalFn(m).concat([['Lactate < '+c.lactMax,G.lact<c.lactMax],['Không biến chứng ≥ 70',Math.max(M.isch,M.arr,M.aki,M.edema,M.cn)<70]]);
+  const okN=crit.filter(x=>x[1]).length;
+  const dead=G.over&&!G.over.win;
+  const stars=dead?0:okN>=crit.length?3:okN>=crit.length-1?2:1;
+  const pr=G.pred.n?Math.round(100*G.pred.ok/G.pred.n)+'% ('+G.pred.ok+'/'+G.pred.n+')':'chưa có lượt đoán nào';
+  const RM=[['PCWP','PCWP còn cao: giảm tiền tải (furosemid; nitroglycerin khi huyết áp cho phép).'],['CI','CI còn thấp: tăng co bóp (dobutamin, milrinone) hoặc giảm hậu tải nếu huyết áp cho phép.'],['MAP','MAP còn thấp: cân nhắc co mạch (noradrenalin) hoặc hỗ trợ cơ học; tránh thuốc giãn mạch.'],['Lactate','Lactate còn cao: tìm nguyên nhân giảm tưới máu, đánh giá lại cung lượng.'],['Hở','Còn hở nhiều: giảm hậu tải vừa phải, tránh co mạch mạnh.']];
+  const fails=crit.filter(x=>!x[1]).map(x=>x[0]),remedy=RM.filter(r=>fails.some(f=>f.indexOf(r[0])===0)).map(r=>r[1]);
+  const lesson=c.mr?
+    'Ca này dạy: phần máu chạy ngược phụ thuộc hậu tải. Giảm SVR làm máu đi tiến nhiều hơn và hạ PCWP, nhưng cái giá là huyết áp. Co mạch để "kéo huyết áp" làm hở nặng hơn.':
+    'Ca này dạy: huyết áp không phải cung lượng. Tim giãn, ESPVR thấp: tăng hậu tải làm SV giảm. Tăng co bóp giúp vòng rộng ra, nhưng tăng nhu cầu oxy cơ tim, nên phải cân bằng với loạn nhịp và thiếu máu.';
+  const sh=$('#sheet');
+  sh.innerHTML='<div class="eyebrow">Kết thúc ca · giờ '+G.hour+'</div><h3>'+(dead?'Bệnh nhân diễn tiến xấu':stars===3?'Bệnh nhân ổn định':'Qua ca, chưa đạt hết mục tiêu')+'</h3>'+
+    '<p style="font-size:22px;margin:4px 0" aria-label="'+stars+' trên 3 sao">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</p>'+
+    (dead?'<p><b>Nguyên nhân.</b> '+G.over.why+'</p>':'')+
+    '<div class="goal">'+crit.map(([t,ok])=>'<span class="chip '+(ok?'ok':'no')+'">'+(ok?'✓ ':'')+t+'</span>').join('')+'</div>'+
+    '<p>Đoán đúng đường cong: <b>'+pr+'</b>.</p>'+(remedy.length?'<p><b>Lẽ ra có thể.</b> '+remedy.join(' ')+' <span style="color:var(--muted)">(Cần bác sĩ xác nhận khi áp dụng ngoài đời.)</span></p>':'')+'<p>'+lesson+'</p>'+
+    '<div class="row"><button class="btn ghost" id="rClose">Xem lại màn hình</button><button class="btn" id="rAgain">Chơi lại ca này</button>'+(chIdx===0?'<button class="btn" id="rNext">Sang ca 2</button>':'')+'</div>';
+  $('#modal').hidden=false;
+  $('#rClose').onclick=()=>{$('#modal').hidden=true;if(!G.over)G.over={win:true};renderMeters();};
+  $('#rAgain').onclick=()=>{$('#modal').hidden=true;start(chIdx);};
+  if($('#rNext'))$('#rNext').onclick=()=>{$('#modal').hidden=true;start(1);};
+}
+
+/* ---------- drawing ---------- */
+function fit(cv,ar){const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth;const h=Math.round(w*ar);
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+'px';}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return [g,w,h];}
+function quad(p0,c,p1,n){const o=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;o.push([u*u*p0[0]+2*u*t*c[0]+t*t*p1[0],u*u*p0[1]+2*u*t*c[1]+t*t*p1[1]]);}return o;}
+function loopPts(c,m){
+  const e=c.edpvr,pts=[];
+  const A=[m.EDV,m.EDP];
+  if(!c.mr){
+    const B=[m.EDV,Math.max(m.DBP,m.EDP+2)],C=[m.ESV,m.Pes],D=[m.ESV,Math.max(2,Math.min(edpvr(e,m.ESV),m.EDP))];
+    pts.push(A,B);
+    quad(B,[m.EDV-0.25*m.SVt,m.Pes*1.18],C,24).forEach(p=>pts.push(p));
+    pts.push(D);
+    const n=24;for(let i=1;i<=n;i++){const V=D[0]+(m.EDV-D[0])*i/n;pts.push([V,Math.max(D[1],edpvr(e,V))]);}
+  }else{
+    const pk=[m.EDV-0.12*m.SVt,m.Pes*1.1],C=[m.ESV,m.Pes],D=[m.ESV+0.1*m.SVt,m.EDP+m.vAmp*0.6];
+    pts.push(A);
+    quad(A,[m.EDV,m.Pes*0.8],pk,10).forEach(p=>pts.push(p));
+    quad(pk,[m.EDV-0.45*m.SVt,m.Pes*1.08],C,16).forEach(p=>pts.push(p));
+    quad(C,[m.ESV+0.02*m.SVt,D[1]*0.8],D,8).forEach(p=>pts.push(p));
+    quad(D,[m.ESV+0.6*m.SVt,D[1]*0.85],A,16).forEach(p=>pts.push(p));
+  }
+  return pts;
+}
+function drawPV(cv,c,m,gm,o){
+  o=o||{};const [g,w,h]=fit(cv,o.ar||0.68);
+  const L=46,R=12,T=14,Bm=30,VX=270,PY=170;
+  const sx=v=>L+(w-L-R)*v/VX, sy=p=>h-Bm-(h-Bm-T)*p/PY;
+  g.clearRect(0,0,w,h);g.fillStyle=cssv('--paper');g.fillRect(0,0,w,h);
+  g.lineWidth=1;
+  for(let v=0;v<=VX;v+=10){g.strokeStyle=v%50===0?cssv('--grid2'):cssv('--grid');g.beginPath();g.moveTo(sx(v),sy(0));g.lineTo(sx(v),sy(PY));g.stroke();}
+  for(let p=0;p<=PY;p+=10){g.strokeStyle=p%50===0?cssv('--grid2'):cssv('--grid');g.beginPath();g.moveTo(sx(0),sy(p));g.lineTo(sx(VX),sy(p));g.stroke();}
+  g.fillStyle=cssv('--muted');g.font='11px '+cssv('--mono');g.textAlign='right';
+  for(let p=0;p<=150;p+=50)g.fillText(p,L-6,sy(p)+4);
+  g.textAlign='center';for(let v=0;v<=250;v+=50)g.fillText(v,sx(v),h-Bm+15);
+  g.fillText('Thể tích thất trái (mL)',sx(VX/2),h-4);
+  g.save();g.translate(11,sy(PY/2));g.rotate(-Math.PI/2);g.fillText('Áp lực (mmHg)',0,0);g.restore();
+  // EDPVR
+  g.strokeStyle=cssv('--edpvr');g.lineWidth=2;g.beginPath();let first=true;
+  for(let V=c.edpvr.Vd;V<=VX;V+=2){const p=edpvr(c.edpvr,V);if(p>PY)break;const X=sx(V),Y=sy(p);if(first){g.moveTo(X,Y);first=false;}else g.lineTo(X,Y);}g.stroke();
+  // ESPVR
+  g.strokeStyle=cssv('--espvr');g.beginPath();g.moveTo(sx(c.V0),sy(0));const vend=Math.min(VX,c.V0+PY/m.ees);g.lineTo(sx(vend),sy(m.ees*(vend-c.V0)));g.stroke();
+  // Ea
+  g.strokeStyle=cssv('--ea');g.setLineDash([]);g.beginPath();g.moveTo(sx(m.EDV),sy(0));g.lineTo(sx(m.ESV),sy(m.Pes));g.stroke();
+  // ghost
+  const gp=loopPts(c,gm);g.strokeStyle=cssv('--ghost');g.lineWidth=1.5;g.setLineDash([5,4]);g.beginPath();gp.forEach((p,i)=>i?g.lineTo(sx(p[0]),sy(p[1])):g.moveTo(sx(p[0]),sy(p[1])));g.closePath();g.stroke();g.setLineDash([]);
+  // loop
+  const lp=loopPts(c,m);g.beginPath();lp.forEach((p,i)=>i?g.lineTo(sx(p[0]),sy(p[1])):g.moveTo(sx(p[0]),sy(p[1])));g.closePath();
+  g.fillStyle=cssv('--accent');g.globalAlpha=0.22;g.fill();g.globalAlpha=1;g.strokeStyle=cssv('--accent');g.lineWidth=2.6;g.stroke();
+  // nhãn
+  g.font='600 11px '+cssv('--mono');g.textAlign='left';
+  g.fillStyle=cssv('--espvr');g.fillText('ESPVR  Ees '+m.ees.toFixed(2),sx(Math.min(vend,VX-95)),Math.max(14,sy(m.ees*(Math.min(vend,VX-95)-c.V0))-6));
+  g.fillStyle=cssv('--ea');g.fillText('Ea '+m.Ea.toFixed(2),sx(m.EDV)+4,sy(8));
+  g.fillStyle=cssv('--edpvr');g.fillText('EDPVR',sx(c.edpvr.Vd+ (VX-c.edpvr.Vd)*0.55),sy(Math.min(60,edpvr(c.edpvr,c.edpvr.Vd+(VX-c.edpvr.Vd)*0.55)))-6);
+  g.fillStyle=cssv('--ink');g.textAlign='left';
+  g.fillText('SV tống '+Math.round(m.SVt)+' mL'+(c.mr?'  ·  SV tiến '+Math.round(m.SVf)+' mL  ·  hở '+Math.round(m.RF*100)+'%':''),L+8,T+8);
+  g.fillText('EDV '+Math.round(m.EDV)+'  ESV '+Math.round(m.ESV)+' mL',L+8,T+22);
+  if(o.dot!=null){
+    const pts=loopPts(c,m),ix=o.dot*(pts.length-1),i0=Math.floor(ix),f=ix-i0,p0=pts[i0],p1=pts[Math.min(pts.length-1,i0+1)];
+    const dx=sx(p0[0]+(p1[0]-p0[0])*f),dy=sy(p0[1]+(p1[1]-p0[1])*f);
+    g.fillStyle=cssv('--bad');g.beginPath();g.arc(dx,dy,7,0,7);g.fill();g.strokeStyle=cssv('--panel');g.lineWidth=2;g.stroke();
+    const ph=ix<1?'② Co đẳng tích':ix<26?'③ Tống máu':ix<27?'④ Giãn đẳng tích':'① Đổ đầy';
+    g.fillStyle=cssv('--bad');g.font='700 13px '+cssv('--body');g.textAlign='right';g.fillText(ph,w-R-6,T+16);
+  }
+}
+function drawStarling(cv,c,S,ar){
+  const [g,w,h]=fit(cv,ar||0.5),m=compute(c,S);
+  const L=44,R=12,T=12,Bm=28,XM=36,YM=110;
+  const sx=v=>L+(w-L-R)*v/XM, sy=v=>h-Bm-(h-Bm-T)*v/YM;
+  g.clearRect(0,0,w,h);g.fillStyle=cssv('--paper');g.fillRect(0,0,w,h);
+  for(let v=0;v<=XM;v+=2){g.strokeStyle=v%10===0?cssv('--grid2'):cssv('--grid');g.beginPath();g.moveTo(sx(v),sy(0));g.lineTo(sx(v),sy(YM));g.stroke();}
+  for(let v=0;v<=YM;v+=10){g.strokeStyle=v%50===0?cssv('--grid2'):cssv('--grid');g.beginPath();g.moveTo(sx(0),sy(v));g.lineTo(sx(XM),sy(v));g.stroke();}
+  g.fillStyle=cssv('--muted');g.font='11px '+cssv('--mono');g.textAlign='right';for(let v=0;v<=100;v+=50)g.fillText(v,L-6,sy(v)+4);
+  g.textAlign='center';for(let v=0;v<=30;v+=10)g.fillText(v,sx(v),h-Bm+14);
+  g.fillText('PCWP (mmHg)',sx(XM/2),h-3);
+  g.save();g.translate(11,sy(YM/2));g.rotate(-Math.PI/2);g.fillText('SV tiến (mL)',0,0);g.restore();
+  // chuẩn
+  g.strokeStyle=cssv('--ghost');g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();
+  for(let P=2;P<=XM;P+=1){const s=compute(NORMAL_CH,{ees:2.8,svr:1400,hr:70,p:P,iabp:0}).SVf;P===2?g.moveTo(sx(P),sy(s)):g.lineTo(sx(P),sy(s));}g.stroke();g.setLineDash([]);
+  // bệnh nhân
+  g.strokeStyle=cssv('--accent');g.lineWidth=2.6;g.beginPath();
+  for(let P=2;P<=XM;P+=1){const s=svAt(c,S,P);P===2?g.moveTo(sx(P),sy(s)):g.lineTo(sx(P),sy(s));}g.stroke();
+  const px=sx(m.P),py=sy(m.SVf);
+  g.fillStyle=cssv('--accent');g.beginPath();g.arc(px,py,6,0,7);g.fill();g.strokeStyle=cssv('--panel');g.lineWidth=2;g.stroke();
+  g.fillStyle=cssv('--ink');g.font='600 11px '+cssv('--mono');g.textAlign=px>w*0.7?'right':'left';
+  g.fillText(Math.round(m.SVf)+' mL @ '+Math.round(m.P)+' mmHg',px+(px>w*0.7?-10:10),py-9);
+}
+/* sóng cuộn */
+const BUF=520,art=[],pcw=[];let phase=0,acc=0,lastT=0;
+function artW(ph,sbp,dbp){const pp=sbp-dbp;let v;
+  if(ph<0.12)v=Math.sin(ph/0.12*Math.PI/2);else v=Math.exp(-(ph-0.12)*4.2);
+  v+=0.07*Math.exp(-Math.pow((ph-0.4)/0.03,2))-0.04*Math.exp(-Math.pow((ph-0.35)/0.02,2));
+  return dbp+pp*v;}
+function pcwW(ph,p,v){return p+2.2*Math.exp(-Math.pow((ph-0.08)/0.04,2))+v*Math.exp(-Math.pow((ph-0.5)/0.11,2));}
+function pushSamples(dt,m){
+  acc+=dt;const step=0.01;
+  while(acc>=step){acc-=step;phase=(phase+step*m.hr/60)%1;
+    art.push(artW(phase,m.SBP,m.DBP));pcw.push(pcwW(phase,m.P-m.vAmp*0.25+1,m.vAmp*0.75+0));
+    if(art.length>BUF){art.shift();pcw.shift();}}
+}
+function drawWave(){
+  const cv=$('#wave'),[g,w,h]=fit(cv,0.34);
+  g.clearRect(0,0,w,h);g.fillStyle=cssv('--paper');g.fillRect(0,0,w,h);
+  for(let x=0;x<w;x+=20){g.strokeStyle=x%100===0?cssv('--grid2'):cssv('--grid');g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}
+  for(let y=0;y<h;y+=20){g.strokeStyle=cssv('--grid');g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
+  const half=h/2;
+  const draw=(buf,lo,hi,y0,y1,col)=>{g.strokeStyle=col;g.lineWidth=2;g.beginPath();
+    buf.forEach((v,i)=>{const x=w*i/BUF,y=y1-(y1-y0)*(v-lo)/(hi-lo);i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();};
+  draw(art,0,160,6,half-6,cssv('--bad'));
+  const vmax=Math.max(40,...pcw)+4;
+  draw(pcw,0,vmax,half+6,h-6,cssv('--accent'));
+  g.font='11px '+cssv('--mono');g.fillStyle=cssv('--muted');g.textAlign='left';
+  g.fillText('ART',6,14);g.fillText('PCWP'+(cur().mr?'  sóng v lớn':''),6,half+16);
+  g.strokeStyle=cssv('--line');g.beginPath();g.moveTo(0,half);g.lineTo(w,half);g.stroke();
+}
+function frame(t){
+  const dt=Math.min(0.1,(t-lastT)/1000||0.016);lastT=t;
+  const T=tgt(),k=reduce?1:1-Math.exp(-dt*4.5);
+  for(const key of ['ees','svr','hr','p'])disp[key]+=(T[key]-disp[key])*k;
+  disp.iabp=T.iabp;
+  const m=compute(cur(),disp);
+  pushSamples(dt,m);
+  if(!ST.open){drawPV($('#pv'),cur(),m,G.ghost||m);drawStarling($('#st'),cur(),disp);drawWave();}
+  if(ST.open)drawStory(t);
+  if(lesson){const s=lesson.cfg.steps[lesson.i];if(s.draw)s.draw(lesson,t,$('#lc'));if(s.ana)s.ana(lesson,t,$('#la'));}
+  requestAnimationFrame(frame);
+}
+
+/* ---------- lớp học ---------- */
+const LM=$('#lm');let lesson=null;
+const NC=NORMAL_CH,TP0={ees:2.8,svr:1400,hr:70,p:8,rf:0};
+const lm=tp=>compute(NC,{ees:tp.ees,svr:tp.svr,hr:tp.hr,p:tp.p,iabp:0});
+function closeLesson(){LM.hidden=true;lesson=null;}
+function openLesson(cfg){lesson={cfg,i:0,tp:{...TP0}};LM.hidden=false;stepRender();$('#lNext').focus({preventScroll:true});}
+function finishLesson(){const f=lesson&&lesson.cfg.done;closeLesson();if(f)f();}
+const LILA_SVG='<svg viewBox="0 0 64 64" role="img" aria-label="Lila"><circle cx="32" cy="32" r="31" style="fill:var(--accentSoft)"/><path d="M11 63c2-13 10-18 21-18s19 5 21 18z" fill="#8E6BBF"/><path d="M25 47c1 7 13 7 14 0" fill="none" stroke="#2B3A45" stroke-width="2"/><circle cx="32" cy="55" r="2.6" fill="#2B3A45"/><circle cx="32" cy="29" r="12" fill="#F2C9A5"/><path d="M19 30c-1-13 6-18 13-18s14 5 13 18c-3-7-7-10-13-10s-10 3-13 10z" fill="#B79AE0"/><circle cx="32" cy="9" r="5.5" fill="#B79AE0"/><circle cx="27.5" cy="31" r="1.5" fill="#2B3A45"/><circle cx="36.5" cy="31" r="1.5" fill="#2B3A45"/><path d="M28 36c2 2.2 6 2.2 8 0" fill="none" stroke="#2B3A45" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const lilaRow=t=>'<div class="lila"><img class="lpx" alt="LiLa" src="'+lilaURL('smile',2)+'" width="40" height="56">'+'<div class="bub"><b class="nm">Lila</b>'+t+'</div></div>';
+function txtRender(){const L=lesson,s=L.cfg.steps[L.i];const d=document.createElement('div');d.innerHTML=s.html(L);
+  const say=d.querySelector('.say');let b='';if(say){b=say.innerHTML;say.remove();}
+  $('#ltxt').innerHTML=d.innerHTML;$('#lila').innerHTML=b?lilaRow(b):'';}
+function lilaQuip(b,a){
+  const q=[];
+  if(a.CI<b.CI-0.15&&a.MAP>b.MAP+3)q.push('Huyết áp đẹp hơn mà dòng máu lại ít đi. Như bóp ống nước cho áp lực mạnh lên: đồng hồ vui, vòi chảy yếu.');
+  if(a.CI>b.CI+0.2&&a.MAP<b.MAP-5)q.push('Dòng máu nhiều hơn nhưng huyết áp tụt. Cửa đã nhẹ, nhưng đừng để áp lực xuống dưới mức tưới máu.');
+  if(a.P<b.P-3)q.push('Phổi được xả bớt nước. Nhìn góc dưới bên phải của vòng dịch sang trái.');
+  if(a.P>b.P+2.5)q.push('Bóng bay căng thêm, PCWP tăng. Nếu tim đã ở nhánh phẳng thì phổi sắp ướt.');
+  if(a.SVt>b.SVt+4)q.push('Vòng rộng ra: mỗi nhát bơm nhiều hơn.');
+  if(a.SVt<b.SVt-4)q.push('Vòng hẹp lại: mỗi nhát bơm ít đi.');
+  if(a.mvo2>b.mvo2*1.12)q.push('Cơ tim phải trả thêm tiền điện oxy. Để mắt đến thanh thiếu máu cơ tim nhé.');
+  if(a.hr>b.hr+8)q.push('Tim chạy nhanh hơn: thẻ tín dụng đang quẹt.');
+  if(a.hr<b.hr-8&&a.CI<b.CI-0.2)q.push('Chậm lại mà cung lượng rớt: tim này đang sống nhờ nhịp nhanh.');
+  if(!q.length)q.push('Gần như không đổi. Có khi liều chưa đủ, có khi thuốc này không có việc để làm ở đây.');
+  return q.slice(0,2).join(' ');
+}
+function stepRender(){
+  const L=lesson,s=L.cfg.steps[L.i],n=L.cfg.steps.length;
+  L.tp={...TP0};
+  $('#lk').textContent=L.cfg.kicker+' · '+(L.i+1)+'/'+n;
+  $('#lt').textContent=s.t;
+  $('#lcw').style.display=s.draw?'':'none';$('#law').style.display=s.ana?'':'none';document.querySelector('.lbody').classList.toggle('solo',!s.draw&&!s.ana&&!s.slider&&!s.toggle);
+  const ctl=$('#lctl');ctl.innerHTML='';
+  if(s.slider){
+    const sl=s.slider,show=v=>sl.show?sl.show(v):String(v).replace('.',',')+(sl.unit||'');
+    ctl.innerHTML='<label class="sl" for="lsl"><span>'+sl.label+'</span><b id="lsv">'+show(L.tp[sl.k])+'</b></label><input id="lsl" type="range" min="'+sl.min+'" max="'+sl.max+'" step="'+sl.step+'" value="'+L.tp[sl.k]+'">';
+    $('#lsl').addEventListener('input',e=>{L.tp[sl.k]=+e.target.value;$('#lsv').textContent=show(L.tp[sl.k]);txtRender();});
+  }
+  if(s.toggle){
+    const b=document.createElement('button');b.className='btn ghost';b.style.marginTop='10px';ctl.appendChild(b);
+    const lab=()=>{b.textContent=L.tp.ees>2?'Đang là tim khỏe. Bấm để làm tim suy':'Đang là tim suy. Bấm để làm tim khỏe';};
+    lab();b.addEventListener('click',()=>{L.tp.ees=L.tp.ees>2?0.9:2.8;lab();txtRender();});
+  }
+  txtRender();
+  $('#lBack').disabled=L.i===0;
+  $('#lNext').textContent=L.i===n-1?L.cfg.doneLabel:'Tiếp';
+  $('#lSkip').style.display=L.i===n-1?'none':'';
+}
+$('#lNext').onclick=()=>{const L=lesson;if(!L)return;if(L.i<L.cfg.steps.length-1){L.i++;stepRender();}else finishLesson();};
+$('#lBack').onclick=()=>{if(lesson&&lesson.i>0){lesson.i--;stepRender();}};
+$('#lSkip').onclick=finishLesson;
+const loopDraw=(L,t,cv)=>drawPV(cv,NC,lm(L.tp),lm(TP0),{ar:0.8,compact:true});
+const roLoop=m=>'<table class="d"><tr><td>Máu lúc đầy nhất (EDV)</td><td>'+Math.round(m.EDV)+' mL</td></tr><tr><td>Máu còn sót lại (ESV)</td><td>'+Math.round(m.ESV)+' mL</td></tr><tr><td>Mỗi nhát bóp (SV)</td><td><b>'+Math.round(m.SVt)+' mL</b></td></tr><tr><td>Huyết áp tâm thu</td><td>'+Math.round(m.Pes)+' mmHg</td></tr></table>';
+function lessonWave(L,t,cv){
+  const [g,w,h]=fit(cv,0.8);g.clearRect(0,0,w,h);g.fillStyle=cssv('--paper');g.fillRect(0,0,w,h);
+  for(let x=0;x<w;x+=20){g.strokeStyle=cssv('--grid');g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}
+  for(let y=0;y<h;y+=20){g.strokeStyle=cssv('--grid');g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
+  const half=h/2,vA=2.5+55*L.tp.rf;
+  const tr=(fn,lo,hi,y0,y1,col)=>{g.strokeStyle=col;g.lineWidth=2.4;g.beginPath();for(let x=0;x<=w;x+=2){const ph=((x/w)*3)%1,v=fn(ph),y=y1-(y1-y0)*(v-lo)/(hi-lo);x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();};
+  tr(ph=>artW(ph,120,75),0,160,10,half-10,cssv('--bad'));
+  tr(ph=>pcwW(ph,10,vA),0,62,half+10,h-8,cssv('--accent'));
+  g.strokeStyle=cssv('--line');g.beginPath();g.moveTo(0,half);g.lineTo(w,half);g.stroke();
+  g.font='600 12px '+cssv('--body');g.textAlign='center';
+  const bw=w/3,yp=v=>h-8-(h-8-half-10)*v/62;
+  g.fillStyle=cssv('--muted');g.fillText('sóng a',bw*0.08,yp(10+2.2)-12);
+  g.fillStyle=cssv('--accent');g.fillText('sóng v',bw*0.5,yp(10+vA)-8);
+  g.fillStyle=cssv('--bad');g.fillText('tâm thu',bw*0.13,22);g.fillText('khấc van chủ',bw*0.42,half-30);
+  g.textAlign='left';g.fillStyle=cssv('--muted');g.font='11px '+cssv('--mono');g.fillText('ĐỘNG MẠCH',6,12);g.fillText('PCWP',6,half+14);
+}
+/* ---------- hình ví dụ trực quan ---------- */
+function loopPoint(c,m,dot){const pts=loopPts(c,m),ix=dot*(pts.length-1),i0=Math.floor(ix),f=ix-i0,p0=pts[i0],p1=pts[Math.min(pts.length-1,i0+1)];return {V:p0[0]+(p1[0]-p0[0])*f,P:p0[1]+(p1[1]-p0[1])*f,ix};}
+let NOLAB=false;
+function lab(g,txt,cx,y,col,sz){if(NOLAB)return;g.fillStyle=col||cssv('--ink');g.font=(sz||'600 12px')+' '+cssv('--body');g.textAlign='center';g.fillText(txt,cx,y);}
+/* ---------- ẩn dụ đời thường: vẽ lại (v2) ---------- */
+const TT=()=>reduce?0:performance.now()/1000;
+function rrect(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function mix3(t,a,b,c){const L=(p,q,k)=>p.map((v,i)=>Math.round(v+(q[i]-v)*k));const r=t<0.5?L(a,b,t*2):L(b,c,(t-0.5)*2);return 'rgb('+r.join(',')+')';}
+const C_OK=[75,227,181],C_WN=[255,194,75],C_BD=[255,107,122];
+function sceneBg(g,w,h){
+  g.fillStyle=cssv('--paper');g.fillRect(0,0,w,h);
+  const sp=g.createRadialGradient(w*0.5,h*0.42,10,w*0.5,h*0.42,Math.max(w,h)*0.62);
+  sp.addColorStop(0,'rgba(75,227,181,.075)');sp.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sp;g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(75,227,181,.05)';g.lineWidth=1;
+  for(let gx=0;gx<w;gx+=24){g.beginPath();g.moveTo(gx+.5,0);g.lineTo(gx+.5,h);g.stroke();}
+  for(let gy=0;gy<h;gy+=24){g.beginPath();g.moveTo(0,gy+.5);g.lineTo(w,gy+.5);g.stroke();}
+}
+function capt(g,title,sub,x,y,w,h){
+  if(NOLAB)return;g.textAlign='center';
+  g.fillStyle=cssv('--ink');g.font='700 13px '+cssv('--body');g.fillText(title,x+w/2,y+h-(sub?22:6));
+  if(sub){g.fillStyle=cssv('--muted');g.font='12px '+cssv('--body');g.fillText(sub,x+w/2,y+h-5);}
+}
+function ctag(g,txt,x,y,col,al){g.font='600 11px '+cssv('--mono');const tw=g.measureText(txt).width;g.textAlign=al||'center';
+  const bx=al==='left'?x:al==='right'?x-tw-10:x-tw/2-5;g.fillStyle='rgba(7,17,30,.85)';rrect(g,bx,y-12,tw+10,17,5);g.fill();
+  g.strokeStyle=col||cssv('--edge');g.lineWidth=1;g.stroke();g.fillStyle=col||cssv('--muted');g.fillText(txt,al==='left'?x+5:al==='right'?x-5:x,y+1);}
+function rbc(g,px,py,r,a){g.globalAlpha=a==null?1:a;g.fillStyle='#FF5D73';g.beginPath();g.ellipse(px,py,r,r*0.82,0,0,7);g.fill();
+  g.fillStyle='rgba(120,10,30,.55)';g.beginPath();g.ellipse(px,py,r*0.45,r*0.36,0,0,7);g.fill();g.globalAlpha=1;}
+
+/* Hậu tải: một cánh cổng có lò xo chắn giữa lòng mạch. Lò xo cứng thì cổng hé ít, hồng cầu dồn ứ phía tim. */
+function aDoor(g,x,y,w,h,svr,sm){
+  const t=clamp((svr-600)/2200,0,1),open=1-t,T=TT(),ah=h-(sm?20:46);
+  const x0=x+w*0.05,x1=x+w*0.95,cy=y+ah*0.55,R=Math.min(ah*0.27,w*0.17),wt=Math.max(4,R*0.16);
+  // lòng mạch
+  const lg=g.createLinearGradient(0,cy-R,0,cy+R);lg.addColorStop(0,'rgba(140,30,55,.35)');lg.addColorStop(.5,'rgba(70,10,28,.25)');lg.addColorStop(1,'rgba(140,30,55,.35)');
+  g.fillStyle=lg;rrect(g,x0,cy-R,x1-x0,2*R,R*0.35);g.fill();
+  const dx=x+w*0.56;
+  if(t>0.05){const pg=g.createLinearGradient(x0,0,dx,0);pg.addColorStop(0,'rgba(255,194,75,0)');pg.addColorStop(1,'rgba(255,194,75,'+(0.32*t)+')');g.fillStyle=pg;g.fillRect(x0,cy-R,dx-x0,2*R);}
+  g.fillStyle='#B8394F';g.fillRect(x0,cy-R-wt,x1-x0,wt);g.fillRect(x0,cy+R,x1-x0,wt);
+  g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x0,cy-R-wt,x1-x0,1.5);
+  // cánh cổng
+  const L=2*R*0.97,th=(0.1+open*1.05),bx=dx+Math.sin(th)*L,by=cy-R+Math.cos(th)*L,gapTop=by;
+  // hồng cầu
+  const nQ=Math.round(t*9),nF=sm?3+Math.round(open*3):4+Math.round(open*8),sp=(sm?30:50)+open*120,span=x1-x0;
+  for(let i=0;i<nQ;i++){const qx=dx-R*0.35-(i%3)*R*0.38-Math.floor(i/3)*R*0.12,qy=cy-R*0.55+((i*37)%5)*R*0.27;rbc(g,qx+Math.sin(T*3+i)*1.2,qy,R*0.16,.9);}
+  for(let i=0;i<nF;i++){const s=((T*sp/span)+i/nF)%1,px=x0+R*0.4+s*(span-R*0.8);let lane=cy+(((i*53)%7)/6-0.5)*R*1.3;
+    const near=clamp(1-Math.abs(px-dx)/(R*1.6),0,1),gy=(gapTop+cy+R)/2;lane=lane+(gy-lane)*near*Math.min(1,t*1.4+0.3);
+    rbc(g,px,clamp(lane,cy-R+R*0.18,cy+R-R*0.18),R*0.16,1);}
+  // lò xo
+  const sx0=dx+R*0.95,sy0=cy-R,mx=dx+Math.sin(th)*L*0.55,my=cy-R+Math.cos(th)*L*0.55;
+  g.strokeStyle=cssv('--espvr');g.lineWidth=1.5+t*3;g.lineJoin='round';g.beginPath();g.moveTo(sx0,sy0);
+  for(let k=1;k<=9;k++){const f=k/10,px=sx0+(mx-sx0)*f,py=sy0+(my-sy0)*f,nx=-(my-sy0),ny=mx-sx0,nl=Math.hypot(nx,ny)||1,o=(k%2?1:-1)*R*0.13;g.lineTo(px+nx/nl*o,py+ny/nl*o);}
+  g.lineTo(mx,my);g.stroke();
+  g.lineCap='round';g.strokeStyle='#6B3E1E';g.lineWidth=R*0.2+2;g.beginPath();g.moveTo(dx,cy-R);g.lineTo(bx,by);g.stroke();
+  g.strokeStyle='#E7A95C';g.lineWidth=R*0.2-1;g.beginPath();g.moveTo(dx,cy-R);g.lineTo(bx,by);g.stroke();g.lineCap='butt';
+  g.fillStyle=cssv('--ink');g.beginPath();g.arc(dx,cy-R,R*0.09+1.5,0,7);g.fill();
+  if(!sm&&!NOLAB){if(w>480){ctag(g,'TIM →',x0+4,cy-R-wt-10,cssv('--muted'),'left');ctag(g,'→ CƠ THỂ',x1-4,cy-R-wt-10,cssv('--muted'),'right');}ctag(g,'SVR '+Math.round(svr),sx0+6,sy0-16,cssv('--espvr'),'left');}
+  if(sm)capt(g,'Hậu tải','',x,y,w,h);
+  else capt(g,'Hậu tải: cánh cửa','cửa '+(svr<=800?'rất nhẹ':svr<=1200?'nhẹ':svr<=1650?'vừa':svr<=2150?'nặng':'rất nặng')+' · lò xo càng cứng, hồng cầu càng dồn ứ phía tim',x,y,w,h);
+}
+
+/* Tiền tải: bóng bay. Càng căng càng to; quá căng thì đổi màu, rung và rỉ nước. */
+function aBalloon(g,x,y,w,h,edv,P,sm){
+  const T=TT(),ah=h-(sm?20:46),u=Math.min(w*(sm?0.9:0.62),ah),k=clamp((edv-70)/170,0,1),t=clamp((P-3)/27,0,1);
+  const r=u*(0.14+0.24*k),r0=u*(0.14+0.24*clamp((120-70)/170,0,1)),sh=t>0.78?Math.sin(T*42)*(t-0.78)*9:0;
+  const cx=x+w*(sm?0.5:0.42)+sh,cy=y+ah*0.44+Math.sin(T*1.5)*2;
+  if(!sm){g.setLineDash([4,5]);g.strokeStyle='rgba(139,156,183,.5)';g.lineWidth=1.2;g.beginPath();g.ellipse(x+w*0.42,cy,r0*0.92,r0,0,0,7);g.stroke();g.setLineDash([]);}
+  // dây
+  g.strokeStyle='rgba(200,210,230,.55)';g.lineWidth=1.3;g.beginPath();g.moveTo(cx,cy+r+6);
+  g.bezierCurveTo(cx-10+Math.sin(T*2)*4,cy+r+(y+ah-cy-r)*0.4,cx+10,cy+r+(y+ah-cy-r)*0.7,cx-2,y+ah);g.stroke();
+  const col=mix3(t,C_OK,C_WN,C_BD),grd=g.createRadialGradient(cx-r*0.35,cy-r*0.4,r*0.1,cx,cy,r*1.05);
+  grd.addColorStop(0,'rgba(255,255,255,.55)');grd.addColorStop(0.25,col);grd.addColorStop(1,'rgba(10,20,35,.55)');
+  g.shadowColor=col;g.shadowBlur=reduce?0:18;g.fillStyle=col;g.beginPath();g.ellipse(cx,cy,r*0.92,r,0,0,7);g.fill();g.shadowBlur=0;
+  g.fillStyle=grd;g.beginPath();g.ellipse(cx,cy,r*0.92,r,0,0,7);g.fill();
+  g.fillStyle=col;g.beginPath();g.moveTo(cx-5,cy+r+7);g.lineTo(cx+5,cy+r+7);g.lineTo(cx,cy+r-2);g.closePath();g.fill();
+  g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(cx-r*0.38,cy-r*0.42,r*0.1,r*0.2,-0.6,0,7);g.fill();
+  if(t>0.6){g.strokeStyle='rgba(255,107,122,'+(0.5+0.5*Math.sin(T*8))+')';g.lineWidth=2;g.lineCap='round';
+    for(let i=0;i<6;i++){const a=-Math.PI*0.9+i*0.36,r1=r*1.12,r2=r*1.12+6+t*8;g.beginPath();g.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);g.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);g.stroke();}g.lineCap='butt';}
+  if(P>20){const n=Math.round((P-20)*0.9);g.fillStyle='rgba(111,169,255,.8)';
+    for(let i=0;i<n;i++){const ph=(T*0.7+i/n)%1,dx2=cx+r*0.95+((i*29)%11)-4,dy=cy+r*0.2+ph*(ah*0.5);g.globalAlpha=1-ph;g.beginPath();g.ellipse(dx2,dy,2.4,3.4,0,0,7);g.fill();}g.globalAlpha=1;}
+  if(!sm&&!NOLAB){// đồng hồ áp lực
+    const gx=x+w*0.84,gy=y+ah*0.42,gr=Math.min(w*0.1,ah*0.17),a0=Math.PI*0.8,a1=Math.PI*2.2,a=a0+clamp(P/32,0,1)*(a1-a0);
+    g.lineWidth=5;g.lineCap='round';g.strokeStyle=cssv('--line');g.beginPath();g.arc(gx,gy,gr,a0,a1);g.stroke();
+    g.strokeStyle=col;g.beginPath();g.arc(gx,gy,gr,a0,a);g.stroke();g.lineCap='butt';
+    g.fillStyle=cssv('--ink');g.font='700 '+Math.round(gr*0.62)+'px '+cssv('--mono');g.textAlign='center';g.fillText(Math.round(P),gx,gy+gr*0.22);
+    g.fillStyle=cssv('--muted');g.font='600 10.5px '+cssv('--mono');g.fillText('PCWP',gx,gy+gr+14);
+    if(Math.abs(r-r0)>3)ctag(g,r>r0?'to hơn tim khỏe':'nhỏ hơn tim khỏe',x+w*0.42,cy-r0-12,cssv('--muted'));}
+  if(sm)capt(g,'Tiền tải','',x,y,w,h);
+  else capt(g,'Tiền tải: quả bóng bay','căng '+Math.round(edv)+' mL · nét đứt là cỡ bóng của tim khỏe'+(P>20?' · nước rỉ ra = phổi ướt':''),x,y,w,h);
+}
+
+/* Co bóp: cánh tay (tay áo blouse của LiLa) nâng tạ. Ees càng cao, bắp càng to, nâng càng cao. */
+function aArm(g,x,y,w,h,ees,sm){
+  const T=TT(),t=clamp((ees-0.5)/4,0,1),ah=h-(sm?20:46),U=Math.min(w*(sm?0.95:0.7),ah*1.25);
+  const sx=x+w*0.5-U*0.42,sy=y+ah*0.72,ex=sx+U*0.42,ey=sy,curl=reduce?0:Math.sin(T*2.4)*0.06*(0.4+t);
+  const phi=(0.55+t*0.6)+curl,fl=U*0.38,fx=ex+Math.cos(phi)*fl,fy=ey-Math.sin(phi)*fl,thick=U*(0.06+t*0.025);
+  // tay áo
+  g.fillStyle='#EEF3FA';rrect(g,sx-U*0.16,sy-thick*1.3,U*0.2,thick*2.6,thick*0.6);g.fill();
+  g.fillStyle='#2BA59E';g.fillRect(sx+U*0.02,sy-thick*1.3,U*0.025,thick*2.6);
+  // cánh tay + cẳng tay
+  g.lineCap='round';g.lineJoin='round';
+  g.strokeStyle='#B7825F';g.lineWidth=thick*2+3;g.beginPath();g.moveTo(sx+U*0.03,sy);g.lineTo(ex,ey);g.lineTo(fx,fy);g.stroke();
+  g.strokeStyle='#E7B48C';g.lineWidth=thick*2;g.beginPath();g.moveTo(sx+U*0.03,sy);g.lineTo(ex,ey);g.lineTo(fx,fy);g.stroke();
+  // bắp tay
+  const bx=(sx+ex)/2+U*0.03,brx=U*(0.07+t*0.08),bry=thick*(0.35+t*1.05),by=sy-thick*0.55;
+  const bg=g.createRadialGradient(bx-brx*0.3,by-bry*0.5,2,bx,by,brx);bg.addColorStop(0,'#FFD8BA');bg.addColorStop(1,'#D99B72');
+  g.fillStyle=bg;g.beginPath();g.ellipse(bx,by,brx,bry,0,Math.PI,0);g.lineTo(bx+brx,sy);g.lineTo(bx-brx,sy);g.closePath();g.fill();
+  if(t>0.55){g.strokeStyle='rgba(255,181,71,.7)';g.lineWidth=2;for(let i=0;i<3;i++){const a=-Math.PI*0.75+i*0.25;g.beginPath();g.moveTo(bx+Math.cos(a)*(brx+5),by+Math.sin(a)*(bry+5));g.lineTo(bx+Math.cos(a)*(brx+12),by+Math.sin(a)*(bry+12));g.stroke();}}
+  // nắm tay + tạ
+  g.fillStyle='#E7B48C';g.beginPath();g.arc(fx,fy,thick*1.15,0,7);g.fill();
+  const pr=U*0.07,bl=U*0.17;g.strokeStyle='#9AA8BE';g.lineWidth=4;g.beginPath();g.moveTo(fx-bl,fy);g.lineTo(fx+bl,fy);g.stroke();
+  [-1,1].forEach(sd=>{g.fillStyle='#25324A';rrect(g,fx+sd*bl-pr*0.45,fy-pr,pr*0.9,pr*2,4);g.fill();g.strokeStyle='#5A6C8C';g.lineWidth=1.5;g.stroke();});
+  g.lineCap='butt';
+  if(t<0.2&&!sm){g.fillStyle='rgba(127,209,255,.85)';for(let i=0;i<3;i++){const ph=(T*0.8+i/3)%1;g.globalAlpha=1-ph;g.beginPath();g.ellipse(bx+brx*0.6+i*6,by-bry-4+ph*18,2,3,0,0,7);g.fill();}g.globalAlpha=1;}
+  if(!sm&&!NOLAB){// thước sức mạnh
+    const mx=x+w*0.9,my0=y+ah*0.12,mh=ah*0.7,n=8,on=Math.round(t*n);
+    for(let i=0;i<n;i++){const yy=my0+mh-(i+1)*(mh/n);g.fillStyle=i<on?mix3(i/(n-1),C_OK,C_WN,C_BD):cssv('--line');rrect(g,mx-9,yy+2,18,mh/n-4,3);g.fill();}
+    g.fillStyle=cssv('--espvr');g.font='600 11px '+cssv('--mono');g.textAlign='center';g.fillText('Ees '+ees.toFixed(1).replace('.',','),mx,my0+mh+16);}
+  if(sm)capt(g,'Co bóp','',x,y,w,h);
+  else capt(g,'Co bóp: bắp tay','bắp tay '+(t>0.6?'cuồn cuộn':t>0.25?'bình thường':'teo lại')+' · bóp càng mạnh, nhát bóp càng tống được nhiều máu',x,y,w,h);
+}
+
+/* Nhịp: đồng hồ tốc độ + đồng hồ điện (tiền điện cơ tim). */
+function aDial(g,x,y,w,h,hr,mv,sm){
+  const T=TT(),ah=h-(sm?22:70),cx=x+w/2,r=Math.min(w*(sm?0.36:0.26),ah*0.44),cy=y+ah*0.54;
+  const a0=Math.PI*0.8,a1=Math.PI*2.2,val=v=>a0+clamp((v-40)/120,0,1)*(a1-a0),t=clamp((hr-40)/120,0,1);
+  g.fillStyle='rgba(12,23,39,.9)';g.beginPath();g.arc(cx,cy,r*1.12,0,7);g.fill();g.strokeStyle=cssv('--edge');g.lineWidth=1.5;g.stroke();
+  const Z=[[40,60,'#70A9FF'],[60,100,'#4BE3B5'],[100,130,'#FFC24B'],[130,160,'#FF6B7A']];
+  g.lineWidth=Math.max(5,r*0.11);Z.forEach(z=>{g.strokeStyle=z[2];g.globalAlpha=0.32;g.beginPath();g.arc(cx,cy,r*0.9,val(z[0]),val(z[1]));g.stroke();});g.globalAlpha=1;
+  const zc=Z.find(z=>hr<=z[1])||Z[3];g.strokeStyle=zc[2];g.shadowColor=zc[2];g.shadowBlur=reduce?0:12;g.beginPath();g.arc(cx,cy,r*0.9,a0,val(hr));g.stroke();g.shadowBlur=0;
+  g.strokeStyle=cssv('--muted');g.lineWidth=1.5;g.font='600 '+Math.max(9,Math.round(r*0.13))+'px '+cssv('--mono');g.textAlign='center';g.fillStyle=cssv('--muted');
+  for(let v=40;v<=160;v+=20){const a=val(v);g.beginPath();g.moveTo(cx+Math.cos(a)*r*0.74,cy+Math.sin(a)*r*0.74);g.lineTo(cx+Math.cos(a)*r*0.8,cy+Math.sin(a)*r*0.8);g.stroke();
+    if(!sm&&r>60)g.fillText(v,cx+Math.cos(a)*r*0.6,cy+Math.sin(a)*r*0.6+4);}
+  const na=val(hr)+(reduce?0:Math.sin(T*30)*0.004*t*t*6);
+  g.strokeStyle=cssv('--ink');g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(cx-Math.cos(na)*r*0.12,cy-Math.sin(na)*r*0.12);g.lineTo(cx+Math.cos(na)*r*0.82,cy+Math.sin(na)*r*0.82);g.stroke();g.lineCap='butt';
+  const beat=reduce?0:Math.pow(1-((T*hr/60)%1),6);
+  g.fillStyle=zc[2];g.beginPath();g.arc(cx,cy,r*0.08+beat*3,0,7);g.fill();
+  g.fillStyle=cssv('--ink');g.font='700 '+Math.round(r*(sm?0.3:0.26))+'px '+cssv('--mono');g.fillText(Math.round(hr),cx,cy+r*0.5);
+  g.fillStyle=cssv('--muted');g.font='600 '+Math.max(9,Math.round(r*0.12))+'px '+cssv('--mono');g.fillText('/phút',cx,cy+r*0.68);
+  if(!sm){const bx=x+w*0.14,bw=w*0.72,by=y+h-44,f=clamp(mv/220,0,1),mc=mv>150?cssv('--bad'):mv>125?cssv('--warn'):cssv('--good');
+    g.textAlign='left';g.fillStyle=cssv('--muted');g.font='600 12px '+cssv('--body');g.fillText('⚡ Tiền điện cơ tim (O₂ tiêu thụ)',bx,by-6);
+    g.textAlign='right';g.fillStyle=mc;g.font='700 12px '+cssv('--mono');g.fillText(Math.round(mv),bx+bw,by-6);
+    g.fillStyle=cssv('--line');rrect(g,bx,by,bw,9,4);g.fill();g.fillStyle=mc;g.shadowColor=mc;g.shadowBlur=reduce?0:8;rrect(g,bx,by,Math.max(9,bw*f),9,4);g.fill();g.shadowBlur=0;
+    g.strokeStyle='rgba(232,239,248,.5)';g.setLineDash([3,3]);const nx=bx+bw*(100/220);g.beginPath();g.moveTo(nx,by-2);g.lineTo(nx,by+11);g.stroke();g.setLineDash([]);
+    capt(g,'Nhịp tim: đồng hồ','',x,y,w,h);}
+  else capt(g,'Nhịp','',x,y,w,h);
+}
+
+/* Frank-Starling: quán phở. Khách đợi = tiền tải, tô bán ra = SV. Bếp yếu thì đông mấy cũng không bán thêm, nước dùng tràn ra sàn. */
+function aPho(g,x,y,w,h,p,sv){
+  const T=TT(),n=clamp(Math.round(p/2.2),1,14),b=clamp(Math.round(sv/8),0,10),ah=h-34,fl=y+ah*0.86;
+  g.strokeStyle=cssv('--edge');g.lineWidth=1.5;g.beginPath();g.moveTo(x+w*0.03,fl);g.lineTo(x+w*0.97,fl);g.stroke();
+  // quầy bếp
+  const kx=x+w*0.43,kw=w*0.17,kh=ah*0.3;
+  g.fillStyle='#16263D';rrect(g,kx,fl-kh,kw,kh,6);g.fill();g.strokeStyle=cssv('--edge');g.stroke();
+  g.fillStyle='#2B3D5C';g.fillRect(kx,fl-kh,kw,5);
+  const px=kx+kw/2,pr=kw*0.3;g.fillStyle='#8A99B4';rrect(g,px-pr,fl-kh-pr*1.15,pr*2,pr*1.15,4);g.fill();g.fillStyle='#C08A43';g.fillRect(px-pr+3,fl-kh-pr*1.15,pr*2-6,4);
+  g.strokeStyle='rgba(232,239,248,.45)';g.lineWidth=2;g.lineCap='round';
+  for(let i=0;i<3;i++){const sx=px-pr*0.5+i*pr*0.5,ph=(T*0.9+i*0.33)%1;g.globalAlpha=0.7*(1-ph);g.beginPath();g.moveTo(sx,fl-kh-pr*1.25-ph*20);g.bezierCurveTo(sx-6,fl-kh-pr*1.25-ph*20-8,sx+6,fl-kh-pr*1.25-ph*20-14,sx,fl-kh-pr*1.25-ph*20-22);g.stroke();}
+  g.globalAlpha=1;g.lineCap='butt';
+  if(!NOLAB){g.font='800 '+Math.round(Math.min(18,kw*0.2))+'px '+cssv('--display');g.textAlign='center';g.fillStyle=cssv('--accent');g.shadowColor=cssv('--accent');g.shadowBlur=reduce?0:10;
+    g.fillText('PHỞ',px,y+ah*0.2);g.shadowBlur=0;g.fillStyle=cssv('--muted');g.font='600 10.5px '+cssv('--mono');g.fillText('bếp = cơ tim',px,fl+14);}
+  // khách xếp hàng
+  const qx1=kx-10,hs=Math.min(w*0.028,ah*0.06),gap=hs*2.5,PAL=['#70A9FF','#B59CFF','#FFB547','#7FD1FF','#FF9F5A','#C9A2FF','#4BE3B5'];
+  for(let i=0;i<n;i++){const row=i<7?0:1,col=i%7,cx=qx1-hs-col*gap-row*gap*0.5,by=fl-(row?hs*2.4:0),bob=reduce?0:Math.sin(T*3+i)*1.2,s=row?0.82:1;
+    g.fillStyle=PAL[i%PAL.length];g.globalAlpha=row?0.7:1;rrect(g,cx-hs*s,by-hs*2.6*s+bob,hs*2*s,hs*2.6*s,hs*0.8*s);g.fill();
+    g.fillStyle='#F2D3B8';g.beginPath();g.arc(cx,by-hs*3.3*s+bob,hs*0.75*s,0,7);g.fill();g.globalAlpha=1;}
+  // tô đã bán
+  const bx0=kx+kw+w*0.04,bw=(x+w*0.97-bx0)/5,br=Math.min(bw*0.36,ah*0.08);
+  for(let i=0;i<b;i++){const cx=bx0+bw*(i%5)+bw/2,cy=fl-6-Math.floor(i/5)*br*2.4;
+    g.fillStyle='#EAF1FB';g.beginPath();g.ellipse(cx,cy-br*0.2,br,br*0.32,0,0,7);g.fill();
+    g.beginPath();g.moveTo(cx-br,cy-br*0.2);g.quadraticCurveTo(cx,cy+br*1.2,cx+br,cy-br*0.2);g.fill();
+    g.fillStyle='#C08A43';g.beginPath();g.ellipse(cx,cy-br*0.2,br*0.82,br*0.22,0,0,7);g.fill();
+    g.fillStyle='#4BE3B5';g.fillRect(cx-br*0.3,cy-br*0.32,br*0.18,br*0.12);}
+  // nước dùng tràn
+  const wt=clamp((p-18)/14,0,1)*ah*0.16;
+  if(wt>1){g.fillStyle='rgba(111,169,255,.42)';g.beginPath();g.moveTo(x,y+ah+2);g.lineTo(x,fl+6-wt);for(let i=0;i<=w;i+=6)g.lineTo(x+i,fl+6-wt+Math.sin(i/14+T*2)*2.5);g.lineTo(x+w,y+ah+2);g.closePath();g.fill();}
+  if(!NOLAB){g.textAlign='center';g.fillStyle=cssv('--muted');g.font='600 12px '+cssv('--body');
+    g.fillText('Khách đợi = tiền tải ('+n+')',x+w*0.2,y+ah*0.2);g.fillText('Tô bán mỗi nhát = SV ('+b+')',x+w*0.8,y+ah*0.2);
+    capt(g,wt>1?'Nước dùng tràn ra sàn: phổi ướt':'Quán phở: Frank-Starling','',x,y,w,h);}
+}
+
+/* Hở hai lá: mặt cắt nhĩ trái - thất trái - động mạch chủ. Dòng máu đỏ đi tiến; luồng phụt ngược hiện như Doppler màu. */
+function aValve(g,x,y,w,h,m){
+  const T=TT(),rf=m.RF||0,sv=m.SVf||0,ah=h-50,U=Math.min(w*0.7,ah*0.97);
+  const ox=x+w*0.5-U*0.5,oy=y+ah*0.02,P=(a,b)=>[ox+a*U,oy+b*U];
+  const la=P(0.27,0.24),lar=U*(0.13+rf*0.13),mv=P(0.4,0.43),av=P(0.6,0.4),ao=P(0.86,0.04);
+  // phổi ướt khi hở nặng
+  if(rf>0.3){g.fillStyle='rgba(111,169,255,.6)';const nd=Math.round(rf*14);for(let i=0;i<nd;i++){const ph=(T*0.45+i/nd)%1;g.globalAlpha=1-ph;g.beginPath();g.ellipse(la[0]-lar-8-((i*17)%16),la[1]-lar*0.6+ph*lar*1.6,2.2,3.2,0,0,7);g.fill();}g.globalAlpha=1;}
+  // nhĩ trái
+  const lac=mix3(clamp(rf/0.7,0,1),[90,140,220],[170,110,170],[255,107,122]);
+  g.fillStyle='rgba(30,45,75,.85)';g.beginPath();g.arc(la[0],la[1],lar,0,7);g.fill();g.strokeStyle=lac;g.lineWidth=3;g.stroke();
+  // thất trái
+  const lv=new Path2D();lv.moveTo(mv[0]-U*0.07,mv[1]-U*0.01);
+  lv.bezierCurveTo(P(0.17,0.6)[0],P(0.17,0.6)[1],P(0.36,0.96)[0],P(0.36,0.96)[1],P(0.5,0.98)[0],P(0.5,0.98)[1]);
+  lv.bezierCurveTo(P(0.72,0.9)[0],P(0.72,0.9)[1],P(0.8,0.52)[0],P(0.8,0.52)[1],av[0]+U*0.06,av[1]+U*0.01);lv.closePath();
+  const lg=g.createRadialGradient(P(0.5,0.7)[0],P(0.5,0.7)[1],4,P(0.5,0.7)[0],P(0.5,0.7)[1],U*0.35);lg.addColorStop(0,'rgba(160,30,55,.55)');lg.addColorStop(1,'rgba(90,15,35,.4)');
+  g.fillStyle=lg;g.fill(lv);g.strokeStyle='#E05468';g.lineWidth=U*0.035;g.stroke(lv);
+  // động mạch chủ (ống)
+  const aoP=[av,P(0.66,0.2),P(0.72,0.08),ao];
+  g.lineCap='round';g.lineJoin='round';g.strokeStyle='#B8394F';g.lineWidth=U*0.11;g.beginPath();aoP.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();
+  g.strokeStyle='#5E1424';g.lineWidth=U*0.07;g.stroke();g.lineCap='butt';
+  // dòng tiến: hồng cầu chạy từ thất ra động mạch chủ
+  const fwd=[P(0.5,0.72),P(0.56,0.52),av,P(0.66,0.2),P(0.72,0.08),ao],nf=2+Math.round(clamp(sv/90,0,1)*9);
+  for(let i=0;i<nf;i++){const q=pathPt(fwd,(T*0.42+i/nf)%1);rbc(g,q[0],q[1],U*0.022,1);}
+  // luồng phụt ngược kiểu Doppler màu
+  if(rf>0.02){g.save();const cl=new Path2D();cl.arc(la[0],la[1],lar-1.5,0,7);cl.rect(mv[0]-U*0.12,mv[1]-U*0.12,U*0.24,U*0.14);g.clip(cl);const L=lar*1.9,ang=Math.atan2(la[1]-mv[1],la[0]-mv[0]),wd=0.22+rf*0.55,fl=reduce?0:Math.sin(T*9)*0.04;
+    const jg=g.createRadialGradient(mv[0],mv[1],2,mv[0],mv[1],L*(0.55+rf*0.6));
+    jg.addColorStop(0,'rgba(255,255,255,'+(0.5+rf*0.4)+')');jg.addColorStop(0.25,'rgba(255,226,110,'+(0.55+rf*0.4)+')');jg.addColorStop(0.6,'rgba(95,230,140,'+(0.35+rf*0.4)+')');jg.addColorStop(1,'rgba(70,140,255,0)');
+    g.fillStyle=jg;g.beginPath();g.moveTo(mv[0],mv[1]);g.arc(mv[0],mv[1],L*(0.55+rf*0.6),ang-wd+fl,ang+wd+fl);g.closePath();g.fill();
+    const nb=Math.round(rf*16)+2;for(let i=0;i<nb;i++){const s=(T*0.9+i/nb)%1,aa=ang+(((i*37)%9)/8-0.5)*wd*1.4,rr=s*L*(0.5+rf*0.55);g.globalAlpha=1-s*0.7;g.fillStyle='#FFF3B0';g.beginPath();g.arc(mv[0]+Math.cos(aa)*rr,mv[1]+Math.sin(aa)*rr,1.6+rf*2,0,7);g.fill();}g.globalAlpha=1;g.restore();}
+  // lá van hai lá: hở càng nặng, khe càng rộng
+  const gp=U*(0.004+rf*0.07);g.strokeStyle='#EAF1FB';g.lineWidth=3.5;g.lineCap='round';
+  g.beginPath();g.moveTo(mv[0]-U*0.08,mv[1]-U*0.035);g.lineTo(mv[0]-gp,mv[1]+U*0.04);g.moveTo(mv[0]+U*0.08,mv[1]+U*0.005);g.lineTo(mv[0]+gp,mv[1]+U*0.055);g.stroke();g.lineCap='butt';
+  if(!NOLAB){ctag(g,'nhĩ trái',la[0],la[1]-lar-9,lac);ctag(g,'thất trái',P(0.5,0.84)[0],P(0.5,0.84)[1],'#E05468');ctag(g,'động mạch chủ',ao[0]+U*0.04,ao[1]+U*0.16,cssv('--muted'),'left');
+    if(rf>0.02)ctag(g,'luồng phụt ngược',la[0]-lar-6,la[1]+lar*0.75,'#FFE26E','right');}
+  capt(g,'Van hai lá hở: máu chạy ngược','hở '+Math.round(rf*100)+'% · SV tiến '+Math.round(sv)+' mL · luồng ngược làm nhĩ căng, phổi ướt',x,y,w,h);
+}
+function aStageObj(g,x,y,w,h,key,m){
+  if(key==='door')aDoor(g,x,y,w,h,m.svr,0);else if(key==='balloon')aBalloon(g,x,y,w,h,m.EDV,m.P,0);
+  else if(key==='arm')aArm(g,x,y,w,h,m.ees,0);else if(key==='pho')aPho(g,x,y,w,h,m.P,m.SVf);
+  else if(key==='dial')aDial(g,x,y,w,h,m.hr,m.mvo2,0);else if(key==='valve')aValve(g,x,y,w,h,m);
+}
+function anaStage(cv,ar){const [g,w,h]=fit(cv,ar);g.clearRect(0,0,w,h);sceneBg(g,w,h);return [g,w,h];}
+function anaOne(cv,kind,m){
+  const [g,w,h]=anaStage(cv,0.62);
+  if(kind==='balloon')aBalloon(g,0,0,w,h,m.EDV,m.P);else if(kind==='door')aDoor(g,0,0,w,h,m.svr);
+  else if(kind==='arm')aArm(g,0,0,w,h,m.ees);else if(kind==='dial')aDial(g,0,0,w,h,m.hr,m.mvo2);else if(kind==='pho')aPho(g,0,0,w,h,m.P,m.SVf);
+}
+function anaKnobs(cv,m){
+  const [g,w,h]=anaStage(cv,0.36),cw=w/4;
+  aBalloon(g,0,0,cw,h,m.EDV,m.P,1);aDoor(g,cw,0,cw,h,m.svr,1);aArm(g,cw*2,0,cw,h,m.ees,1);aDial(g,cw*3,0,cw,h,m.hr,m.mvo2,1);
+}
+function anaPump(L,t,cv){
+  const [g,w,h]=anaStage(cv,0.62),m=lm(TP0),pt=loopPoint(NC,m,(t/4500)%1);
+  const ph=pt.ix<1?1:pt.ix<26?2:pt.ix<27?3:0;
+  const cx=w*0.42,cy=h*0.5,rx=26+pt.V/270*70,ry=rx*0.95;
+  g.fillStyle=cssv('--bad');g.globalAlpha=0.5;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.fill();g.globalAlpha=1;
+  g.strokeStyle=cssv('--ink');g.lineWidth=3;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.stroke();
+  const pipe=(x0,y0,x1,y1,open,col)=>{g.strokeStyle=open?col:cssv('--line');g.lineWidth=6;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();if(!open){g.strokeStyle=cssv('--muted');g.lineWidth=3;g.beginPath();g.moveTo((x0+x1)/2-6,(y0+y1)/2-6);g.lineTo((x0+x1)/2+6,(y0+y1)/2+6);g.moveTo((x0+x1)/2+6,(y0+y1)/2-6);g.lineTo((x0+x1)/2-6,(y0+y1)/2+6);g.stroke();}};
+  pipe(w*0.04,cy+ry*0.5,cx-rx,cy+ry*0.3,ph===0,cssv('--good'));
+  pipe(cx+rx*0.7,cy-ry*0.7,w*0.78,h*0.14,ph===2,cssv('--bad'));
+  lab(g,'van hai lá',w*0.09,cy+ry*0.5+22,cssv('--muted'),'12px');lab(g,'van chủ',w*0.72,h*0.14-12,cssv('--muted'),'12px');
+  const gx=w*0.88,gy=h*0.62,gr=Math.min(w*0.1,36),a=Math.PI*0.85+clamp(pt.P/150,0,1)*Math.PI*1.3;
+  g.lineWidth=6;g.lineCap='round';g.strokeStyle=cssv('--line');g.beginPath();g.arc(gx,gy,gr,Math.PI*0.85,Math.PI*2.15);g.stroke();
+  g.strokeStyle=cssv('--ink');g.lineWidth=3;g.beginPath();g.moveTo(gx,gy);g.lineTo(gx+Math.cos(a)*gr*0.85,gy+Math.sin(a)*gr*0.85);g.stroke();g.lineCap='butt';
+  lab(g,'áp lực',gx,gy+gr+16,cssv('--muted'),'12px');
+  lab(g,['① Đổ đầy: van hai lá mở','② Co đẳng tích: hai van đóng, áp lực vọt','③ Tống máu: van chủ mở','④ Giãn đẳng tích: hai van đóng'][ph===0?0:ph===1?1:ph===2?2:3],w/2,h-8,cssv('--bad'),'700 13px');
+}
+const BASIC={kicker:'Lớp học 5 phút',doneLabel:'Vào ca trực',done:()=>{try{localStorage.setItem('cicu-tut','1');}catch(e){}window.__tut=1;},steps:[
+ {t:'Một nhát bóp là một vòng',ana:anaPump,draw:(L,t,cv)=>{const m=lm(TP0);drawPV(cv,NC,m,m,{ar:0.8,compact:true,dot:(t/4500)%1});},
+  html:()=>`<p>Coi thất trái là cái bơm tay. Mỗi nhát bóp vẽ ra một vòng. Trục ngang là <b>trong buồng có bao nhiêu máu</b> (thể tích). Trục dọc là <b>buồng đang căng cỡ nào</b> (áp lực). Chấm đỏ là một nhát tim, chạy ngược chiều kim đồng hồ.</p>
+  <ul><li><b>① Đổ đầy</b> (cạnh dưới): van hai lá mở, máu vào, buồng phồng sang phải.</li><li><b>② Co đẳng tích</b> (cạnh phải, đi lên): hai van đều đóng, cơ siết lại, áp lực vọt lên mà máu chưa đi đâu. Như nắm chặt tuýp kem đánh răng khi chưa mở nắp.</li><li><b>③ Tống máu</b> (cạnh trên): van chủ mở, máu phụt ra, thể tích tụt xuống.</li><li><b>④ Giãn đẳng tích</b> (cạnh trái, đi xuống): cơ thả lỏng, van chủ đóng.</li></ul>
+  <p class="say">Chỉ cần nhớ một điều: <b>chiều rộng của vòng là lượng máu mỗi nhát (SV)</b>. Vòng rộng là tim đang làm việc thật. Vòng hẹp là tim đang làm màu.</p>`},
+ {t:'Núm vặn 1: tiền tải',ana:(L,t,cv)=>anaOne(cv,'balloon',lm(L.tp)),draw:loopDraw,slider:{k:'p',label:'Máu dồn về tim (áp lực đổ đầy)',min:3,max:30,step:0.5,unit:' mmHg'},
+  html:L=>`<p><b>Tiền tải</b> là lượng máu đổ vào buồng trước khi bóp. Như kéo dây thun: kéo càng căng, lúc thả càng bật mạnh.</p>
+  <p>Đường <b style="color:var(--edpvr)">tím (EDPVR)</b> là độ cứng của "quả bóng bay" thất trái. Lúc đầu bơm dễ, càng căng càng cứng, áp lực dựng đứng. Áp lực đó dội ngược lên phổi, và PCWP đo gián tiếp áp lực đó (không phải thể tích).</p>
+  <p class="say">Kéo thanh trượt. Góc dưới bên phải của vòng luôn trượt dọc theo đường tím. Kéo cao quá thì vòng rộng ra nhưng phổi bắt đầu ướt. Ai từng bơm bóng bay quá tay đều biết chuyện gì tới.</p>`+roLoop(lm(L.tp))},
+ {t:'Núm vặn 2: hậu tải',ana:(L,t,cv)=>anaOne(cv,'door',lm(L.tp)),draw:loopDraw,slider:{k:'svr',label:'Độ co thắt của mạch máu (SVR)',min:600,max:2800,step:50,unit:''},
+  html:L=>`<p><b>Hậu tải</b> là sức cản mà tim phải thắng để đẩy máu đi, chủ yếu là huyết áp và độ co thắt của mạch. Như đẩy cánh cửa: cửa nhẹ thì mở vèo, cửa kẹt thì đẩy mãi mới nhúc nhích.</p>
+  <p>Đường <b style="color:var(--ea)">xanh (Ea)</b> đi từ điểm đổ đầy (EDV, trên trục thể tích) tới điểm cuối tống máu. Càng dốc, cánh cửa càng nặng.</p>
+  <p class="say">Kéo sang phải: cửa nặng dần, vòng bị đẩy lên cao và hẹp lại, máu sót trong buồng nhiều hơn. Đó là lý do hạ hậu tải giúp tim suy: cho nó một cánh cửa nhẹ hơn.</p>`+roLoop(lm(L.tp))},
+ {t:'Núm vặn 3: co bóp',ana:(L,t,cv)=>anaOne(cv,'arm',lm(L.tp)),draw:loopDraw,slider:{k:'ees',label:'Sức bóp của cơ tim (Ees)',min:0.5,max:4.5,step:0.1,unit:''},
+  html:L=>`<p><b>Co bóp</b> là sức bắp tay của cơ tim, không phụ thuộc lượng máu đổ vào. Đường <b style="color:var(--espvr)">cam (ESPVR)</b> là "cái trần" của tim: ở mỗi thể tích, tim không thể ép ra áp lực cao hơn đường này.</p>
+  <p>Dốc là bắp tay cuồn cuộn. Thoải là bắp tay của người đi tập gym ba ngày rồi nghỉ ba năm.</p>
+  <p class="say">Kéo xuống thấp: đường cam nằm xuống, vòng không với tới được, máu sót lại nhiều (ESV tăng), tim giãn ra để bù. Đó chính là suy tim. Kéo lên cao là việc của các thuốc tăng co bóp.</p>`+roLoop(lm(L.tp))},
+ {t:'Đường Frank-Starling',ana:(L,t,cv)=>anaOne(cv,'pho',compute(NC,{ees:L.tp.ees,svr:1400,hr:70,p:L.tp.p,iabp:0})),draw:(L,t,cv)=>drawStarling(cv,NC,{ees:L.tp.ees,svr:1400,hr:70,p:L.tp.p,iabp:0},0.75),slider:{k:'p',label:'Áp lực đổ đầy (PCWP)',min:2,max:34,step:0.5,unit:' mmHg'},toggle:1,
+  html:L=>{const f=P=>compute(NC,{ees:L.tp.ees,svr:1400,hr:70,p:P,iabp:0}).SVf;const s0=f(L.tp.p+1)-f(L.tp.p),s1=f(3)-f(2),r=s0/s1;
+    const where=r>0.5?'nhánh dốc: còn đáp ứng, thêm dịch thì SV tăng':r>0.2?'đoạn chuyển tiếp: đáp ứng yếu dần':'nhánh phẳng: thêm dịch gần như vô ích';
+    return `<p>Đường <b>Frank-Starling</b> trả lời câu hỏi: truyền thêm dịch thì mỗi nhát bóp có mạnh hơn không?</p>
+  <p><b>Nhánh dốc</b>: còn đáp ứng. <b>Nhánh phẳng</b>: hết đáp ứng, thêm nước chỉ làm phổi ướt.</p>
+  <p class="say">Giống quán phở đông khách: thêm bàn thì bán thêm tô, cho tới khi nhân viên hết sức. Lúc đó thêm bàn chỉ làm khách ngồi chờ và nước dùng tràn ra sàn. Bấm nút "tim suy": cả đường cong thấp xuống và bẹt đi. Tim suy đứng trên nhánh phẳng từ sớm, nên truyền dịch ít khi có ích.</p>
+  <table class="d"><tr><td>Bạn đang ở</td><td>'+where+'</td></tr></table>`.replace("'+where+'",where);}},
+ {t:'Sóng áp lực',draw:lessonWave,slider:{k:'rf',label:'Độ hở van hai lá',min:0,max:0.7,step:0.05,show:v=>Math.round(v*100)+'%'},
+  html:L=>`<p>Đầu dò mao mạch phổi (PCWP) "nghe lén" áp lực nhĩ trái, nên kể được chuyện của van hai lá.</p>
+  <p>Mỗi nhát có sóng <b>a</b> nhỏ (nhĩ bóp), rồi sóng <b>v</b> (nhĩ đầy lên khi thất co). Bình thường sóng v lùn tịt.</p>
+  <p class="say">Nhưng nếu van hai lá hở, mỗi lần thất bóp là một lần máu tạt ngược vào nhĩ, và sóng v thường dựng cao (gợi ý hở van, không đặc hiệu). Kéo thanh trượt để làm hở van và xem núi mọc lên. Sóng đỏ ở trên là huyết áp động mạch: đỉnh là tâm thu, đáy là tâm trương, khấc nhỏ trên sườn là van chủ đóng.</p>`},
+ {t:'Nhịp tim và tiền điện của cơ tim',ana:(L,t,cv)=>anaOne(cv,'dial',lm(L.tp)),draw:loopDraw,slider:{k:'hr',label:'Nhịp tim',min:50,max:150,step:5,unit:' /phút'},
+  html:L=>{const m=lm(L.tp);return `<p>Cơ tim trả "tiền điện" bằng oxy. Hóa đơn mỗi nhát bằng <b>diện tích vòng</b> (công làm ra) cộng <b>tam giác thế năng</b> dưới đường cam, bên trái vòng, rồi nhân với số nhát mỗi phút.</p>
+  <p>Nhịp nhanh nghĩa là nhiều nhát nhân hóa đơn, lại rút ngắn thời gian máu vào buồng và thời gian máu nuôi chính cơ tim (nuôi lúc tâm trương).</p>
+  <p class="say">Thuốc làm tim chạy nhanh là mua cung lượng bằng thẻ tín dụng. Đầu tháng thấy giàu, cuối tháng cơ tim đòi nợ bằng loạn nhịp và thiếu máu.</p>
+  <table class="d"><tr><td>Cung lượng tim</td><td>`+m.CO.toFixed(1).replace('.',',')+` L/phút</td></tr><tr><td>Nhu cầu oxy cơ tim (bình thường = 100)</td><td><b>`+Math.round(m.mvo2)+`</b></td></tr></table>
+  <p><b>Chốt lại.</b> Mọi thuốc trong game chỉ vặn bốn núm: <b>tiền tải, hậu tải, co bóp, nhịp</b>. Trước mỗi thuốc mới, mình sẽ chỉ nó vặn núm nào và cái giá phải trả.</p>`;}}
+]};
+
+/* ---------- phòng học thuốc ---------- */
+const FLUID_D={id:'fluid',name:'Truyền dịch 250 mL',max:1};
+const LES={
+ ne:{one:'Noradrenalin là người "siết ống nước": co mạch khắp nơi để huyết áp lên.',mech:'Kích thích thụ thể α1 ở mạch máu (co mạch mạnh) và β1 ở tim (tăng co bóp nhẹ). Là thuốc vận mạch đầu tay trong nhiều loại sốc.',knobs:'Hậu tải tăng mạnh. Co bóp tăng nhẹ. Tiền tải tăng nhẹ vì tĩnh mạch cũng co. Nhịp thay đổi ít.',cost:'Tim yếu mà bị siết hậu tải thì giống bắt người đang kiệt sức đẩy cánh cửa nặng hơn: huyết áp đẹp nhưng SV giảm, CI có thể tụt. Co mạch quá mức gây thiếu máu ngón tay và ruột, loạn nhịp.',when:'Hợp khi tụt huyết áp do giãn mạch (nhiễm trùng, sau mổ tim). Ở sốc tim chỉ nên dùng đủ để giữ MAP tưới máu, rồi bù bằng thuốc tăng co bóp.'},
+ vp:{one:'Vasopressin là "anh em họ" của noradrenalin nhưng chỉ làm đúng một việc: co mạch, không đụng đến tim.',mech:'Tác dụng qua thụ thể V1 ở cơ trơn mạch máu. Không có tác dụng β nên không tăng nhịp hay co bóp, và ít làm tăng áp lực mạch phổi.',knobs:'Hậu tải tăng mạnh. Co bóp không đổi. Nhịp hơi chậm do phản xạ.',cost:'Ở thất trái suy, nó chỉ thêm gánh. Nguy cơ thiếu máu mạch vành, ruột, ngón tay, và hạ natri máu.',when:'Hay dùng khi giãn mạch sau mổ tim (thử nghiệm VANCS 2017 ghi nhận ít rung nhĩ và ít tổn thương thận hơn noradrenalin). Không phải thuốc cho tim bơm yếu.'},
+ dob:{one:'Dobutamin là "huấn luyện viên thể hình": hô tim tập mạnh lên. Tim tập mạnh thì cũng đói oxy hơn.',mech:'Chủ vận β1 (tăng co bóp, tăng nhịp) và một chút β2 (giãn mạch nhẹ).',knobs:'Co bóp tăng rõ (đường cam dốc lên). Nhịp tăng. Hậu tải giảm nhẹ. PCWP giảm nhẹ vì tim tống sạch hơn.',cost:'Nhịp nhanh cộng co bóp mạnh là hóa đơn oxy rất cao (PVA tăng): loạn nhịp, thiếu máu cơ tim. Nhờn thuốc sau khoảng 72 giờ. Huyết áp có thể tụt hoặc tăng tùy yếu tố nào thắng.',when:'Sốc tim có cung lượng thấp. Thử nghiệm DOREMI (2021) không thấy dobutamin hơn milrinone về kết cục lâm sàng.'},
+ mil:{one:'Milrinone là "tập gym kiêm yoga": vừa tăng co bóp vừa làm mạch máu mềm ra.',mech:'Ức chế phosphodiesterase 3 nên cAMP tăng, không đi qua thụ thể β, nên vẫn tác dụng khi bệnh nhân đang dùng chẹn β. Giãn cả mạch hệ thống lẫn mạch phổi.',knobs:'Co bóp tăng. Hậu tải giảm. PCWP giảm rõ. Nhịp tăng ít hơn dobutamin.',cost:'Thải qua thận nên "đã vào là ở lâu": tụt huyết áp kéo dài, loạn nhịp.',when:'Khi cần tăng co bóp mà huyết áp còn dư, khi tăng áp phổi hoặc suy thất phải, hoặc khi đang dùng chẹn β. Ngại khi huyết áp thấp hoặc suy thận.'},
+ epi:{one:'Adrenalin là "nút turbo" của cơ thể: liều thấp gần giống dobutamin, liều cao gần giống noradrenalin.',mech:'Tác động cả β1, β2 và α. Liều thấp thì β chiếm ưu thế, liều cao thì α chiếm ưu thế.',knobs:'Co bóp tăng nhiều. Nhịp tăng nhiều. Hậu tải đổi theo liều: hơi giảm ở liều thấp, tăng mạnh ở liều cao.',cost:'Nhu cầu oxy cơ tim tăng cao nhất nhóm. Lactate tăng do chuyển hóa (không hẳn do thiếu máu). Loạn nhịp. Thử nghiệm OptimaCC (2018) ghi nhận sốc khó hồi phục hơn so với noradrenalin trong sốc tim sau nhồi máu.',when:'Cứu cánh khi sốc nặng khó hồi phục hoặc sau mổ tim. Không phải thuốc đầu tay.'},
+ ntg:{one:'Nitroglycerin là "van xả nước": làm tĩnh mạch giãn ra để máu bớt dồn về tim và phổi.',mech:'Giải phóng NO làm giãn cơ trơn. Liều thấp chủ yếu giãn tĩnh mạch. Liều cao giãn thêm động mạch.',knobs:'Tiền tải giảm mạnh (PCWP rơi). Hậu tải giảm ít. Co bóp không đổi.',cost:'Chống chỉ định hoặc thận trọng: hẹp van chủ khít, bệnh cơ tim phì đại tắc nghẽn, vừa dùng thuốc ức chế PDE-5 (sildenafil, vardenafil trong 24 giờ; tadalafil trong 48 giờ). Tụt huyết áp, nhất là khi nhồi máu thất phải hoặc thiếu dịch (những tim này cần tiền tải để sống). Nhờn thuốc sau 24 đến 48 giờ. Đau đầu.',when:'Phù phổi mà huyết áp còn đủ, thiếu máu cơ tim. Chống chỉ định khi huyết áp thấp, nhồi máu thất phải, hoặc đang dùng thuốc ức chế PDE-5.'},
+ snp:{one:'Nitroprusside là "mở toang cánh cửa": hậu tải tụt nhanh, tim thở phào.',mech:'Giải phóng NO, giãn cả động mạch lẫn tĩnh mạch. Tác dụng cực nhanh, tắt cũng nhanh.',knobs:'Hậu tải giảm rất mạnh. Tiền tải giảm. Co bóp không đổi. Nhịp tăng phản xạ.',cost:'Tụt huyết áp đột ngột. Trong nhồi máu cơ tim cấp có thể gây cướp máu mạch vành (nitroglycerin thường được ưu tiên). Thuốc chuyển hóa thành cyanide (và thiocyanate khi suy thận): liều cao hoặc dùng lâu sẽ tích lũy, gây toan chuyển hóa và ngộ độc. Cần theo dõi sát, thường chỉ dùng ngắn ngày.',when:'Hở van cấp (làm máu đi về phía trước nhiều hơn), tăng huyết áp cấp kèm suy tim. Phải còn đủ MAP để tưới máu.'},
+ fur:{one:'Furosemid là "người rút nước": giảm lượng nước trong cơ thể nên máu về tim ít đi.',mech:'Lợi tiểu quai: ức chế đồng vận chuyển Na-K-2Cl ở quai Henle, thải muối và nước. Còn giãn tĩnh mạch nhẹ.',knobs:'Tiền tải giảm (PCWP rơi dần theo từng giờ). Hậu tải và co bóp gần như không đổi.',cost:'Rút quá tay thì tụt huyết áp, suy thận trước thận, hạ kali và magie gây loạn nhịp. Nếu tim đang ở nhánh dốc của Starling mà rút nước, cung lượng cũng rớt.',when:'Quá tải dịch, tim ở nhánh phẳng của Starling, phổi ướt. Hãy nhìn đường Starling trước khi rút.'},
+ esm:{one:'Esmolol là "phanh tay": tim chậm lại và đập nhẹ hơn. Rất tốt cho tim khỏe đang chạy quá nhanh, rất tệ cho tim đang kiệt sức.',mech:'Chẹn β1 chọn lọc, tác dụng ngắn (nửa đời vài phút) nên dễ tắt nếu hỏng việc.',knobs:'Nhịp giảm mạnh. Co bóp giảm mạnh. Nhu cầu oxy giảm.',cost:'Ở sốc tim hay suy tim mất bù: cung lượng tụt, huyết áp tụt, block nhĩ thất, co thắt phế quản.',when:'Nhịp nhanh quá mức khi tim còn bù, bóc tách động mạch chủ. Ở ca sốc tim trong game này, nó là cái bẫy: cứ thử rồi xem vòng co lại.'},
+ iabp:{one:'Bóng đối xung là "trợ lý bơm tay": phồng xẹp đúng nhịp để tim đỡ vất vả.',mech:'Bóng đặt trong động mạch chủ xuống. Xẹp ngay trước tâm thu (hút bớt hậu tải), phồng lên trong tâm trương (đẩy máu vào mạch vành).',knobs:'Hậu tải giảm. PCWP giảm nhẹ. Áp lực tâm trương tăng. Co bóp không đổi.',cost:'Chống chỉ định: bóc tách động mạch chủ, hở van chủ nặng. Nguy cơ: thiếu máu chi, chảy máu, tổn thương mạch, huyết khối, tiểu cầu giảm. Hiệu quả khiêm tốn (khoảng 0,5 L/phút). Thử nghiệm IABP-SHOCK II (2012) không thấy lợi ích sống còn trong sốc tim do nhồi máu. Không dùng khi hở van chủ vừa đến nặng.',when:'Biến chứng cơ học (hở hai lá cấp, thủng vách liên thất), làm cầu nối đến phẫu thuật.'},
+ fluid:{one:'Truyền dịch là "đổ thêm nước vào hồ": chỉ có ích khi hồ đang cạn.',mech:'250 mL dịch tinh thể làm tăng thể tích tuần hoàn, máu về tim nhiều hơn, tiền tải tăng.',knobs:'Tiền tải tăng (PCWP tăng khoảng 3 mmHg trong game). Hậu tải và co bóp không đổi.',cost:'Nếu tim đã ở nhánh phẳng của Starling thì SV không tăng mà phổi ướt thêm, áp lực tâm trương cao hơn, vòng dịch sang phải.',when:'Hợp khi tiền tải thấp và còn đáp ứng (thiếu dịch, giãn mạch sau mổ). Ở sốc tim hoặc suy tim với PCWP cao thì gần như vô ích, thậm chí có hại.'}
+};
+const arrow=(v,sm,bg)=>v>=bg?'↑↑':v>=sm?'↑':v<=-bg?'↓↓':v<=-sm?'↓':'↔';
+function deltaTable(b,a){
+  const rows=[['PCWP','P',0],['SVR','svr',0],['Co bóp Ees','ees',2],['Nhịp tim','hr',0],['SV tiến','SVf',0],['CI','CI',2],['MAP','MAP',0],['Nhu cầu O₂','mvo2',0]];
+  let t='<table class="d"><tr><th></th><th>Chưa dùng</th><th>Có dùng</th></tr>';
+  for(const [n,k,dg] of rows){const x=b[k],y=a[k],dif=y-x,cl=Math.abs(dif)<Math.pow(10,-dg)*0.5?'':dif>0?'up':'dn';
+    t+='<tr><td>'+n+'</td><td>'+x.toFixed(dg)+'</td><td class="'+cl+'">'+y.toFixed(dg)+(cl?(dif>0?' ▲':' ▼'):'')+'</td></tr>';}
+  return t+'</table>';
+}
+function drugLesson(d,done){
+  const c=cur(),T=LES[d.id],fl=d.id==='fluid',lv=fl?1:Math.min(2,d.max);
+  const b0={...G.doses},a0={...G.doses};b0[d.id]=0;if(!fl)a0[d.id]=lv;
+  const bS=targetS(c,b0,G.vol,G.M.isch),aS=targetS(c,a0,fl?G.vol+3:G.vol,G.M.isch);
+  const mB=compute(c,bS),mA=compute(c,aS);
+  const lvName=fl?'250 mL':d.max===1?'bật':(d.max===2?['','thấp','cao']:LV)[lv].toLowerCase();
+  const chips=[['Tiền tải',arrow(mA.P-mB.P,0.9,3)],['Hậu tải',arrow(aS.svr/bS.svr-1,0.04,0.15)],['Co bóp',arrow(aS.ees/bS.ees-1,0.04,0.15)],['Nhịp tim',arrow(aS.hr-bS.hr,2,10)]]
+    .map(x=>'<span class="chip">'+x[0]+' '+x[1]+'</span>').join('');
+  const knobAna=(L,t,cv)=>{const f=(1-Math.cos(t/900))/2,S={};for(const k of ['ees','svr','hr','p'])S[k]=bS[k]+(aS[k]-bS[k])*f;S.iabp=f>0.5?aS.iabp:bS.iabp;anaKnobs(cv,compute(c,S));};
+  openLesson({kicker:'Phòng học thuốc',doneLabel:done?'Hiểu rồi, tiếp tục':'Đã hiểu',done,steps:[
+    {t:d.name+': nó là ai?',html:()=>'<p class="say">'+T.one+'</p><p><b>Cơ chế.</b> '+T.mech+'</p>'},
+    {t:'Nó vặn núm nào?',ana:knobAna,html:()=>'<p>Trong bốn núm (tiền tải, hậu tải, co bóp, nhịp), thuốc này vặn như sau (liều '+lvName+', trên ca đang chơi):</p><div class="chips">'+chips+'</div><p>'+T.knobs+'</p><p class="say">Nhìn bốn hình bên trái: bóng bay là tiền tải, cánh cửa là hậu tải, bắp tay là co bóp, đồng hồ là nhịp tim. Hình nào đổi qua lại là núm đó đang bị vặn.</p>'},
+    {t:'Vòng sẽ dịch chuyển thế nào?',ana:knobAna,draw:(L,t,cv)=>{const f=(1-Math.cos(t/900))/2,S={};for(const k of ['ees','svr','hr','p'])S[k]=bS[k]+(aS[k]-bS[k])*f;S.iabp=f>0.5?aS.iabp:bS.iabp;drawPV(cv,c,compute(c,S),mB,{ar:0.8,compact:true});},
+     html:()=>'<p>Vòng xanh đang chạy qua lại giữa lúc <b>chưa dùng</b> (nét đứt) và lúc <b>đang dùng</b> thuốc. Hãy nhìn ba thứ: vòng rộng ra hay hẹp lại, đường cam và đường xanh dốc hơn hay thoải hơn, góc dưới bên phải đi đâu.</p>'+(c.mr?'<p class="say">Ở ca hở hai lá, nhớ rằng SV tiến nhỏ hơn SV tống vì một phần máu chạy ngược vào nhĩ trái.</p>':'')+deltaTable(mB,mA)},
+    {t:'Hóa đơn và cái bẫy',html:()=>'<p><b>Cái giá phải trả.</b> '+T.cost+'</p><p><b>Khi nào dùng.</b> '+T.when+'</p><p class="say">Gợi ý: sau khi cho thuốc, nhìn bảng "Vừa xảy ra" và các thanh biến chứng. Chờ vài giờ rồi xem hóa đơn thật.</p>'}
+  ]});
+}
+$('#tutor').onclick=()=>openLesson(BASIC);
+$('#fluidLearn').onclick=()=>drugLesson(FLUID_D,null);
+function tutSeen(){try{return localStorage.getItem('cicu-tut');}catch(e){return window.__tut;}}
+
+/* ===================== Âm thanh nhẹ (Web Audio, không cần file ngoài) ===================== */
+const SND=(()=>{
+  let ctx=null,master=null,musicBus=null,fxBus=null,timer=null,nextT=0,step=0,unlocked=false;
+  let on=true;try{on=localStorage.getItem('cicu-snd')!=='0';}catch(e){}
+  const N=n=>440*Math.pow(2,(n-69)/12);
+  const CHD=[[57,60,64,67,71],[53,57,60,64,67],[48,52,55,59,64],[55,59,62,64,69]];
+  const SC=[69,72,74,76,79,81,84];
+  function init(){
+    if(ctx)return true;
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+    ctx=new AC();
+    master=ctx.createGain();master.gain.value=on?0.9:0;master.connect(ctx.destination);
+    musicBus=ctx.createGain();musicBus.gain.value=0.15;
+    fxBus=ctx.createGain();fxBus.gain.value=0.55;fxBus.connect(master);
+    const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1300;lp.Q.value=0.2;
+    const dly=ctx.createDelay(1.5);dly.delayTime.value=0.45;
+    const fb=ctx.createGain();fb.gain.value=0.36;
+    const dlp=ctx.createBiquadFilter();dlp.type='lowpass';dlp.frequency.value=1700;
+    dly.connect(dlp);dlp.connect(fb);fb.connect(dly);dlp.connect(master);
+    musicBus.connect(lp);lp.connect(master);lp.connect(dly);
+    nextT=ctx.currentTime+0.15;timer=setInterval(sched,300);
+    return true;
+  }
+  function voice(freq,t,dur,type,vol,bus,att){
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+0.05);
+  }
+  function sched(){
+    if(!ctx||ctx.state!=='running'||!on)return;
+    if(nextT<ctx.currentTime)nextT=ctx.currentTime+0.1;
+    while(nextT<ctx.currentTime+1.2){
+      if(step%4===0){const ch=CHD[Math.floor(step/4)%4];ch.forEach((n,i)=>voice(N(i===0?n-12:n),nextT,7.8,'sine',0.5/ch.length*1.7,musicBus,2.2));}
+      if(Math.random()<0.7){voice(N(SC[(Math.random()*SC.length)|0]),nextT+0.35,3.2,'triangle',0.15,musicBus,0.02);}
+      nextT+=2;step++;
+    }
+  }
+  function tone(f,d,vol,type,delayS,slide){
+    if(!unlocked||!on||!init())return;
+    if(ctx.state==='suspended')ctx.resume();
+    const t=ctx.currentTime+(delayS||0),o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g);g.connect(fxBus);o.start(t);o.stop(t+d+0.05);
+  }
+  function label(){document.querySelectorAll('.sndb').forEach(b=>{b.innerHTML='<svg class="i" aria-hidden="true"><use href="#ic-'+(on?'snd':'mute')+'"/></svg><span class="lbl">'+(on?'Âm thanh':'Đang tắt tiếng')+'</span>';b.setAttribute('aria-label','Âm thanh: '+(on?'bật':'tắt'));b.title=on?'Tắt âm thanh':'Bật âm thanh';b.setAttribute('aria-pressed',String(on));});}
+  function unlock(){
+    if(unlocked)return;unlocked=true;
+    if(init()&&ctx.state==='suspended')ctx.resume();
+  }
+  ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,unlock,{passive:true}));
+  document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(on)ctx.resume();});
+  return {
+    label,
+    toggle(){on=!on;try{localStorage.setItem('cicu-snd',on?'1':'0');}catch(e){}unlock();if(ctx){master.gain.setTargetAtTime(on?0.9:0,ctx.currentTime,0.15);if(on&&ctx.state==='suspended')ctx.resume();}label();if(on)this.click();},
+    click(){tone(660,0.05,0.05,'sine');},
+    tick(i){tone(380+i*80,0.08,0.07,'triangle');},
+    step(){tone(523,0.12,0.07);tone(659,0.18,0.07,'sine',0.08);},
+    good(){[523,659,784,1047].forEach((f,i)=>tone(f,0.5,0.085,'sine',i*0.09));},
+    bad(){tone(200,0.4,0.09,'triangle',0,125);},
+    beep(){tone(880,0.06,0.03,'sine');}
+  };
+})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.closest('#sTicks')&&!b.classList.contains('sndb'))SND.click();});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.sndb'))SND.toggle();});
+SND.label();
+
+/* ===================== LiLa pixel (sprite chuẩn 20x28, 17 màu khóa) ===================== */
+const LP={o:'#3A2E4A',g:'#3A2E4A',e:'#3A2E4A',h:'#26212E',H:'#5E5274',x:'#4A4458',s:'#FFDCC4',d:'#F2BFA3',p:'#FF9C9C',m:'#8E2F48',r:'#F07A86',w:'#FFFFFF',c:'#FFFFFF',C:'#D2DBEA',t:'#2BA59E',q:'#1E7F7A',S:'#555B74',M:'#C9D2DE',B:'#3D7BD9'};
+const LP_PANTS='#4A5070',LP_SHOES='#26212E';
+const LP_HEAD=['..........ooo.......','........oohhho......','......oohhhhHho.....','....oohhhhhHHhhho...','...ohhhhhhHHhhhhho..','..ohhhhhhhHhhhhhhho.','.oxhhhhhhHhhhhhhhxo.','.oxhssssssssssshhxo.','.oxssssssssssssssxo.','.osggggggssggggggso.','.osgswesggggswesgso.','.osgseesgssgseesgso.','.osggggggssggggggso.','.osppssssssssssppso.','.ossssssmwwmsssssso.','..odssssmrrmssssdo..','...oddsssmmsssddo...'];
+const LP_TORSO=['....occtsssstcco....','...occSttssttScco...','...occSttqqttScco...','...occMccttccBBco...','...occcccccccccco...','...occcccCCccccco...','...occcccCCccccco...','...oCCCCCCCCCCCCo...'];
+function lpHead(expr,blink){
+  const rows=LP_HEAD.map(r=>r.split(''));
+  const set=(r,c,str)=>{for(let i=0;i<str.length;i++)rows[r][c+i]=str[i];};
+  const E={
+   happy:[[10,'ssss','ssss'],[11,'seee','eees'],[12,'esss','ssse']],
+   blink:[[10,'ssss','ssss'],[11,'eeee','eeee'],[12,'ssss','ssss']],
+   shock:[[10,'wwww','wwww'],[11,'weew','weew'],[12,'wwww','wwww']],
+   tired:[[10,'swes','swes'],[11,'sees','sees'],[12,'dddd','dddd']],
+   dizzy:[[10,'esws','swse'],[11,'sese','eses'],[12,'wses','sesw']],
+   doubt:[[10,'ssss','swes'],[11,'eeee','sees'],[12,'ssss','ssss']],
+   cold:[[10,'ssss','ssss'],[11,'seee','eees'],[12,'ssss','ssss']]
+  };
+  const M={sleep:['ssssss','ssmmss','ssssss'],shock:['ssmmss','smrrms','ssmmss'],tired:['ssssss','smmmms','ssssss'],yawn:['ssmmss','smmrms','ssmmss'],dizzy:['ssssss','smssms','ssmmss'],doubt:['ssssss','ssmmms','ssssss'],gentle:['ssssss','smmmms','ssmmss'],cold:['ssssss','smwmws','ssssss']};
+  const e=expr==='sleep'?'blink':expr;
+  if(E[e])E[e].forEach(x=>{set(x[0],4,x[1]);set(x[0],11,x[2]);});
+  if(M[expr]){set(14,7,M[expr][0]);set(15,7,M[expr][1]);set(16,7,M[expr][2]);}
+  if(blink&&!['sleep','shock','dizzy','blink'].includes(expr)){set(10,4,'ssss');set(10,11,'ssss');set(11,4,'eeee');set(11,11,'eeee');if(expr!=='tired'){set(12,4,'ssss');set(12,11,'ssss');}}
+  return rows.map(r=>r.join(''));
+}
+function lpPx(g,x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+function lpGrid(g,rows,ox,oy,s){for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++){const col=LP[rows[r][c]];if(!col)continue;g.fillStyle=col;g.fillRect(Math.round(ox+c*s),Math.round(oy+r*s),s,s);}}
+function drawLila(g,cx,footY,o){
+  o=o||{};const s=Math.max(2,Math.round(o.s||4)),expr=o.expr||'smile',pose=o.pose||'idle',t=o.t||0;
+  g.imageSmoothingEnabled=false;
+  const blink=!['sleep','shock','dizzy','blink'].includes(expr)&&(t%3.2)>3.05;
+  let jump=0;
+  if(pose==='cheer'){const cp=t%1;jump=cp<0.18?-2:cp<0.34?0:cp<0.48?-1:0;}
+  if(pose==='alert'){const ap=t%1.5;if(ap<0.45)jump=-Math.round(Math.abs(Math.sin(ap*14))*2*(1-ap/0.45));}
+  const breath=(expr==='sleep'||expr==='tired')?(((t%2.8)/2.8)<0.35?0:1):(Math.sin(t*2.6)>0.25?1:0);
+  const foot=Math.round(footY+jump*s),oyL=foot-28*s,oy=oyL+(jump<0?0:breath)*s,ox=Math.round(cx-10*s);
+  g.save();g.globalAlpha=0.25;lpPx(g,ox+4*s,footY-s,12*s,s,'#151826');g.restore();
+  lpPx(g,ox+6*s,oyL+25*s,3*s,2*s,LP_PANTS);lpPx(g,ox+11*s,oyL+25*s,3*s,2*s,LP_PANTS);
+  lpPx(g,ox+5*s,oyL+27*s,4*s,s,LP_SHOES);lpPx(g,ox+11*s,oyL+27*s,4*s,s,LP_SHOES);
+  const sw=Math.sin(t*2.6+0.6)>0.35?1:0,sw2=Math.sin(t*2.6+2.2)>0.35?1:0,wave=Math.sin(t*10)>0?-1:0;
+  const arm=(side,mode)=>{const sx=side<0?2:16,sy=18;
+    if(mode==='up'){const wy=side<0?wave:(Math.sin(t*10+1.5)>0?-1:0);lpPx(g,ox+sx*s,oy+(sy-4+wy)*s,2*s,2*s,LP.s);lpPx(g,ox+sx*s,oy+(sy-2+wy)*s,2*s,3*s,LP.c);lpPx(g,ox+sx*s,oy+(sy+1)*s,2*s,s,LP.C);}
+    else if(mode==='out'){const dir=side<0?-2:1,rx=side>0&&pose==='work'?Math.round(Math.sin(t*Math.PI*3)*0.6)+1:0;lpPx(g,ox+(sx+dir)*s,oy+sy*s,(3+Math.max(0,rx))*s,2*s,LP.c);lpPx(g,ox+(sx+dir*2+rx)*s,oy+(sy+1)*s,2*s,2*s,LP.s);}
+    else{const iy=side<0?sw:sw2;lpPx(g,ox+sx*s,oy+sy*s,2*s,s,LP.C);lpPx(g,ox+sx*s,oy+(sy+1)*s,2*s,(3+iy)*s,LP.c);lpPx(g,ox+sx*s,oy+(sy+4+iy)*s,2*s,2*s,LP.s);}};
+  let aL='idle',aR='idle';
+  if(pose==='work')aR='out';else if(pose==='cheer'){aL='up';aR='up';}else if(pose==='alert'){aL='out';aR='up';}
+  arm(-1,aL);arm(1,aR);
+  lpGrid(g,LP_TORSO,ox,oy+17*s,s);
+  const led=Math.floor(t*5)%2===0;lpPx(g,ox+4*s,oy+23*s,2*s,s,'#555B74');lpPx(g,ox+5*s,oy+23*s,Math.max(2,Math.floor(s*0.65)),Math.max(2,Math.floor(s*0.65)),led?'#F26B6B':'#3A2E4A');
+  const np=(t%2.8)/2.8,nod=(expr==='sleep'||expr==='tired')&&np>=0.62&&np<0.86?s:0;
+  lpGrid(g,lpHead(expr,blink),ox,oy+nod,s);
+}
+const _lu={};
+function lilaURL(expr,s){const k=expr+s;if(_lu[k])return _lu[k];const cv=document.createElement('canvas');cv.width=20*s;cv.height=28*s;const g=cv.getContext('2d');drawLila(g,10*s,28*s,{s,expr,t:0});return(_lu[k]=cv.toDataURL());}
+
+/* ===================== Cốt truyện: Đêm trực đầu tiên của LiLa (bản gọn, từng bước) ===================== */
+const STX=/*STX_START*/{"mans":[{"id":1,"ten":"Cánh cửa","bien":"Hậu tải (SVR)","levels":[{"nhan":"Cửa mở toang (SVR 700)","meta":["Cửa nhẹ tênh, tim đẩy khẽ là máu tuôn ào ạt.","Máu thoát quá nhanh khiến áp lực đường ống tụt hẳn.","Nên vòng áp suất-thể tích lùn xuống, mở rộng ngang."],"real":["SVR 700: tim khỏe bơm 84 mL nhưng MAP tụt còn 55 mmHg.","Tim suy lên 54 mL, CO 5.4 L/phút, nhưng MAP chỉ 56 mmHg.","MAP quá thấp làm tăng nguy cơ thận và mạch vành thiếu máu dù CO cao."],"thuoc":"Dùng nitroprusside quá tay làm giảm hậu tải mạnh, hoặc trong sốc giãn mạch.","bay":"Thấy CO đẹp mà bỏ qua MAP 55 hay 56 mmHg thiếu tưới tạng."},{"nhan":"Cửa nhẹ tay (SVR 1000)","meta":["Cửa bớt nặng nên tim đẩy máu nhẹ, đỡ tốn sức.","Cản trở dịu đi, tim tống nhiều máu hơn mỗi nhịp.","Nên vòng áp suất-thể tích hơi thấp và rộng hơn chuẩn."],"real":["SVR 1000: tim khỏe bơm 76 mL, MAP 70 mmHg, oxy còn 80.","Tim suy lên 42 mL, CO 4.2 L/phút với MAP 61 mmHg.","Tim suy nhẹ gánh bơm khỏe hơn, nhưng huyết áp còn hơi thấp."],"thuoc":"Giảm hậu tải bằng thuốc giãn mạch (nitroprusside) chỉ khi huyết áp còn đủ cao và theo dõi sát [Cần bác sĩ xác nhận]","bay":"Tưởng hậu tải thấp luôn xấu, trong khi tim suy lại rất mê cửa nhẹ."},{"nhan":"Cửa vừa chuẩn (SVR 1400)","meta":["Cửa vừa tầm tay nên tim đẩy máu đi đều nhịp.","Cản và đẩy cân bằng nên áp lực đường ống ổn.","Nên vòng áp suất-thể tích cao rộng rất cân đối."],"real":["SVR 1400: tim khỏe 68 mL, CO 4.8 L/phút, MAP 87, tiền điện 97.","Tim suy (nền 1350): ESV 150 mL, SV 33 mL, CO 3.4 L/phút.","Mức chuẩn lại nặng cho tim suy, giảm tưới mô dù MAP 65 mmHg."],"thuoc":"Mức nền người khỏe. Ở sốc tim, SVR tùy kiểu huyết động mỗi ca, không có mức chung.","bay":"Ép chuẩn SVR 1400 cho tim suy, quên rằng tim yếu rất ngại hậu tải."},{"nhan":"Cửa nặng kẹt (SVR 1900)","meta":["Cửa nặng rít nên tim phải gồng mạnh mới hé nổi.","Gồng mở cửa xong, máu tống ít còn máu tồn tăng.","Nên vòng áp suất-thể tích cao hẳn nhưng hẹp ngang."],"real":["SVR 1900: tim khỏe tiền điện 113, MAP 104 mmHg, CO 4.2 L/phút.","Tim suy: ESV tăng 159 mL, SV còn 25 mL, CO 2.5 L/phút.","Dù MAP lên 68 mmHg, dòng nuôi tạng giảm nên rất dễ suy tạng."],"thuoc":"Gặp khi tăng cao liều noradrenalin hoặc vasopressin để ép huyết áp trong sốc tim.","bay":"Mừng MAP tăng 65 lên 68 mmHg mà quên CO tụt từ 3.4 xuống 2.5."},{"nhan":"Cửa khóa cứng (SVR 2500)","meta":["Cửa khóa cứng, tim gồng hết sức chỉ hé một chút.","Cản quá lớn nên máu bị nhốt lại ngày càng nhiều.","Nên vòng áp suất-thể tích cao vút mà mỏng dính lại."],"real":["SVR 2500: tim khỏe còn 52 mL, tiền điện 126; tim suy chỉ 19 mL.","Tim suy: ESV 164 mL, CO rơi 2.0 L/phút dù MAP 70 mmHg.","MAP đẹp nhưng CO cạn, mô thiếu oxy nặng, dễ sốc tim khó cứu."],"thuoc":"Dùng noradrenalin hoặc vasopressin liều rất cao gây co mạch quá mức.","bay":"Vặn thuốc co mạch săn MAP đẹp 70 mmHg mà bóp nghẹt cung lượng."}]},{"id":2,"ten":"Bóng bay","bien":"Tiền tải (PCWP)","levels":[{"nhan":"Bóng xẹp (PCWP 4)","meta":["Bóng ít nước nên thành chùng, chẳng tạo nổi lực bật.","Máu về ít nên mỗi nhát tim chỉ tống ra chút.","Nên vòng áp suất-thể tích trượt trái và hẹp hẳn."],"real":["Tim khỏe PCWP 4: EDV 95 mL, SV 53 mL, CO 3.7 L/phút.","Tim suy PCWP 14: EDV 160 mL, SV 28 mL, CO 2.9 L/phút.","Tim khỏe mất tưới máu; tim suy nhẹ phổi mà ít mất CO."],"thuoc":"Gặp khi mất dịch, hoặc dùng furosemid và nitroglycerin giảm tiền tải sâu.","bay":"Thấy tim suy PCWP 14 tưởng thiếu dịch như PCWP 4 rồi vội truyền dịch."},{"nhan":"Bóng vừa chuẩn (PCWP 8)","meta":["Bóng đủ nước nên thành căng êm, sẵn sàng bật đều.","Đổ đầy vừa tầm nên cơ tim đẩy máu rất gọn.","Nên vòng áp suất-thể tích nằm giữa, rộng vừa cân đối."],"real":["Tim khỏe PCWP 8: EDV 119 mL, SV 68 mL, CO 4.8 L/phút.","Tim suy PCWP 18: EDV 170 mL, SV 30 mL, CO 3.1 L/phút.","Tim quá yếu, tăng áp đổ đầy không đủ CO mà đã dồn phổi."],"thuoc":"Chuẩn người khỏe. Suy tim cá thể hóa PCWP theo sung huyết, tưới máu [Cần bác sĩ xác nhận].","bay":"Đừng ngại rút dịch vì sợ tụt CO: tim suy chỉ giảm từ 3.4 về 3.1; chỉ dùng nitroglycerin khi huyết áp cho phép."},{"nhan":"Bóng căng đầy (PCWP 14)","meta":["Bơm thêm nước giúp bóng căng tròn, thành bật mạnh hơn.","Giãn tốt theo Starling nên mỗi nhát đẩy nhiều máu hơn.","Nên vòng áp suất-thể tích dịch phải và mở rộng rõ."],"real":["Tim khỏe PCWP 14: EDV 140 mL, SV 81 mL, CO 5.7 L/phút.","Tim suy PCWP 22: EDV 178 mL, SV 32 mL, CO 3.2 L/phút.","Đường Starling gần phẳng: thêm dịch làm phổi ứ nước mà CO nhích xíu."],"thuoc":"Gặp khi truyền dịch tăng tiền tải ở người khỏe, hoặc suy tim chớm sung huyết phổi.","bay":"Thấy tim khỏe mê truyền dịch nên tưởng tim suy cũng tăng CO y hệt."},{"nhan":"Bóng căng phồng (PCWP 22)","meta":["Bóng căng phồng, bơm thêm giọt nào áp suất vọt ngay.","Thành bóng cứng đơ nên nhồi nước chẳng thêm sức bật.","Nên vòng áp suất-thể tích dịch mạnh phải, đáy nhô cao."],"real":["Tim khỏe PCWP 22: EDV 158 mL, SV 92 mL, CO 6.4 L/phút.","Tim suy nền PCWP 26: EDV 184, SV 33 mL, CO 3.4 L/phút.","PCWP 26 dễ đẩy dịch ra phế nang, gây khó thở và tụt oxy."],"thuoc":"Quá tải dịch do tiếp tục truyền dịch trên ca sốc tim đang sung huyết.","bay":"Thấy tim suy tụt áp liền truyền dịch dù PCWP 26 mmHg đã rất cao."},{"nhan":"Bóng sắp vỡ (PCWP 30)","meta":["Bóng căng sắp vỡ, bơm thêm nước áp suất báo động.","Hết giãn nổi, nước dồn ngược gây ngập úng phía sau.","Nên đáy vòng dâng cao sang phải nhưng ít rộng thêm."],"real":["Tim khỏe PCWP 30: EDV 170, SV 99, CO 7.0 L/phút, ứ phổi.","Tim suy PCWP 30: EDV 190 mL, SV 34 mL, CO 3.5 L/phút.","Starling đã phẳng lì, truyền thêm dịch chỉ gây phù phổi cấp nguy kịch."],"thuoc":"Ngưng dịch. Furosemid khi quá tải dịch; nitroglycerin chỉ khi HATT trên 110 mmHg (ESC) [Cần bác sĩ xác nhận]","bay":"Cố đổ dịch vớt chút CO mà quên phổi ngập nước trước khi CO tăng."}]},{"id":3,"ten":"Bắp tay","bien":"Co bóp (Ees)","levels":[{"nhan":"Bắp tay rũ (Ees 0.8)","meta":["Bắp tay yếu rũ nên chỉ đẩy ra được xíu máu.","Vắt không nổi nên phần lớn máu bị bỏ sót lại.","Đường co bóp hạ thoải khiến vòng trượt phải, hẹp nhỏ."],"real":["Ees 0.8: tim khỏe ESV 84, SV 35, CO 2.5 L/phút, tiền điện 35.","Tim suy nặng Ees 0.4: SV tụt còn 24 mL nhưng oxy vẫn 77.","CO giảm sâu; tìm lactate, lạnh ẩm, tiểu ít để xác định sốc."],"thuoc":"Gặp ở sốc tim rất nặng, hoặc dùng chẹn beta (esmolol) quá tay ức chế co bóp.","bay":"Dùng chẹn beta (esmolol) đè nhịp nhanh ở sốc tim làm sụp luôn co bóp."},{"nhan":"Bắp tay đuối (Ees 1.5)","meta":["Bắp tay hơi đuối nên vắt máu chưa được cạn.","Vắt yếu nên máu dư ứ lại buồng tim nhiều hơn.","Đường co bóp hạ nghiêng khiến vòng dịch phải, hẹp bớt."],"real":["Tim khỏe Ees 1.5: ESV 68 (nền 51), SV 51, CO 3.6, tiền điện 60.","Tim suy nền Ees 0.6: SV chỉ 33 mL nhưng oxy đã vọt 122.","Vừa bóp yếu vừa đốt oxy, tim suy rất dễ kiệt sức mất bù."],"thuoc":"Gặp ở suy tim giảm co bóp nền, hoặc ức chế nhẹ do chẹn beta (esmolol).","bay":"Tưởng tim yếu ít hao oxy, nhưng Ees 0.6 tim suy đã ngốn tới 122."},{"nhan":"Bắp tay chuẩn (Ees 2.8)","meta":["Bắp tay khỏe vừa tầm nên vắt gọn, chẳng phí sức.","Lực chuẩn giúp cân bằng đẹp lượng máu và sức tiêu.","Đường co bóp dốc chuẩn, vòng cao rộng vừa cân đối."],"real":["Tim khỏe Ees 2.8: ESV 51, SV 68, CO 4.8 L/phút, tiền điện 97.","Tim suy kích Ees 0.8: SV lên 39 mL nhưng oxy nhảy lên 160.","Tăng bóp nhẹ cải thiện dòng máu, nhưng tim suy bắt đầu ngốn oxy."],"thuoc":"Bình thường không cần thuốc. Tim suy cung lượng thấp kèm giảm tưới máu mới cân nhắc dobutamin hoặc milrinone (milrinone có thể tụt áp) [Cần bác sĩ xác nhận]","bay":"Chưa tìm gốc rễ suy co bóp đã vội đẩy thuốc tăng bóp liều cao."},{"nhan":"Bắp tay gồng khỏe (Ees 3.6)","meta":["Bắp tay gồng mạnh hơn nên vắt máu cực dứt khoát.","Siết mạnh từng nhịp làm năng lượng, oxy tốn nhanh hẳn.","Đường co bóp dốc hơn, kéo vòng sang trái, cao rộng."],"real":["Tim khỏe Ees 3.6: ESV 45, SV 74, CO 5.2 L/phút, tiền điện 117.","Tim suy Ees 1.0: SV lên 45 mL nhưng hóa đơn oxy vọt 196.","Mua CO bằng tăng bóp dễ gây thiếu máu cơ tim và loạn nhịp."],"thuoc":"Dobutamin hoặc milrinone; DOREMI 2021 không thấy khác biệt có ý nghĩa tiêu chí chính giữa hai thuốc.","bay":"Tăng liều dobutamin hay milrinone đuổi SV chuẩn mà quên oxy đã vọt lên 196."},{"nhan":"Bắp tay hết cỡ (Ees 4.5)","meta":["Bắp tay gồng hết cỡ nên vắt gần cạn buồng tim.","Chạy hết tốc lực khiến oxy bị đốt cháy chóng mặt.","Đường co bóp dựng đứng, kéo vòng sang trái, cao vút."],"real":["Tim khỏe Ees 4.5: ESV 40, SV 79, CO 5.6 L/phút, tiền điện 139.","Tim suy ép Ees 1.2: SV 51 mL nhưng oxy cơ tim bùng 240.","Đốt oxy quá tay dễ gây hoại tử, loạn nhịp, sốc kháng trị."],"thuoc":"Adrenalin, dobutamin liều cao; OptimaCC 2018: adrenalin tăng sốc kháng trị hơn noradrenalin ở sốc tim sau nhồi máu.","bay":"Thấy adrenalin kéo SV 51 mL mà quên oxy 240 đang vắt kiệt tim suy."}]},{"id":4,"ten":"Quán phở","bien":"Tiền tải và đường Frank-Starling","levels":[{"nhan":"Vắng khách (3 mmHg)","meta":["Quán vắng hoe nên bếp khỏe lẫn yếu đều ế tô.","Bếp đang rảnh nên thêm khách là số tô tăng vọt.","Khách ít kéo vòng PV co nhỏ, dịch hẳn sang trái."],"real":["PCWP tụt còn 3 mmHg nên tim khỏe chỉ đạt SV 47 mL.","Tim suy thiếu tiền tải, SV còn 26 mL, MAP tụt 34 mmHg.","Áp lực đổ đầy quá thấp: cần tìm nguyên nhân, dễ giảm tưới máu mô."],"thuoc":"Nghi thiếu dịch: đánh giá tưới máu, đáp ứng dịch, không chỉ dựa PCWP [Cần bác sĩ xác nhận]","bay":"Đừng vội chê tim yếu khi mạch rỗng, thiếu nước thì bếp khỏe cũng đói."},{"nhan":"Khách vừa (6 mmHg)","meta":["Khách vào đều hơn nên bếp khỏe bán thêm nhiều tô.","Bếp yếu làm chậm nên thêm khách vẫn tăng tô ít.","Khách tăng giúp vòng PV nở rộng, dịch sang phải."],"real":["PCWP lên 6 mmHg, giúp tim khỏe nâng SV lên 61 mL.","Tim suy chỉ tăng SV lên 34 mL, MAP mới đạt 45 mmHg.","Cả hai còn đáp ứng dịch, nhưng tim suy vẫn kém tưới máu."],"thuoc":"Tim suy PCWP thấp kèm giảm tưới máu: đánh giá khả năng đáp ứng dịch, nếu phù hợp mới thử liều nhỏ rồi đánh giá lại [Cần bác sĩ xác nhận]","bay":"Đừng tưởng đổ thật nhiều dịch sẽ kéo tim suy hồi phục như tim khỏe."},{"nhan":"Đông vui (10 mmHg)","meta":["Khách vừa tầm nên bếp khỏe ra tô đều, rất đẹp.","Bếp yếu đã thấm mệt nên số tô tăng chậm hẳn.","Đầy vừa đẹp nên vòng PV rộng thoáng, đáy chưa dâng."],"real":["PCWP đạt 10 mmHg, đưa SV tim khỏe lên 73 mL ổn định.","Tim suy co yếu, SV mới đạt 40 mL và MAP 54 mmHg.","PCWP 10 mmHg hợp tim khỏe, nhưng tim suy sớm gần ngưỡng mệt."],"thuoc":"Chỉ là mức tham chiếu mô hình, không phải đích tối ưu chung cho mọi bệnh nhân.","bay":"Đừng thấy 10 mmHg đẹp ở tim khỏe mà ép tim suy gánh thêm dịch."},{"nhan":"Chật quán (18 mmHg)","meta":["Khách chật kín bàn khiến bếp khỏe tăng tốc chậm hẳn.","Bếp yếu quá tải nên khách ứ, tô thêm rất ít.","Quán căng cứng đẩy vòng PV lệch phải, đáy nâng rõ."],"real":["PCWP vọt lên 18 mmHg, đẩy SV tim khỏe đạt 87 mL.","Tim suy bóp kém, SV chỉ nhích 48 mL, MAP 66 mmHg.","Áp lực mao mạch phổi cao gây sung huyết, dễ khó thở."],"thuoc":"Nguy cơ sung huyết: đánh giá lâm sàng, huyết động trước cân nhắc furosemid [Cần bác sĩ xác nhận]","bay":"Đừng đổ thêm dịch chỉ để nhích chút SV, phổi sẽ ngập nước trước đấy."},{"nhan":"Tràn bếp (28 mmHg)","meta":["Khách nhồi kín cửa khiến bếp khỏe chạm trần, hết tăng.","Bếp yếu bó tay, thêm khách là nước trào lênh láng.","Quá tải đẩy vòng PV dạt phải, đáy dựng cao vút."],"real":["PCWP vọt tới 28 mmHg, kéo SV tim khỏe lên 97 mL.","Dù quá tải, tim suy chỉ đạt SV 54 mL, MAP 75 mmHg.","Nguy cơ cao phù phổi cấp và suy hô hấp."],"thuoc":"Sung huyết phổi nặng: đánh giá hô hấp, huyết động để thải dịch (furosemid) [Cần bác sĩ xác nhận]","bay":"Đừng thấy MAP 75 mmHg mà truyền dịch, PCWP 28 mmHg đang làm phổi ngập."}]},{"id":5,"ten":"Đồng hồ","bien":"Nhịp tim","levels":[{"nhan":"Nhịp chậm (50 /phút)","meta":["Đồng hồ gõ chậm nên mỗi nhịp dư giờ múc đầy.","Múc nhiều nhưng quá thưa nên tổng nước mỗi phút ít.","Nạp lâu kéo vòng PV mở rộng hẳn sang phải."],"real":["Tim khỏe 50/phút đạt SV 76 mL, CO giảm còn 3.8 L/phút.","Tim suy 60/phút có SV 49 mL, CO chỉ đạt 3.0 L/phút.","Oxy cơ tim thấp (57 và 68), nhưng CO thấp dễ mệt, choáng."],"thuoc":"Nhịp quá chậm (block, chẹn beta) làm tụt CO; tim suy sống nhờ nhịp bù trừ.","bay":"Đừng thấy SV to 76 mL mà mừng, nhịp quá chậm vẫn làm thiếu CO."},{"nhan":"Nhịp chuẩn (70 /phút)","meta":["Đồng hồ chạy đều, múc đủ nước mà ít hao điện.","Nhịp vừa và nhát đầy giúp tổng nước rất ổn.","Nạp vừa khít tạo vòng PV cân đối, rộng đẹp."],"real":["Tim khỏe 70/phút đạt SV 68 mL, CO 4.8 L/phút, tiền điện 97.","Tim suy 80/phút vẫn yếu, SV chỉ 39 mL, CO 3.2 L/phút.","Tim khỏe tiết kiệm; tim suy tốn tiền điện 95, đang bù bằng nhịp nhanh."],"thuoc":"Nhịp nghỉ sinh lý ở tim khỏe; tim suy đang phải bù bằng nhịp nhanh hơn.","bay":"Ở sốc tim cung lượng thấp, đừng ghìm nhịp bằng esmolol: nhịp nhanh đang giúp giữ CO."},{"nhan":"Nhịp nhanh nhẹ (100 /phút)","meta":["Đồng hồ gõ nhanh khiến giờ múc ngắn, nhát vơi đi.","Nhát vơi nhưng quay nhiều vòng, tổng nước vẫn tăng.","Chưa kịp đầy khiến vòng PV co cạnh phải, hẹp hơn."],"real":["Tim khỏe 100/phút: SV giảm 58 mL, nhưng CO tăng 5.8 L/phút.","Tim suy 100/phút: SV 33 mL, CO 3.3 L/phút (đỉnh 3.4 ở 120).","Oxy nhảy lên 165 (tim khỏe) và 122 (tim suy), tim tốn sức."],"thuoc":"Tim suy bù hoặc dobutamin vừa. Sốc tim không chẹn beta hãm nhịp [Cần bác sĩ xác nhận]","bay":"Đừng dập nhịp 100/phút ở sốc tim; đang giữ CO, nhanh nữa chỉ tốn điện."},{"nhan":"Nhịp nhanh (130 /phút)","meta":["Đồng hồ quay gấp, giờ nạp ngắn làm mỗi nhát cạn.","Quay liên tục mà nước chững lại, tiền điện vọt cao.","Đổ đầy bị cắt ngắn làm vòng PV co hẹp rõ."],"real":["Tim khỏe 130/phút: SV tụt 48 mL, CO chỉ lên 6.2 L/phút.","Tim suy 120/phút: SV tụt 28 mL, CO đứng yên 3.4 L/phút.","Oxy vọt 213 (tim khỏe), 141 (tim suy), dễ thiếu máu cơ tim."],"thuoc":"Do tăng dobutamin, adrenalin. Sốc tim tìm xử trí nguyên nhân, không chẹn beta [Cần bác sĩ xác nhận]","bay":"Đừng tưởng tim đập nhanh hơn là bơm nhiều hơn, từ đây CO đã chững."},{"nhan":"Quá nhanh (160 /phút)","meta":["Đồng hồ quay điên cuồng, chưa kịp đón nước đã bóp.","Nhát cạn đáy, tổng nước tịt mà tiền điện nổ tung.","Bóp buồng gần rỗng làm vòng PV teo hẹp thê thảm."],"real":["Tim khỏe 160/phút: SV 39 mL, CO vẫn 6.2 L/phút, tiền điện 236.","Tim suy 150/phút: SV rớt 21 mL, CO tụt còn 3.2 L/phút.","Tim suy tốn tiền điện 150 mà CO tụt, dễ thiếu máu, loạn nhịp."],"thuoc":"OptimaCC 2018: ở sốc tim sau nhồi máu, adrenalin gây sốc kháng trị nhiều hơn noradrenalin. Điều chỉnh theo huyết động, không dùng esmolol khi đang sốc [Cần bác sĩ xác nhận]","bay":"Đừng bơm thêm dobutamin hay adrenalin khi nhịp đã 150/phút, CO sẽ tụt ngược."}]},{"id":6,"ten":"Van tim","bien":"Hở van hai lá cấp (phân suất hở)","levels":[{"nhan":"Van kín (hở 0%)","meta":["Van cửa sau kín mít, nước bơm đi thẳng cửa trước.","Không trào ngược nên buồng sau êm ả, chẳng dội sóng.","Giữ trọn pha nén giúp vòng PV vuông vắn, cân đối."],"real":["Hở 0%, SV 68 mL ra trọn 68 mL về động mạch chủ.","CO tiến đạt 4.8 L/phút, giữ MAP ổn định 87 mmHg.","Sóng v chỉ nhô 2 mmHg trên nền 8 mmHg, phổi khô ráo."],"thuoc":"Van hai lá kín, chưa cần can thiệp.","bay":"Khi van kín, thể tích vòng PV bằng đúng lượng máu nuôi cơ thể."},{"nhan":"Hở nhẹ (hở 20%)","meta":["Van sau hé hở khiến một phần nước rò ngược ngay.","Thoát ngược dễ nên bơm tổng tăng, dòng ra trước giảm.","Rò sớm làm cạnh phải vòng PV hơi nghiêng, rộng ra."],"real":["Hở 20% đẩy SV tổng 73 mL, nhưng SV tiến còn 58 mL.","Dòng ra trước giảm làm CO tiến còn 4.1 L/phút, MAP 76 mmHg.","Sóng v tăng thêm 10 mmHg, nhĩ trái bắt đầu bị dội ngược."],"thuoc":"Hở hai lá cấp nhẹ: theo dõi sát, tránh tăng hậu tải không cần thiết.","bay":"Đừng thấy SV tổng 73 mL mà chủ quan, máu nuôi cơ thể đã giảm."},{"nhan":"Hở vừa (hở 40%)","meta":["Cửa sau toác rộng khiến gần nửa nước trào ngược lại.","Tim hì hục bơm thêm mà dòng cửa trước vẫn yếu.","Mất pha nén làm vòng PV bè ra, phần ích nhỏ."],"real":["Hở 40% đẩy SV tổng 80 mL, nhưng SV tiến còn 48 mL.","CO tiến tụt còn 3.4 L/phút, kéo MAP giảm xuống 63 mmHg.","Sóng v vọt 20 mmHg, gây sung huyết phổi, giảm tưới máu."],"thuoc":"Hở vừa: giãn mạch chỉ khi huyết áp cho phép, theo dõi sát [Cần bác sĩ xác nhận]","bay":"Đừng thấy tim bóp mạnh mà loại sốc: đang bơm rất nhiều nhưng ra ít."},{"nhan":"Hở nặng (hở 55%)","meta":["Van sau hở toang, hơn nửa máu trào ngược lên nhĩ trái.","Tim gồng bơm nhiều nhưng vòi trước chỉ chảy rỉ rả.","Thoát ngược ồ ạt làm vòng PV phình rộng, vát chéo."],"real":["Hở 55% đẩy SV tổng 86 mL, nhưng SV tiến còn 39 mL.","CO tiến tụt còn 2.7 L/phút, kéo MAP xuống thấp 51 mmHg.","Sóng v dựng thêm 27 mmHg, gây phù phổi và tiền sốc tim."],"thuoc":"MAP tụt: không giãn mạch; nâng tưới máu (noradrenalin, IABP), hội chẩn mổ khẩn [Cần bác sĩ xác nhận]","bay":"Đừng chỉ siết hay giãn mạch: cân hậu tải với MAP, gọi phẫu thuật sớm."},{"nhan":"Hở rất nặng (hở 70%)","meta":["Van sau coi như hỏng, phần lớn máu trào ngược lên nhĩ trái.","Tim gồng hết cỡ mà vòi cửa trước gần cạn khô.","Thoát ngược quá rộng khiến vòng PV bè to, mất vuông."],"real":["Hở 70% đẩy SV tổng 92 mL, máu tiến tụt còn 28 mL.","CO tiến sụp còn 1.9 L/phút, MAP rơi tự do xuống 38 mmHg.","Sóng v khổng lồ 35 mmHg, gây phù phổi nặng và sốc tim."],"thuoc":"Hồi sức bắc cầu, gọi mổ cấp cứu; giãn mạch chỉ khi MAP đủ [Cần bác sĩ xác nhận]","bay":"Đừng để SV tổng 92 mL đánh lừa: máu tiến còn 28 mL, mổ khẩn."}]}]}/*STX_END*/;
+function stxLines(id,lv){const m=(STX.mans||[]).find(x=>x.id===id);return m&&m.levels&&m.levels[lv]?m.levels[lv]:null;}
+function storySeen(){try{return localStorage.getItem('cicu-story2');}catch(e){return window.__story;}}
+const PAR={ees:2.8,svr:1400,hr:70,p:8,iabp:0};
+const pat=o=>({...{ees:0.6,svr:1350,hr:100,p:26,iabp:0},...o});
+const MR=r=>r?{...NC,mr:r,mrP:12,svr0:1400}:NC;
+const SV5=[700,1000,1400,1900,2500];
+const MN=[
+ {id:1,key:'door',ten:'Cánh cửa',kn:'Hậu tải',lab:['Cửa rất nhẹ','Cửa nhẹ','Cửa vừa','Cửa nặng','Cửa rất nặng'],main:'after',g:['sv','co','map'],
+  intro:[['Hậu tải','Sức cản tim phải thắng để tống máu đi (đo bằng SVR). Như đẩy một cánh cửa: nhẹ hay nặng?','after'],['Nhát bóp (SV)','Máu tim bơm ra mỗi nhát: thể tích lúc đầy trừ thể tích còn lại.','sv'],['Huyết áp (MAP)','Áp lực trung bình trong động mạch, lực đẩy máu tới các cơ quan.','map']],
+  meta:i=>[NC,{...PAR,svr:SV5[i]}],real:i=>[CH[0],pat({svr:[700,1000,1350,1900,2500][i]})],
+  expr:['happy','smile','smile','tired','shock'],unit:i=>'SVR '+SV5[i],
+  qz:{q:'Bệnh nhân sốc tim, cung lượng (CO, máu bơm mỗi phút) thấp. Chỉnh cánh cửa về mức nào để CO từ 4 L/phút trở lên mà MAP vẫn từ 60?',rule:m=>m.CO>=4&&m.MAP>=60,
+   good:'Đúng. Cửa hé vừa đủ: CO lên mà huyết áp vẫn đủ tưới máu.',bad:'Chưa được. Cần CO từ 4 mà MAP không dưới 60.'}},
+ {id:2,key:'balloon',ten:'Quả bóng bay',kn:'Tiền tải',lab:['Bóng xẹp','Hơi non','Vừa căng','Căng','Sắp nổ'],main:'pre',g:['pcwp','sv','map'],
+  intro:[['Tiền tải','Lượng máu đổ về làm tim căng trước khi bóp. Như thổi bóng bay.','pre'],['Nhát bóp (SV)','Máu tim bơm ra mỗi nhát: thể tích lúc đầy trừ thể tích còn lại.','sv'],['PCWP','Áp lực ở phổi và nhĩ trái. Cao quá thì nước ứ vào phổi.','pcwp']],
+  meta:i=>[NC,{...PAR,p:[4,8,14,22,30][i]}],real:i=>[CH[0],pat({p:[14,18,22,26,30][i]})],
+  expr:['tired','smile','smile','doubt','shock'],unit:i=>'PCWP '+(ST.phase==='meta'?[4,8,14,22,30]:[14,18,22,26,30])[i],
+  qz:{q:'Tim giãn, phổi ướt, PCWP 26. Chỉnh quả bóng về mức nào để PCWP không quá 18 mà MAP vẫn từ 55?',rule:m=>m.P<=18&&m.MAP>=55,
+   good:'Đúng. PCWP về khoảng 18, huyết áp còn ổn, vì tim đang ở nhánh phẳng.',bad:'Chưa được. Cần PCWP không quá 18 mà MAP không dưới 55.'}},
+ {id:3,key:'arm',ten:'Bắp tay',kn:'Co bóp',lab:['Rất yếu','Yếu','Bình thường','Khỏe','Rất khỏe'],main:'contr',g:['sv','co','mvo2'],
+  intro:[['Co bóp','Sức siết của cơ tim, như bắp tay. Yếu thì máu còn ứ lại.','contr'],['Nhát bóp (SV)','Máu tim bơm ra mỗi nhát: thể tích lúc đầy trừ thể tích còn lại.','sv'],['Tiền điện cơ tim','Lượng oxy cơ tim tiêu thụ. Bóp mạnh hơn thì tốn điện hơn.','mvo2']],
+  meta:i=>[NC,{...PAR,ees:[0.8,1.5,2.8,3.6,4.5][i]}],real:i=>[CH[0],pat({ees:[0.4,0.6,0.8,1.0,1.2][i]})],
+  expr:['tired','gentle','smile','happy','shock'],unit:i=>'Ees '+(ST.phase==='meta'?[0.8,1.5,2.8,3.6,4.5]:[0.4,0.6,0.8,1.0,1.2])[i],
+  qz:{q:'Bệnh nhân sốc tim. Tăng bắp tay tới mức nào để CO từ 4 trở lên mà tiền điện cơ tim chưa vượt 200?',rule:m=>m.CO>=4&&m.mvo2<=200,
+   good:'Đúng. Tăng co bóp vừa phải mua được CO, nhưng hóa đơn oxy đã gần trần.',bad:'Chưa được. Cần CO từ 4 mà tiền điện cơ tim không quá 200.'}},
+ {id:4,key:'pho',ten:'Quán phở',kn:'Frank-Starling',lab:['Vắng khách','Ít khách','Khá đông','Đông','Quá tải'],main:'pre',g:['pcwp','sv','co'],
+  intro:[['Frank-Starling','Tim căng hơn thì bóp mạnh hơn, nhưng chỉ tới một mức. Như quán phở đông khách.','pre'],['Nhát bóp (SV)','Máu tim bơm ra mỗi nhát: thể tích lúc đầy trừ thể tích còn lại.','sv'],['Cung lượng (CO)','SV nhân nhịp: lượng máu tim bơm trong một phút.','co']],
+  meta:i=>[NC,{...PAR,p:[3,6,10,18,28][i]}],real:i=>[NC,{...PAR,ees:0.9,p:[3,6,10,18,28][i]}],
+  expr:['tired','smile','happy','doubt','dizzy'],unit:i=>'PCWP '+[3,6,10,18,28][i],
+  qz:{q:'Bếp yếu (tim suy), phổi đã ướt. Để quán đông tới mức nào thì PCWP không quá 18 mà MAP vẫn từ 60?',rule:m=>m.P<=18&&m.MAP>=60,
+   good:'Đúng. Bếp yếu thì thêm khách cũng chẳng bán thêm bao nhiêu. Qua mức 18 chỉ thêm phù phổi.',bad:'Chưa được. Cần PCWP không quá 18 mà MAP không dưới 60.'}},
+ {id:5,key:'dial',ten:'Đồng hồ',kn:'Nhịp tim',lab:['Rất chậm','Chậm','Nhanh vừa','Nhanh','Chạy nước rút'],main:'rate',g:['co','sv','mvo2'],
+  intro:[['Nhịp tim','Số nhát bóp mỗi phút, như kim đồng hồ.','rate'],['Cung lượng (CO)','SV nhân nhịp: lượng máu tim bơm trong một phút.','co'],['Tiền điện cơ tim','Oxy cơ tim tiêu thụ. Nhịp càng nhanh càng tốn điện.','mvo2']],
+  meta:i=>[NC,{...PAR,hr:[50,70,100,130,160][i]}],real:i=>[CH[0],pat({hr:[60,80,100,120,150][i]})],
+  expr:['sleep','smile','smile','shock','dizzy'],unit:i=>(ST.phase==='meta'?[50,70,100,130,160]:[60,80,100,120,150])[i]+' /phút',
+  qz:{q:'Bệnh nhân sốc tim. Chọn nhịp nào để CO từ 3,3 trở lên mà tiền điện cơ tim không quá 130?',rule:m=>m.CO>=3.3&&m.mvo2<=130,
+   good:'Đúng. Khoảng 100/phút là điểm ngọt: CO gần trần, nhanh thêm chỉ tốn điện.',bad:'Chưa được. Cần CO từ 3,3 mà tiền điện cơ tim không quá 130.'}},
+ {id:6,key:'valve',ten:'Van tim hở',kn:'Hở hai lá cấp',lab:['Van kín','Hở nhẹ','Hở vừa','Hở nặng','Hở rất nặng'],main:'valve',g:['rf','sv','map'],
+  intro:[['Hở van hai lá','Van không kín: một phần máu chạy ngược lên nhĩ thay vì ra động mạch chủ.','valve'],['SV tiến','Chỉ phần máu ra động mạch chủ mới nuôi cơ thể.','sv'],['Hậu tải','Cửa phía sau càng nặng thì máu càng dễ chạy ngược.','after']],
+  meta:i=>[MR([0,0.2,0.4,0.55,0.7][i]),PAR],real:i=>[MR([0,0.2,0.4,0.55,0.7][i]),PAR],
+  expr:['smile','doubt','doubt','shock','shock'],unit:i=>'hở '+[0,20,40,55,70][i]+'%',
+  qz:{q:'Hở hai lá cấp. Chỉnh cánh cửa hậu tải về mức nào để CI (cung lượng chia diện tích cơ thể) từ 2,2 mà MAP vẫn từ 65?',rule:m=>m.CI>=2.2&&m.MAP>=65,
+   good:'Đúng. Hạ hậu tải vừa phải thì máu đi về phía trước nhiều hơn, luồng ngược giảm.',bad:'Chưa được. Cần CI từ 2,2 mà MAP không dưới 65.'},
+  qlv:i=>[CH[1],{...CH[1].base,svr:SV5[i],iabp:0}],qlab:['Cửa rất nhẹ','Cửa nhẹ','Cửa vừa','Cửa nặng','Cửa rất nặng']}
+];
+MN.forEach((m,i)=>{m.rep=[['co','map'],['pcwp','map'],['co','mvo2'],['pcwp','map'],['co','mvo2'],['ci','map']][i];});
+MN[5].gq=['ci','map','rf'];
+const REPF={co:['CO',m=>SK(m.CO.toFixed(1))+' L/phút'],ci:['CI',m=>SK(m.CI.toFixed(1))],map:['MAP',m=>Math.round(m.MAP)+' mmHg'],pcwp:['PCWP',m=>Math.round(m.P)+' mmHg'],mvo2:['tiền điện cơ tim',m=>Math.round(m.mvo2)]};
+const GDEF={ci:['Chỉ số tim (CI)',m=>m.CI,4,'',2.2,4],sv:['Máu bơm ra mỗi nhát',m=>m.SVf,100,'mL',55,100],co:['Cung lượng (máu mỗi phút)',m=>m.CO,8,'L/ph',4,8],map:['Huyết áp trung bình',m=>m.MAP,120,'',65,100],pcwp:['Áp lực phổi (PCWP)',m=>m.P,40,'',6,18],mvo2:['Tiền điện cơ tim',m=>m.mvo2,300,'',70,130],rf:['Máu chạy ngược',m=>m.RF*100,100,'%',0,20]};
+const ST={open:false,i:0,phase:'intro',k:0,lv:2,fin:{meta:{},real:{}},solved:false,
+  sc:NC,tS:{...PAR},sS:{...PAR},hc:NC,hT:{...PAR},hS:{...PAR},lc:NC,lT:{...PAR},lS:{...PAR},gH:null,gL:null,tab:'heart',hl:null,pend:null,chain:null,ck:0,gk:'',gmode:'all'};
+const SK=s=>String(s).replace('.',',');
+function stParams(i,ph,lv){const man=MN[i];if(ph==='quiz'&&man.qlv)return man.qlv(lv);return man[ph==='meta'?'meta':'real'](lv);}
+const stMobile=()=>matchMedia('(max-width:640px)').matches;
+function stFocusLeft(){if(innerWidth<=860&&!$('#sLeft').hidden){const el=$('#sLeft').firstElementChild;el.style.scrollMarginTop='6px';el.scrollIntoView({block:'start'});}}
+function stSeeLever(){const el=document.querySelector('.lever');if(!el||$('#sLeft').hidden)return;el.style.scrollMarginBottom='12px';el.scrollIntoView({block:'nearest'});}
+function stPop(sel){if(reduce)return;document.querySelectorAll(sel).forEach(el=>{el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');});}
+function stLila(text,expr,btn){
+  const s=stMobile()?2:3;
+  $('#sLila').innerHTML='<img class="lpx" alt="LiLa" src="'+lilaURL(expr||'smile',s)+'" width="'+20*s+'" height="'+28*s+'"><div class="bub pop"><b class="nm">LiLa</b><div id="sTxt">'+text+'</div>'+(btn?'<button class="btn" id="sBub">'+btn[0]+'</button>':'')+'</div>';
+  if(btn)$('#sBub').onclick=btn[1];
+}
+function stGauges(m){
+  const man=MN[ST.i],gl=(ST.phase==='quiz'&&man.gq)||man.g,key=gl.join();
+  if(ST.gk!==key){ST.gk=key;$('#sGauges').innerHTML='<div class="gcap">Vùng sáng nét đứt là mức an toàn.</div>'+gl.map(k=>{const d=GDEF[k];return '<div class="g" data-k="'+k+'"><div class="gl"><span>'+d[0]+'</span><span class="gv"></span></div><div class="gb"><i class="band" style="left:'+(d[4]/d[2]*100)+'%;width:'+((Math.min(d[5],d[2])-d[4])/d[2]*100)+'%"></i><b></b></div></div>';}).join('');}
+  gl.forEach(k=>{const d=GDEF[k],v=d[1](m),el=$('#sGauges [data-k="'+k+'"]');if(!el)return;
+    const ok=v>=d[4]&&v<=d[5],near=v>=d[4]*0.75&&v<=d[5]*1.25,b=el.querySelector('b');
+    b.style.width=Math.max(2,Math.min(100,v/d[2]*100))+'%';b.style.background=ok?cssv('--good'):near?cssv('--warn'):cssv('--bad');
+    el.querySelector('.gv').textContent=SK(k==='co'?v.toFixed(1):Math.round(v))+(d[3]?' '+d[3]:'');
+    el.classList.toggle('hl',ST.hl===k);});
+  stGaugeMode();
+}
+function stGaugeMode(){const man=MN[ST.i],one=ST.gmode==='one';
+  document.querySelectorAll('#sGauges .g').forEach(el=>{const first=el.dataset.k===man.g[0];el.hidden=one&&!first;el.classList.toggle('focus',one&&first);});
+  const c=document.querySelector('#sGauges .gcap');if(c)c.hidden=one;}
+function stApplyHeart(c,S){ST.gH=compute(ST.hc,ST.hS);ST.hc=c;ST.hT={...S};stGauges(compute(c,S));}
+function stApplyLoop(c,S){ST.gL=compute(ST.lc,ST.lS);ST.lc=c;ST.lT={...S};}
+function n0(){return Object.keys(ST.phase==='meta'?ST.fin.meta:ST.fin.real).length;}
+function stShell(){
+  const man=MN[ST.i],ph=ST.phase,intro=ph==='intro',chainPh=ph==='meta'||ph==='real';
+  const k=ST.chain?ST.ck:-1,wait=chainPh&&k<1;
+  const PH=[['intro','Làm quen'],['meta','Ẩn dụ'],['real','Bệnh nhân'],['quiz','Thử thách']],pi=PH.findIndex(x=>x[0]===ph);
+  $('#sK').textContent='Màn '+(ST.i+1)+'/6 · '+man.kn;
+  $('#sPh').innerHTML=PH.map((x,j)=>'<b class="'+(j<pi?'d':j===pi?'n':'')+'">'+x[1]+'</b>').join('');
+  $('#sT').textContent=man.ten;
+  const mxU=Math.max(-1,...DONE,ST.i-1)+1;
+  $('#sProg').innerHTML=MN.map((x,j)=>'<i class="'+(DONE.has(j)||j<ST.i?'done':'')+(j===ST.i?' now':'')+(j<=mxU?' go':'')+'" data-j="'+j+'" '+(j<=mxU&&j!==ST.i?'role="button" tabindex="0" ':'')+'title="Màn '+(j+1)+': '+x.ten+'">'+(j+1)+'</i>').join('');
+  $('#sProg').querySelectorAll('.go').forEach(el=>{const go=()=>{const j=+el.dataset.j;if(j!==ST.i)stOpen(j);};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});
+  $('#story').dataset.try=(ph==='meta'||ph==='real')&&n0()===0?'0':'1';
+  $('#sProg').setAttribute('aria-label','Màn '+(ST.i+1)+' trên 6');
+  $('#story').dataset.ph=ph;$('#sGrid').dataset.ph=ph;
+  $('#sLeft').hidden=intro;
+  $('#sWait').hidden=!wait;$('#sHBox').hidden=wait;
+  $('#sWaitT').textContent=ST.chain?'Bấm "Bước tiếp" để trái tim hiện ra ở đây.':'Kéo thanh để bắt đầu. Trái tim sẽ hiện ra ở đây.';
+  $('#sGauges').hidden=intro||wait;
+  $('#sTabs').hidden=intro||wait||(chainPh&&k<2);
+  $('#sHCap').textContent=ST.tab==='loop'?'Đường cong áp suất - thể tích':'Tim mô phỏng';
+  const labs=(ph==='quiz'&&man.qlab)?man.qlab:man.lab;
+  $('#sStLab').textContent=intro?'':labs[ST.lv]+' · '+man.unit(ST.lv);
+  $('#sTicks').innerHTML=labs.map((l,j)=>'<button data-k="'+j+'" aria-pressed="'+(j===ST.lv)+'">'+l+'</button>').join('');
+  $('#sTicks').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>stSelect(+b.dataset.k)));
+  $('#sLev').value=ST.lv;$('#sLev').style.setProperty('--f',String(ST.lv/4));
+  $('#sTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===ST.tab)));
+  $('#sHeart').hidden=ST.tab!=='heart';$('#sLoop').hidden=ST.tab!=='loop';
+  const n=Object.keys(ph==='meta'?ST.fin.meta:ST.fin.real).length,nx=$('#sNext'),bk=$('#sBack');
+  const tr=$('#sTried');
+  if(chainPh){tr.hidden=false;tr.innerHTML=[0,1,2].map(j=>'<i class="'+(j<n?'on':'')+'"></i>').join('')+'<span>Đã thử '+Math.min(3,n)+'/3 mức</span>';}else{tr.hidden=true;tr.innerHTML='';}
+  bk.textContent=intro||ph==='meta'?(ST.i?'Màn trước':'Thoát'):ph==='real'?'Về ẩn dụ':'Về thực tế';
+  nx.hidden=false;nx.classList.toggle('ghost',intro);nx.classList.toggle('sm',intro);
+  if(intro){nx.textContent='Bỏ qua giới thiệu';nx.disabled=false;}
+  else if(ph==='meta'){nx.textContent='Sang bệnh nhân thật ('+Math.min(3,n)+'/3)';nx.disabled=n<3;}
+  else if(ph==='real'){nx.textContent='Thử thách ('+Math.min(3,n)+'/3)';nx.disabled=n<3;}
+  else{nx.textContent=ST.i===5?'Vào ca trực':'Màn tiếp';nx.disabled=!ST.solved;}
+  stGaugeMode();
+}
+function stWin(ok){const s=$('#sStamp'),st=$('#story');s.classList.remove('on');st.classList.remove('win');if(!ok)return;void s.offsetWidth;s.classList.add('on');st.classList.add('win');}
+function stOpen(i){stWin(false);
+  ST.open=true;ST.i=i;ST.phase='intro';ST.k=0;ST.fin={meta:{},real:{}};ST.solved=false;ST.lv=2;ST.gk='';ST.tab='heart';ST.gmode='all';
+  const man=MN[i],[c,S]=man.meta(2);
+  ST.sc=c;ST.tS={...S};ST.sS={...S};ST.hc=c;ST.hT={...S};ST.hS={...S};ST.lc=c;ST.lT={...S};ST.lS={...S};ST.gH=null;ST.gL=null;ST.pend=null;ST.chain=null;
+  closeLesson();$('#modal').hidden=true;$('#story').hidden=false;document.body.style.overflow='hidden';$('#sBody').scrollTop=0;
+  stIntro();
+}
+function stIntro(){
+  const man=MN[ST.i],it=man.intro[ST.k];ST.hl=it[2];stShell();
+  const last=ST.k===man.intro.length-1;
+  stLila('<b>'+it[0]+'.</b> '+it[1]+' <span class="cnt">('+(ST.k+1)+'/'+man.intro.length+')</span>',ST.k===0?'smile':'gentle',[last?'Bắt đầu kéo thanh':'Tiếp',()=>{if(last)stEnterMeta();else{ST.k++;stIntro();}}]);
+  stPop('#sHBox');
+}
+function stEnterMeta(){
+  const man=MN[ST.i];ST.phase='meta';ST.lv=2;ST.hl=null;ST.gmode='one';
+  const [c,S]=man.meta(2);ST.sc=c;ST.tS={...S};ST.hc=c;ST.hT={...S};ST.lc=c;ST.lT={...S};ST.pend=null;ST.chain=null;ST.tab='heart';
+  stGauges(compute(c,S));stShell();
+  stLila('Giờ đến lượt bạn. Kéo thanh bên dưới, <b>mỗi lần kéo mình sẽ giải thích từng bước</b>. Thử ít nhất 3 mức.','happy');
+  stPop('#sLeft');stFocusLeft();
+}
+function stSelect(lv){
+  const man=MN[ST.i],ph=ST.phase;ST.lv=lv;
+  const [c,S]=stParams(ST.i,ph,lv);
+  ST.sc=c;ST.tS={...S};SND.tick(lv);
+  if(ph==='quiz'){
+    ST.gmode='all';stApplyHeart(c,S);stApplyLoop(c,S);ST.hl=null;
+    const m=compute(c,S),ok=man.qz.rule(m);ST.solved=ok;if(ok)stMark(ST.i);SND[ok?'good':'bad']();stWin(ok);
+    stShell();
+    stLila('<b>'+(ok?'Đạt. ':'Chưa đạt. ')+'</b>'+man.rep.map(k=>REPF[k][0]+' '+REPF[k][1](m)).join(', ')+'.<br>'+(ok?man.qz.good:man.qz.bad),ok?'happy':'doubt');
+    stSeeLever();return;
+  }
+  const L=stxLines(man.id,lv),lines=L?(ph==='meta'?L.meta:L.real):['Chưa có lời giải thích.','',''];
+  ST.chain={lines,L,c,S,lv};ST.ck=0;ST.tab='heart';ST.hl=null;ST.gmode='one';
+  stShell();stChain();
+}
+function stChain(){
+  const ch=ST.chain,man=MN[ST.i],k=ST.ck,last=k>=2,ph=ST.phase;
+  const tag=ph==='meta'?'Ẩn dụ':'Bệnh nhân',hk=man.g[0]==='rf'?'valve':man.g[0];
+  if(k===1){ST.hl=HLS[hk]?hk:null;ST.gmode='one';ST.tab='heart';stApplyHeart(ch.c,ch.S);}
+  if(k===2){ST.hl=null;ST.gmode='all';ST.tab='loop';stApplyLoop(ch.c,ch.S);ST.fin[ph][ch.lv]=1;}
+  stShell();
+  let extra='';
+  if(last&&ch.L&&(ch.L.thuoc||ch.L.bay)){
+    extra='<button class="more-btn" id="sMore" aria-expanded="false">Xem thêm ngoài đời thật</button><div class="more" id="sMoreBox" hidden>'+(ch.L.thuoc?'<div class="note"><b>Ngoài đời thật.</b> '+ch.L.thuoc+'</div>':'')+(ch.L.bay?'<div class="note trap"><b>Bẫy.</b> '+ch.L.bay+'</div>':'')+'</div>';}
+  const pips='<span class="sp">'+[0,1,2].map(j=>'<i class="'+(j<=k?'on':'')+'"></i>').join('')+'</span>';
+  stLila('<span class="tag">'+pips+tag+' · bước '+(k+1)+'/3</span>'+ch.lines[k]+extra,k===0?man.expr[ch.lv]:last?'gentle':'smile',last?null:['Bước tiếp',()=>{ST.ck++;SND.step();stChain();}]);
+  const mb=$('#sMore');if(mb)mb.onclick=()=>{const b=$('#sMoreBox');b.hidden=!b.hidden;mb.setAttribute('aria-expanded',String(!b.hidden));mb.textContent=b.hidden?'Xem thêm ngoài đời thật':'Ẩn bớt';};
+  if(k===0)stSeeLever();
+  if(k===1){stPop('#sHBox');stPop('#sGauges');}
+  if(k===2){stPop('#sTabs');stPop('#sGauges');}
+  if(k>=1)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!ST.open||ST.ck!==k)return;const el=$('#sGauges');if(el.hidden)return;el.style.scrollMarginBottom='12px';el.scrollIntoView({block:'nearest'});}));
+}
+function stNext(){
+  const man=MN[ST.i];
+  if(ST.phase==='intro'){stEnterMeta();}
+  else if(ST.phase==='meta'){ST.phase='real';ST.lv=2;ST.hl=null;ST.gmode='one';const [c,S]=man.real(2);ST.sc=c;ST.tS={...S};ST.hc=c;ST.hT={...S};ST.hS={...S};ST.lc=c;ST.lT={...S};ST.lS={...S};ST.gH=compute(NC,PAR);ST.tab='heart';ST.chain=null;stGauges(compute(c,S));stShell();
+    stLila('Giờ là bệnh nhân thật: cùng cần gạt, nhưng tim đã suy (hình nét đứt là tim khỏe). Kéo thử ít nhất 3 mức.','gentle');stPop('#sLeft');stFocusLeft();}
+  else if(ST.phase==='real'){ST.phase='quiz';ST.lv=2;ST.hl=null;ST.gmode='all';const [c,S]=stParams(ST.i,'quiz',2);ST.sc=c;ST.tS={...S};ST.hc=c;ST.hT={...S};ST.lc=c;ST.lT={...S};ST.tab='heart';ST.chain=null;stGauges(compute(c,S));stShell();
+    stLila('<b>Thử thách.</b> '+man.qz.q,'smile');stPop('#sHBox');stPop('#sGauges');stFocusLeft();}
+  else{if(ST.i<5)stOpen(ST.i+1);else stClose();}
+}
+function stBack(){
+  if(ST.phase==='quiz'){ST.phase='real';ST.chain=null;stSelect(ST.lv);}
+  else if(ST.phase==='real'){ST.phase='meta';ST.chain=null;stSelect(ST.lv);}
+  else if(ST.i>0)stOpen(ST.i-1);else stClose();
+}
+const DONE=(()=>{try{return new Set(JSON.parse(localStorage.getItem('cicu-prog')||'[]'));}catch(e){return new Set();}})();
+function stMark(i){if(DONE.has(i))return;DONE.add(i);try{localStorage.setItem('cicu-prog',JSON.stringify([...DONE]));}catch(e){}stProgBtn();}
+function stProgBtn(){$('#storyBtn').textContent='Cốt truyện của LiLa'+(DONE.size?' ('+DONE.size+'/6)':'');}
+stProgBtn();
+function stClose(){try{window.scrollTo(0,0);}catch(e){}ST.open=false;$('#story').hidden=true;document.body.style.overflow='';try{localStorage.setItem('cicu-story2','1');}catch(e){}window.__story=1;}
+$('#sLev').addEventListener('input',e=>stSelect(+e.target.value));
+$('#sNext').onclick=stNext;$('#sBack').onclick=stBack;$('#sExit').onclick=stClose;
+$('#sTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ST.tab=b.dataset.t;stShell();});
+$('#storyBtn').onclick=()=>stOpen(0);
+
+/* ----- vẽ: ẩn dụ + tim mô phỏng ----- */
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+/* ---------- tim giải phẫu cách điệu (mặt cắt trục dài) ---------- */
+const HX={Y0:34,CX:43,A:14.5,MX:34.5,AX:52.5,DX:84,DY:44,OY:79,LAx:30,LAy:26.5,Wt:6};
+const HPATH=(()=>{const o=[[52.5,34],[52.5,26]],cb=(a,b,c,d)=>{for(let i=1;i<=12;i++){const t=i/12,u=1-t;o.push([u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]]);}};
+  cb([52.5,26],[52.5,17],[60,15],[68,15]);cb([68,15],[77,15],[84,19],[84,30]);o.push([84,71]);return o;})();
+function pathPt(P,s){let L=0;const seg=[];for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push(d);L+=d;}let d=s*L;for(let i=0;i<seg.length;i++){if(d<=seg[i]){const f=d/seg[i];return [P[i][0]+(P[i+1][0]-P[i][0])*f,P[i][1]+(P[i+1][1]-P[i][1])*f];}d-=seg[i];}return P[P.length-1];}
+const HLS={pre:[24,30,17,'Tiền tải: máu đổ về làm tim căng'],after:[84,44,11,'Hậu tải: cánh cửa tim phải mở'],contr:[43,56,22,'Co bóp: sức siết của cơ tim'],rate:[20,100.5,12,'Nhịp: số nhát bóp mỗi phút'],valve:[34.5,35,11,'Van hai lá hở: máu chạy ngược'],sv:[43,56,22,'SV = lúc đầy trừ lúc còn lại'],map:[68,14,13,'MAP: áp lực đẩy máu đi nuôi cơ thể'],co:[84,79,11,'Cung lượng: máu tới cơ quan mỗi phút'],mvo2:[43,56,22,'Tiền điện: oxy cơ tim tiêu thụ'],pcwp:[22,27,17,'PCWP: nước ứ ngược vào phổi']};
+function hxB(a,b,c,d,t){const u=1-t;return [u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]];}
+function hxLV(w,H,A,top){const cx=HX.CX,y0=HX.Y0,ap=[cx-0.2*w,y0+H];
+  return {R:[[cx+A,top],[cx+w*1.3,y0+H*0.16],[cx+w*0.95,y0+H*0.84],ap],L:[[cx-A,top],[cx-w*1.3,y0+H*0.14],[cx-w*1.0,y0+H*0.82],ap]};}
+function hxSide(g,s){g.moveTo(s.R[0][0],s.R[0][1]);g.bezierCurveTo(s.R[1][0],s.R[1][1],s.R[2][0],s.R[2][1],s.R[3][0],s.R[3][1]);g.bezierCurveTo(s.L[2][0],s.L[2][1],s.L[1][0],s.L[1][1],s.L[0][0],s.L[0][1]);}
+function hxTrace(g,s){g.moveTo(s.L[0][0],s.L[0][1]);g.lineTo(s.R[0][0],s.R[0][1]);hxSide(g,s);g.closePath();}
+let HXS=null;
+function hxStatic(){
+  if(HXS)return HXS;
+  const aorta=new Path2D();HPATH.forEach((q,i)=>i?aorta.lineTo(q[0],q[1]):aorta.moveTo(q[0],q[1]));
+  const stubs=new Path2D();[[59.5,16],[66,15],[73,15.8]].forEach(q=>{stubs.moveTo(q[0],q[1]);stubs.lineTo(q[0],q[1]-6.2);});
+  const sinus=new Path2D();sinus.ellipse(HX.AX,HX.Y0-4.2,5.5,4.9,0,0,7);
+  const sinusIn=new Path2D();sinusIn.ellipse(HX.AX,HX.Y0-4.2,4.6,4.0,0,0,7);
+  const lung=new Path2D('M13,9 C8,6 2.5,9 1.8,15 C1.2,21 2,28 5,31.5 C9,34 12.5,31 13.6,27.5 C14.6,22 14.6,13 13,9Z');
+  const bron=new Path2D();[[13.6,21,9.5,20.5],[9.5,20.5,6,15],[6,15,4.5,12],[9.5,20.5,6,25.5],[6,25.5,4.8,28],[9.5,20.5,4.5,20.8],[7.8,17.8,8.8,13],[8,23,9.5,27.5]].forEach(l=>{bron.moveTo(l[0],l[1]);bron.lineTo(l[2],l[3]);});
+  const alv=new Path2D();[[4.5,12],[4.8,28],[4.5,20.8],[8.8,13],[9.5,27.5],[3.6,16.5],[3.8,24.5],[11,15.5],[11.2,26]].forEach(e=>{[[0,0],[1.5,0.7],[-0.5,1.6]].forEach(o=>{alv.moveTo(e[0]+o[0]+0.9,e[1]+o[1]);alv.arc(e[0]+o[0],e[1]+o[1],0.9,0,7);});});
+  const rr=new Path2D('M16,67 C13,59 21,54 27,58 C31,60 33,64 37,67 C46,71 55,74 55,81 C55,88 47,92 34,91 C20,89 14,78 16,67Z');
+  const v1=new Path2D();v1.moveTo(13.6,21);v1.bezierCurveTo(19,21,21,24,27,25);
+  const v2=new Path2D();v2.moveTo(13.6,50);v2.bezierCurveTo(21,50,22,38,28,31);
+  HXS={aorta,stubs,sinus,sinusIn,lung,bron,alv,rr,v1,v2,drops:[[5,13],[9,17],[5.5,22],[9.5,25],[7,29]]};
+  return HXS;
+}
+function drawHeart(cv,m,gm,t,hl){
+  const [g,w,h]=fit(cv,1.13),U=w/100,X=x=>x*U,Y=y=>y*U,S=hxStatic();
+  const cs=getComputedStyle(document.documentElement),cvr=n=>cs.getPropertyValue(n).trim();
+  const ink=cvr('--ink'),mut=cvr('--muted'),bad=cvr('--bad'),acc=cvr('--accent'),pan=cvr('--panel'),line=cvr('--line'),body=cvr('--body'),mono=cvr('--mono'),paper=cvr('--paper'),warn=cvr('--warn');
+  const dm=/^#[0-9a-f]{6}$/i.test(paper)&&(parseInt(paper.slice(1,3),16)*0.3+parseInt(paper.slice(3,5),16)*0.59+parseInt(paper.slice(5,7),16)*0.11)<110;
+  const fs=Math.round(Math.max(12,Math.min(15,U*3.2)));
+  g.clearRect(0,0,w,h);g.fillStyle=paper;g.fillRect(0,0,w,h);
+  g.fillStyle=pan;g.strokeStyle=line;g.lineWidth=1.5;g.beginPath();g.roundRect(1,1,w-2,h-2,10);g.fill();g.stroke();
+  const glow=g.createRadialGradient(X(46),Y(54),0,X(46),Y(54),X(54));glow.addColorStop(0,dm?'rgba(255,110,130,.12)':'rgba(255,120,135,.14)');glow.addColorStop(1,'rgba(255,120,135,0)');
+  g.fillStyle=glow;g.fillRect(2,2,w-4,h-4);
+  const pill=(txt,cx,cy,o)=>{o=o||{};const f=o.font||('600 '+fs+'px '+body);g.font=f;const tw=g.measureText(o.tmpl||txt).width,pw=tw+14,ph2=fs+9;
+    let x=o.al==='l'?cx:cx-pw/2;x=Math.max(3,Math.min(w-pw-3,x));
+    g.fillStyle=o.bg||pan;g.strokeStyle=o.bd||line;g.lineWidth=1.5;g.beginPath();g.roundRect(x,cy-ph2/2,pw,ph2,ph2/2);g.fill();g.stroke();
+    g.fillStyle=o.fg||ink;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x+pw/2,cy+0.5);g.textBaseline='alphabetic';};
+  /* ---- pha tim ---- */
+  const sec=t/1000,ph=(sec*(m.hr/60)*0.5)%1,dias=ph<0.55,sysP=dias?0:(ph-0.55)/0.45;
+  const V=dias?m.ESV+(m.EDV-m.ESV)*ease(ph/0.55):m.EDV-m.SVt*ease(sysP*1.3);
+  const mo=dias?ease(ph/0.06)*(1-ease((ph-0.47)/0.08)):0;
+  const ao=dias?0:ease(sysP/0.08)*(1-ease((sysP-0.72)/0.2));
+  const rf=m.RF>0.03?m.RF:0;
+  const pT=clamp((m.P-6)/30,0,1),mapT=clamp(m.MAP/110,0,1),tAf=clamp((m.svr-600)/2200,0,1),wet=clamp((m.P-16)/18,0,1),pf=clamp(m.CO/5.5,0,1);
+  const OUT=dm?'rgba(255,205,212,.55)':'rgba(74,20,32,.72)',OUTM=dm?'#FFB8C2':'#6E1A2A';
+  const R=Math.round,rgb=(a,b,c)=>'rgb('+R(a)+','+R(b)+','+R(c)+')';
+  const bloodMap=rgb(255-50*mapT,170-146*mapT,178-130*mapT);
+  const laIn=rgb(130+110*pT,200-110*pT,240-150*pT),laEd=rgb(60+190*pT,140-80*pT,200-130*pT);
+  const wallC=dm?'rgb(176,100,116)':'rgb(224,152,162)';
+  const lerp=(a,b,k)=>a+(b-a)*k;
+  const {Y0,CX,A,MX,AX,DX,DY,OY,Wt}=HX;
+  /* ---- hình học thất trái theo V thật ---- */
+  const r1=v=>1.4*Math.sqrt(Math.max(v,12)),tk=clamp(0.6+0.16*m.ees,0.75,1.45),twOf=v=>150*tk/(r1(v)+7);
+  const lvOf=v=>{const r=r1(v),tw=twOf(v),H=2.3*r;return {cav:hxLV(r,H,A,Y0),out:hxLV(r+tw,H+0.8*tw,A+0.7*tw,Y0-1.5),r,H,tw};};
+  const lv=lvOf(V),twist=reduce?0:Math.sin(Math.PI*sysP);
+  const lvT=()=>{g.translate(CX,Y0-0.5*twist);g.rotate(0.028*twist);g.scale(1,1-0.02*twist);g.translate(-CX,-Y0);};
+  g.save();g.scale(U,U);g.lineCap='round';g.lineJoin='round';
+  /* ---- thất phải, nhĩ phải (nền mờ) ---- */
+  const rvg=g.createLinearGradient(20,56,50,92);rvg.addColorStop(0,dm?'#2F4077':'#E4E7F8');rvg.addColorStop(1,dm?'#243459':'#CCD2EE');
+  g.strokeStyle=dm?'#6F82C8':'#8E98D0';g.lineWidth=1.1;g.stroke(S.rr);g.fillStyle=rvg;g.fill(S.rr);
+  g.strokeStyle=dm?'rgba(150,170,235,.45)':'rgba(120,132,200,.5)';g.lineWidth=0.4;g.beginPath();g.moveTo(21,63);g.quadraticCurveTo(24,76,38,84);g.moveTo(25,61);g.quadraticCurveTo(29,72,44,79);g.stroke();
+  /* ---- hai lá phổi ---- */
+  const lg=g.createLinearGradient(0,0,14,0);lg.addColorStop(0,dm?'rgba(232,150,166,.62)':'rgba(246,176,186,.85)');lg.addColorStop(1,dm?'rgba(214,120,140,.62)':'rgba(236,142,158,.85)');
+  for(let k=0;k<2;k++){g.save();g.translate(0,k*29);
+    g.fillStyle=lg;g.fill(S.lung);
+    if(wet>0){g.fillStyle='rgba(55,125,230,'+(0.1+0.3*wet).toFixed(2)+')';g.fill(S.lung);}
+    g.strokeStyle=dm?'rgba(255,170,185,.7)':'rgba(190,90,110,.75)';g.lineWidth=0.6;g.stroke(S.lung);
+    g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=0.5;g.stroke(S.bron);
+    g.fillStyle='rgba(255,255,255,.28)';g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=0.22;g.fill(S.alv);g.stroke(S.alv);
+    g.restore();}
+  if(wet>0){const n=Math.round(Math.min(10,(m.P-16)/2));g.fillStyle='rgba(40,120,235,.95)';g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=0.2;
+    for(let i=0;i<n;i++){const d=S.drops[i>>1],x=d[0],y=d[1]+(i&1)*29+Math.sin(sec*2.6+i)*0.5;
+      g.beginPath();g.moveTo(x,y-1.7);g.quadraticCurveTo(x+1.5,y+0.4,x,y+1.5);g.quadraticCurveTo(x-1.5,y+0.4,x,y-1.7);g.fill();g.stroke();}}
+  /* ---- tĩnh mạch phổi ---- */
+  g.strokeStyle=OUT;g.lineWidth=2.5;g.stroke(S.v1);g.stroke(S.v2);
+  g.strokeStyle=laEd;g.lineWidth=1.7;g.stroke(S.v1);g.stroke(S.v2);
+  g.fillStyle='rgba(255,255,255,.85)';
+  [[13.6,21,19,21,21,24,27,25],[13.6,50,21,50,22,38,28,31]].forEach((c,j)=>{for(let k=0;k<4;k++){const s=(sec*(0.14+0.04*m.CO)+k/4+j*0.13)%1,p=hxB([c[0],c[1]],[c[2],c[3]],[c[4],c[5]],[c[6],c[7]],s);g.beginPath();g.arc(p[0],p[1],0.38,0,7);g.fill();}});
+  /* ---- động mạch chủ: ống có thành, nhánh, xoang ---- */
+  g.strokeStyle=OUT;g.lineWidth=Wt+1.7;g.stroke(S.aorta);g.lineWidth=3.6;g.stroke(S.stubs);g.lineWidth=1.7;g.stroke(S.sinus);
+  g.strokeStyle=wallC;g.fillStyle=wallC;g.lineWidth=Wt+0.5;g.stroke(S.aorta);g.lineWidth=2.6;g.stroke(S.stubs);g.fill(S.sinus);
+  g.strokeStyle=bloodMap;g.fillStyle=bloodMap;g.lineWidth=Wt-1.3;g.stroke(S.aorta);g.lineWidth=1.4;g.stroke(S.stubs);g.fill(S.sinusIn);
+  g.save();g.translate(-1.2,0);g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=0.8;g.stroke(S.aorta);g.restore();
+  /* máu chảy trong động mạch */
+  const n2=clamp(Math.round(m.CO*1.6)+1,1,14);g.fillStyle='rgba(255,255,255,.88)';
+  for(let i=0;i<n2;i++){const p=pathPt(HPATH,(sec*0.3+i/n2)%1);g.beginPath();g.arc(p[0],p[1],0.5,0,7);g.fill();}
+  /* ---- cánh cửa hậu tải ---- */
+  const gap=clamp((Wt-1.3)*(1-tAf)+0.5,0.5,Wt-1.3),jaw=dm?'#C9D6DC':'#1D3340';
+  g.fillStyle=line;g.strokeStyle=OUT;g.lineWidth=0.5;
+  [-1,1].forEach(s=>{g.beginPath();g.roundRect(DX+s*4.5-2,DY-3.4,4,6.8,1);g.fill();g.stroke();});
+  g.fillStyle=jaw;g.strokeStyle=OUT;g.lineWidth=0.4;
+  [-1,1].forEach(s=>{const x0=DX+s*(gap/2),x1=DX+s*5.8;g.beginPath();g.roundRect(Math.min(x0,x1),DY-1.35,Math.abs(x1-x0),2.7,1.1);g.fill();g.stroke();
+    g.save();g.setLineDash([1,1.1]);g.strokeStyle=warn;g.lineWidth=0.7;g.beginPath();g.moveTo(x0+s*0.9,DY);g.lineTo(x1-s*1.2,DY);g.stroke();g.restore();});
+  /* ---- cơ quan ---- */
+  g.fillStyle=rgb(150+90*pf,160-30*pf,170-40*pf);g.strokeStyle=OUT;g.lineWidth=0.6;g.beginPath();g.ellipse(DX,OY,8.6,6.6,0,0,7);g.fill();g.stroke();
+  const og=g.createRadialGradient(DX-2.5,OY-2.5,0,DX,OY,9);og.addColorStop(0,'rgba(255,255,255,.4)');og.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=og;g.beginPath();g.ellipse(DX,OY,8.6,6.6,0,0,7);g.fill();
+  g.strokeStyle='rgba(190,30,50,'+(0.3+0.55*pf).toFixed(2)+')';g.lineWidth=0.8;g.beginPath();g.moveTo(DX,69.5);g.lineTo(DX-4.6,OY-1.2);g.moveTo(DX,69.5);g.lineTo(DX,OY+2.2);g.moveTo(DX,69.5);g.lineTo(DX+4.6,OY-1.2);g.stroke();
+  g.fillStyle='rgba(190,30,50,'+(0.35+0.5*pf).toFixed(2)+')';[[-5,2.4],[-2.6,4.2],[2.6,4.2],[5,2.4],[-1.5,1.2],[1.8,1.6]].forEach((d,i)=>{g.beginPath();g.arc(DX+d[0],OY+d[1]-1,0.5+0.25*Math.sin(sec*3+i)*pf,0,7);g.fill();});
+  /* ---- nhĩ trái ---- */
+  const rLA=5+m.P*0.15,lax=HX.LAx,lay=HX.LAy,lrx=rLA*1.08,lry=rLA*0.95;
+  g.beginPath();g.moveTo(MX-5.8,Y0);g.bezierCurveTo(MX-7.5,Y0-3,lax-lrx,lay+lry*0.55,lax-lrx,lay);g.ellipse(lax,lay,lrx,lry,0,Math.PI,2*Math.PI);g.bezierCurveTo(lax+lrx,lay+lry*0.55,MX+7.5,Y0-3,MX+5.8,Y0);g.closePath();
+  g.strokeStyle=OUT;g.lineWidth=1.6;g.stroke();
+  const ag=g.createRadialGradient(lax-lrx*0.3,lay-lry*0.3,0,lax,lay,lrx*1.2);ag.addColorStop(0,laIn);ag.addColorStop(1,laEd);
+  g.fillStyle=ag;g.fill();
+  g.save();g.clip();g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=1.1;g.beginPath();g.ellipse(lax,lay,lrx-0.6,lry-0.6,0,Math.PI*1.05,Math.PI*1.65);g.stroke();g.restore();
+  /* ---- thất trái: thành cơ nhiều lớp + khoang máu ---- */
+  g.save();lvT();
+  g.fillStyle=dm?'rgba(0,0,0,.4)':'rgba(60,20,30,.16)';g.save();g.translate(1.1,1.6);g.beginPath();hxTrace(g,lv.out);g.fill();g.restore();
+  const mg=g.createLinearGradient(CX-lv.r-lv.tw,Y0,CX+lv.r+lv.tw,Y0+lv.H);mg.addColorStop(0,'#F7B2B8');mg.addColorStop(0.5,'#E27885');mg.addColorStop(1,'#B5405A');
+  g.fillStyle=mg;g.beginPath();hxTrace(g,lv.out);g.fill();
+  g.save();g.beginPath();hxTrace(g,lv.out);g.clip();
+  g.strokeStyle='rgba(110,26,42,.2)';g.lineWidth=0.35;
+  for(let k=1;k<=2;k++){const f=k/3,q=hxLV(lv.r+lv.tw*f,lv.H+0.8*lv.tw*f,A+0.7*lv.tw*f,Y0-1.5*f);g.beginPath();hxSide(g,q);g.stroke();}
+  g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=0.3;
+  for(let k=0;k<7;k++){const y=Y0+lv.H*(0.12+k*0.12);g.beginPath();g.moveTo(CX-lv.r-lv.tw,y-3);g.lineTo(CX+lv.r+lv.tw,y+4);g.stroke();}
+  g.restore();
+  g.strokeStyle=OUTM;g.lineWidth=clamp(0.5+0.18*m.ees,0.55,1.3);g.beginPath();hxSide(g,lv.out);g.stroke();
+  g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1;g.beginPath();for(let i=0;i<=8;i++){const p=hxB(...lv.out.L,0.1+0.4*i/8);i?g.lineTo(p[0]+0.9,p[1]):g.moveTo(p[0]+0.9,p[1]);}g.stroke();
+  const cg=g.createRadialGradient(CX+2,Y0+lv.H*0.35,0,CX,Y0+lv.H*0.45,lv.r*1.25);cg.addColorStop(0,'#FF5468');cg.addColorStop(0.7,'#D4233F');cg.addColorStop(1,'#A21733');
+  g.fillStyle=cg;g.beginPath();hxTrace(g,lv.cav);g.fill();g.strokeStyle='rgba(80,8,22,.85)';g.lineWidth=0.45;g.beginPath();hxSide(g,lv.cav);g.stroke();
+  g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.ellipse(CX-lv.r*0.35,Y0+lv.H*0.3,lv.r*0.18,lv.H*0.2,0.15,0,7);g.fill();
+  /* cơ nhú */
+  const wp=(s)=>hxB(...lv.cav[s],0.62),pl=wp('L'),pr=wp('R');
+  const pc=[[pl[0]+2.4,pl[1]-0.4,0.25],[pr[0]-2.4,pr[1]-0.4,-0.25]];
+  g.fillStyle='#A83348';g.strokeStyle='rgba(70,8,20,.8)';g.lineWidth=0.35;
+  pc.forEach(p=>{g.beginPath();g.ellipse(p[0],p[1],1.9,3.5-0.3*twist,p[2],0,7);g.fill();g.stroke();});
+  /* miệng van: nhĩ trái / động mạch chủ thông vào khoang thất */
+  g.fillStyle=laEd;g.fillRect(MX-5.8,Y0-1.7,11.6,2);g.fillStyle=bloodMap;g.fillRect(AX-4.6,Y0-1.7,9.2,2);
+  /* dòng máu trong thất */
+  const nF=clamp(Math.round(m.CO*1.5)+2,3,10);g.fillStyle='rgba(255,236,236,.85)';
+  if(dias&&mo>0.15){for(let i=0;i<nF;i++){const s=(ph*1.9+i/nF)%1,e=s*s*(3-2*s),a=[lax-1,lay-4],c=[MX,Y0+3],b=[CX-4,Y0+lv.H*0.55],u=1-e,x=u*u*a[0]+2*u*e*c[0]+e*e*b[0],y=u*u*a[1]+2*u*e*c[1]+e*e*b[1];g.beginPath();g.arc(x,y,0.5,0,7);g.fill();}}
+  if(!dias&&ao>0.2){for(let i=0;i<nF;i++){const s=(sysP*1.5+i/nF)%1,a=[CX+2,Y0+lv.H*0.5],c=[AX-1,Y0+4],b=[AX,Y0-8],u=1-s,x=u*u*a[0]+2*u*s*c[0]+s*s*b[0],y=u*u*a[1]+2*u*s*c[1]+s*s*b[1];g.beginPath();g.arc(x,y,0.5,0,7);g.fill();}}
+  /* ---- lá van hai lá + dây chằng ---- */
+  const flail=rf?Math.sin(sec*16)*0.55*rf:0,rg=!dias?clamp(rf*7,0,4.2):0,prol=!dias&&rf?rf*3.2:0;
+  const mH=[[MX-5.8,Y0-0.3],[MX+5.8,Y0-0.3]];
+  const mT=[[lerp(MX-0.5-rg,MX-5.3,mo),lerp(Y0-2.4-prol+flail,Y0+9.5,mo)],[lerp(MX+0.5+rg,MX+4.4,mo),lerp(Y0-2.4-prol-flail,Y0+10.5,mo)]];
+  const mB=[[1.2*mo,-1.7*(1-mo)],[-1.2*mo,-1.7*(1-mo)]];
+  const qpt=(Hh,T,B,s)=>{const C=[(Hh[0]+T[0])/2+B[0],(Hh[1]+T[1])/2+B[1]],u=1-s;return [u*u*Hh[0]+2*u*s*C[0]+s*s*T[0],u*u*Hh[1]+2*u*s*C[1]+s*s*T[1]];};
+  g.strokeStyle='rgba(255,238,238,.8)';g.lineWidth=0.3;
+  for(let j=0;j<2;j++){const tip=pc[j],att=[tip[0]+(j?-0.3:0.3),tip[1]-3.2];
+    for(let k=0;k<3;k++){const a=qpt(mH[j],mT[j],mB[j],1-k*0.16),b=[att[0]+(k-1)*1.2,att[1]],sl=mo*(1.2+0.6*Math.sin(sec*4+k+j));
+      g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo((a[0]+b[0])/2+(k-1)*sl,(a[1]+b[1])/2,b[0],b[1]);g.stroke();}}
+  const leaf=(Hh,T,B,wd)=>{g.beginPath();g.moveTo(Hh[0],Hh[1]);g.quadraticCurveTo((Hh[0]+T[0])/2+B[0],(Hh[1]+T[1])/2+B[1],T[0],T[1]);
+    g.strokeStyle='#8E2A3A';g.lineWidth=wd+0.7;g.stroke();g.strokeStyle='#F9E3E5';g.lineWidth=wd;g.stroke();};
+  leaf(mH[0],mT[0],mB[0],1.3);leaf(mH[1],mT[1],mB[1],1.5);
+  /* ---- lá van động mạch chủ (cusp) ---- */
+  const aH=[[AX-4.6,Y0-1.3],[AX+4.6,Y0-1.3]],aT=[[lerp(AX-0.5,AX-5.4,ao),lerp(Y0+2.2,Y0-7.2,ao)],[lerp(AX+0.5,AX+5.4,ao),lerp(Y0+2.2,Y0-7.2,ao)]],aB=[0,(1-ao)*1.8];
+  leaf(aH[0],aT[0],aB,1.4);leaf(aH[1],aT[1],aB,1.4);
+  g.fillStyle='#B03A4B';g.strokeStyle='rgba(70,8,20,.85)';g.lineWidth=0.3;
+  [mH[0],mH[1],aH[0],aH[1]].forEach(p=>{g.beginPath();g.arc(p[0],p[1]+0.2,0.95,0,7);g.fill();g.stroke();});
+  /* ---- tia hở van ---- */
+  if(!dias&&rf){const st=(0.6+0.4*Math.sin(Math.PI*sysP))*clamp(rf/0.4,0.5,1),Ls=Math.min(clamp(6+rf*18,7,17),(Y0-2.2-(lay-lry))/0.89),hw=1.2+rf*4.8,B=[MX,Y0-2.2],d=[-0.45,-0.89],nn=[0.89,-0.45],T=[B[0]+d[0]*Ls,B[1]+d[1]*Ls];
+    const jg=g.createLinearGradient(B[0],B[1],T[0],T[1]);jg.addColorStop(0,'rgba(255,40,70,'+(0.97*st).toFixed(2)+')');jg.addColorStop(1,'rgba(255,70,90,'+(0.18*st).toFixed(2)+')');
+    g.fillStyle=jg;g.strokeStyle=dm?'rgba(255,205,210,'+(0.55*st).toFixed(2)+')':'rgba(90,0,20,'+(0.5*st).toFixed(2)+')';g.lineWidth=0.4;
+    g.beginPath();g.moveTo(B[0]+nn[0]*0.6,B[1]+nn[1]*0.6);g.quadraticCurveTo(T[0]*0.55+B[0]*0.45+nn[0]*hw*0.9,T[1]*0.55+B[1]*0.45+nn[1]*hw*0.9,T[0]+nn[0]*hw,T[1]+nn[1]*hw);g.lineTo(T[0]-nn[0]*hw,T[1]-nn[1]*hw);g.quadraticCurveTo(T[0]*0.55+B[0]*0.45-nn[0]*hw*0.9,T[1]*0.55+B[1]*0.45-nn[1]*hw*0.9,B[0]-nn[0]*0.6,B[1]-nn[1]*0.6);g.closePath();g.fill();g.stroke();
+    g.strokeStyle='rgba(255,238,215,'+(0.85*st).toFixed(2)+')';g.lineWidth=0.5+rf*1.2;g.beginPath();g.moveTo(B[0],B[1]);g.lineTo(B[0]+d[0]*Ls*0.8,B[1]+d[1]*Ls*0.8);g.stroke();
+    const k=Math.round(rf*10)+5;for(let i=0;i<k;i++){const s=(sec*1.2+i/k)%1,sw=Math.sin(i*2.1+sec*12)*hw*s*0.6;g.fillStyle=i&1?'rgba(255,240,220,.97)':'rgba(255,50,75,.97)';g.beginPath();g.arc(B[0]+d[0]*Ls*s+nn[0]*sw,B[1]+d[1]*Ls*s+nn[1]*sw,0.6*(1-0.4*s),0,7);g.fill();}}
+  const cp=[];for(let i=0;i<=12;i++){const p=hxB(...lv.out.R,0.05+0.72*i/12);cp.push([p[0]-1,p[1]]);}
+  const coro=()=>{g.beginPath();g.moveTo(AX+5.2,Y0-3.4);g.quadraticCurveTo(AX+8.5,Y0-4.2,cp[0][0],cp[0][1]);cp.forEach(p=>g.lineTo(p[0],p[1]));[3,6,9].forEach(i=>{g.moveTo(cp[i][0],cp[i][1]);g.lineTo(cp[i][0]-3.4,cp[i][1]+1.2);});};
+  g.strokeStyle='#5E0F1C';g.lineWidth=1.0;coro();g.stroke();g.strokeStyle='#F05A6E';g.lineWidth=0.5;coro();g.stroke();
+  /* ---- mũi tên siết ---- */
+  if(!dias){const a=ease(Math.sin(Math.PI*sysP)),len=(1.2+m.ees*1.1)*a;
+    if(len>0.3){g.strokeStyle=dm?'rgba(255,230,235,.9)':'rgba(50,14,24,.8)';g.lineWidth=0.5;
+      [['L',0.38],['L',0.58],['L',0.76],['R',0.4],['R',0.6],['R',0.78]].forEach(([sd,tt])=>{const p=hxB(...lv.out[sd],tt),dx=sd==='R'?-1:1,ox=p[0]-dx*1.6,oy=p[1]-0.3;
+        g.beginPath();g.moveTo(ox,oy);g.lineTo(ox+dx*len,oy+0.25*len);g.moveTo(ox+dx*len,oy+0.25*len);g.lineTo(ox+dx*(len-0.9),oy+0.25*len-0.7);g.moveTo(ox+dx*len,oy+0.25*len);g.lineTo(ox+dx*(len-0.9),oy+0.25*len+0.7);g.stroke();});}}
+  g.restore();
+  /* ---- bóng ma trạng thái trước ---- */
+  if(gm){[[gm.EDV,[7,5],mut],[gm.ESV,[2.2,3.6],mut]].forEach(([v,dash,c],i)=>{const q=lvOf(v);g.save();g.setLineDash(dash);g.lineCap='butt';g.beginPath();hxSide(g,q.cav);
+    g.strokeStyle=dm?'rgba(0,0,0,.7)':'rgba(30,10,20,.85)';g.lineWidth=0.95;g.stroke();g.strokeStyle='#FFFFFF';g.lineWidth=0.4;g.stroke();g.restore();});}
+  g.restore();
+  if(hl&&HLS[hl]){const s=HLS[hl],pu=0.5+0.5*Math.sin(sec*5);
+    g.fillStyle=acc;g.globalAlpha=0.08+0.08*pu;g.beginPath();g.arc(X(s[0]),Y(s[1]),(s[2]+pu*1.2)*U,0,7);g.fill();
+    g.strokeStyle=acc;g.lineWidth=2.5;g.globalAlpha=0.55+0.45*pu;g.setLineDash([6,4]);g.beginPath();g.arc(X(s[0]),Y(s[1]),(s[2]+pu*1.2)*U,0,7);g.stroke();g.setLineDash([]);g.globalAlpha=1;
+  }
+  /* ---- nhãn ---- */
+  const vmax=Math.max(m.EDV,gm?gm.EDV:0),ql=lvOf(vmax);
+  const ly=Math.min(92.5,Y0+ql.H+0.8*ql.tw+5.8);
+  pill('động mạch chủ',X(66),Y(4.2),{});
+  pill('nhĩ trái',X(HX.LAx),Y(10.5),{});
+  pill('cửa hậu tải',X(DX),Y(36.2),{});
+  pill('MAP '+Math.round(m.MAP),X(DX),Y(58),{font:'700 '+fs+'px '+mono,bd:ink,tmpl:'MAP 888'});
+  pill('cơ quan',X(DX),Y(90.5),{});
+  pill('thất trái '+Math.round(V)+' mL',X(CX),Y(ly),{font:'700 '+fs+'px '+body,bd:'#B3404F',tmpl:'thất trái 888 mL'});
+  if(wet>0)pill('phổi ướt',X(1.5),Y(65.5),{al:'l',fg:dm?'#8FBFFF':'#2F6FD0',bd:'#2F6FD0'});
+  if(hl==='sv'){pill('đầy '+Math.round(m.EDV)+' · còn '+Math.round(m.ESV)+' · ra '+Math.round(m.SVf)+' mL',X(50),Y(100.5),{font:'600 '+fs+'px '+mono,bd:acc});}
+  else{
+    pill('  nhịp '+Math.round(m.hr)+'/ph',X(3),Y(100.5),{al:'l',font:'600 '+fs+'px '+mono});
+    g.fillStyle=ph<0.12?bad:mut;g.beginPath();g.arc(X(3)+10,Y(100.5),(ph<0.12?3.8:2.9),0,7);g.fill();
+    g.font='500 12px '+body;g.fillStyle=mut;g.textAlign='right';g.textBaseline='middle';
+    if(gm){g.fillText('chiếu chậm 2 lần',X(97),Y(97.8));g.fillText('nét đứt: lúc trước',X(97),Y(103.4));}
+    else g.fillText('chiếu chậm 2 lần',X(97),Y(100.5));
+    g.textBaseline='alphabetic';}
+  /* ---- làm nổi bật ---- */
+  if(hl&&HLS[hl])pill(HLS[hl][3],X(50),Y(108.8),{font:'700 '+fs+'px '+body,fg:acc,bd:acc});
+}
+function drawEcg(m,t){
+  const cv=$('#sEcg');if(!cv||cv.offsetParent===null)return;const [g,w,h]=fit(cv,0.16);g.clearRect(0,0,w,h);
+  const rate=(m.hr/60)*0.5,sec=t/1000,G_=(x,c,s)=>Math.exp(-((x-c)*(x-c))/(2*s*s));
+  const f=p=>0.14*G_(p,0.3,0.03)-0.12*G_(p,0.485,0.008)+1*G_(p,0.5,0.009)-0.28*G_(p,0.517,0.01)+0.3*G_(p,0.7,0.05);
+  g.strokeStyle=cssv('--line');g.lineWidth=1;g.beginPath();g.moveTo(0,h*0.78);g.lineTo(w,h*0.78);g.stroke();
+  const span=1.6;g.lineWidth=2;g.lineJoin='round';g.strokeStyle=cssv('--accent');g.shadowColor=cssv('--accent');g.shadowBlur=reduce?0:8;g.beginPath();
+  for(let x=0;x<=w;x+=2){const p=(((sec*rate)-(1-x/w)*span)%1+1)%1;const y=h*0.78-f(p)*h*0.68;x?g.lineTo(x,y):g.moveTo(x,y);}
+  g.stroke();g.shadowBlur=0;const pe=(sec*rate)%1;g.fillStyle=cssv('--accent');g.beginPath();g.arc(w-3,h*0.78-f(pe)*h*0.68,3,0,7);g.fill();
+}
+function drawStory(t){
+  {const hs=compute(ST.hc,ST.hS),bn=Math.floor((t/1000)*(hs.hr/60)*0.5);if(bn!==ST.bn){ST.bn=bn;if(ST.phase!=='intro')SND.beep();}if(ST.tab==='heart')drawEcg(hs,t);}
+  const man=MN[ST.i],k=reduce?1:0.12;
+  for(const q of ['ees','svr','hr','p']){ST.sS[q]+=(ST.tS[q]-ST.sS[q])*k;ST.hS[q]+=(ST.hT[q]-ST.hS[q])*k;ST.lS[q]+=(ST.lT[q]-ST.lS[q])*k;}
+  if(ST.phase!=='intro'){const cv=$('#sStage');let ar=0.56;
+    if(innerWidth>860){const body=$('#sBody'),ctl=$('#sCtl'),w0=cv.clientWidth||1;ar=clamp((body.clientHeight-ctl.offsetHeight-14-18-34)/w0,0.34,0.62);}
+    const [g,w,h]=fit(cv,ar);g.clearRect(0,0,w,h);sceneBg(g,w,h);
+    aStageObj(g,w*0.02,h*0.03,w*0.96,h*0.95,man.key,compute(ST.sc,ST.sS));}
+  if($('#sHBox').hidden)return;
+  if(ST.tab==='heart')drawHeart($('#sHeart'),compute(ST.hc,ST.hS),ST.gH,t,ST.hl);
+  else{const c=ST.lc,m=compute(c,ST.lS);drawPV($('#sLoop'),c,m,ST.gL||m,{ar:0.95,compact:true});}
+}
+
+/* ---------- boot ---------- */
+function start(i,saved){
+  try{window.scrollTo(0,0);}catch(e){}
+  chIdx=i;G=saved||freshGame(i);G.seen=G.seen||{};closeLesson();
+  $('#tab1').setAttribute('aria-pressed',String(i===0));$('#tab2').setAttribute('aria-pressed',String(i===1));
+  art.length=0;pcw.length=0;resetDisp();
+  buildDrugs();refreshDrugs();renderCase();renderVitals(met());renderMeters();renderLog();renderLast();
+  $('#modal').hidden=true;
+}
+$('#tab1').onclick=()=>start(0);$('#tab2').onclick=()=>start(1);
+$('#fluid').onclick=tryFluid;
+$('#wait').onclick=()=>{if(G.hour>=8||G.over){showResult();}else stepHour();};
+$('#hint').onclick=()=>{const h=cur().hints;const t=h[Math.min(G.hint,h.length-1)];G.hint++;G.log.push(['','Gợi ý: '+t]);renderLog();};
+window.claude?.hot?.snapshot(()=>({G,chIdx}));
+const boot=d=>{const sv=d&&d.G?d:null;start(sv?sv.chIdx:0,sv?sv.G:null);requestAnimationFrame(frame);if(!sv&&!storySeen())stOpen(0);};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+/*GAME_END*/
+</script>
+</body>
+</html>
