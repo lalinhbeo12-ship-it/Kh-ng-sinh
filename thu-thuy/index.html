@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinh nhật Thu Thủy</title>
+<meta name="claude:search" content="Trang web mừng sinh nhật phong cách pixel dễ thương, tông hồng pastel và bạc hà, cho một bác sĩ nội trú khoa Nội. Người xem chạm để thổi nến trong phòng trực có bóng bay và chú mèo ngủ, nghe nhạc 8-bit, đọc phiếu bàn giao vui, nhận đơn thuốc tuổi mới và lá thư chúc mừng. Giống thiệp sinh nhật kiêm màn chơi game retro kiểu sticker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff3f6,#24161f);--ink:light-dark(#4a3346,#fbe9ef);--mute:light-dark(#8a6f83,#d2b7c7);--card:light-dark(#ffffff,#33212d);--line:light-dark(#4a3346,#f6cfdb);--pink:#ff7a9a;--rose:light-dark(#e04a70,#ffadc2);--mint:#6fcfb9;--hero:light-dark(#ffd7e2,#3a2131);--mbg:light-dark(#d5f4ec,#1d3530);--sun:#ffd36b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 Quicksand,'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Baloo 2',Quicksand,sans-serif;font-weight:800;line-height:1.05;margin:0 0 12px;color:var(--rose)}
+h2{font-size:clamp(28px,4vw,40px);display:flex;align-items:center;gap:12px}
+h2::before{content:"";width:30px;height:16px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 8' shape-rendering='crispEdges'%3E%3Cpath fill='%234a3346' d='M2 0h11v1h1v1h1v4h-1v1h-1v1H2V7H1V6H0V2h1V1h1z'/%3E%3Cpath fill='%23ff7a9a' d='M2 1h5v6H2V6H1V2h1z'/%3E%3Cpath fill='%236fcfb9' d='M8 1h5v1h1v4h-1v1H8z'/%3E%3Cpath fill='%23fff' d='M2 2h2v1H2z'/%3E%3C/svg%3E") center/contain no-repeat;image-rendering:pixelated}
+.band{padding-block:clamp(36px,5vw,76px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.card{background:var(--card);border:3px solid var(--line);border-radius:24px;box-shadow:8px 8px 0 var(--pink)}
+.btn{font:800 17px 'Baloo 2',Quicksand,sans-serif;min-height:50px;padding:8px 26px;border:3px solid var(--line);border-radius:999px;cursor:pointer;color:#fff;background:var(--pink);box-shadow:4px 4px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.btn.alt{background:var(--mint);color:#24453e}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
+button:focus-visible{outline:3px dashed var(--rose);outline-offset:5px}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.scal{height:22px;background:radial-gradient(circle at 14px 0,var(--from) 14px,transparent 15px) 0 0/28px 22px repeat-x,var(--to)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff7a9a' fill-opacity='.2' d='M12 8h2v2h2v2h-2v2h-2v-2h-2v-2h2zM52 46h2v2h-2z'/%3E%3Cpath fill='%236fcfb9' fill-opacity='.25' d='M44 12h2v2h2v2h-2v2h-2v-2h-2v-2h2zM14 50h2v2h2v2h-2v2h-2v-2h-2v-2h2z'/%3E%3C/svg%3E")}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(36px,5.4vw,56px)}
+.hero h1 span{display:block;font-size:.62em;color:var(--ink)}
+.hero p{max-width:44ch;margin:0 0 16px}
+.lv{display:flex;align-items:center;gap:10px;font:800 15px 'Baloo 2',sans-serif;margin:0 0 18px}
+.bar{flex:1;height:20px;border:3px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden;position:relative;max-width:260px}
+.bar i{position:absolute;inset:0 auto 0 0;width:92%;border-radius:999px;background:repeating-linear-gradient(-45deg,var(--pink) 0 8px,#ff9db4 8px 16px);transition:width 1.2s}
+.bar.full i{width:100%;background:repeating-linear-gradient(-45deg,var(--sun) 0 8px,#ffe7a8 8px 16px)}
+#lvt{color:var(--rose);white-space:nowrap}
+.stage{padding:10px;background:var(--card)}
+.stage canvas{width:100%;height:auto;aspect-ratio:128/80;border-radius:14px;cursor:pointer}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:6px}
+.msg{font-weight:700;color:var(--rose);min-height:1.6em;margin:14px 0 0}
+.hint{font-size:14px;color:var(--mute);margin:4px 0 0}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .stage{order:-1}}
+</style>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <div class="lv"><span>Tuổi mới</span><span class="bar" id="bar"><i></i></span><b id="lvt">92%</b></div>
+      <h1><span>Chúc mừng sinh nhật</span>Thu Thủy!</h1>
+      <p>Ca trực đặc biệt đêm nay chỉ có một bệnh nhân: chiếc bánh dâu, được Cấp cứu chuyển thẳng lên khoa Nội cho BSNT Thủy. Thổi nến để bắt đầu nhé.</p>
+      <div class="ctrl">
+        <button class="btn" id="blow" type="button">Thổi nến</button>
+        <button class="btn alt" id="snd" type="button" aria-pressed="true">Nhạc: bật</button>
+      </div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <p class="hint">Chạm vào bánh để thổi nến. Thổi xong, chạm vào phòng để bắn pháo giấy.</p>
+    </div>
+    <div class="stage card"><canvas id="scene" width="128" height="80" aria-label="Phòng trực pixel: Thu Thủy và LiLa bên chiếc bánh dâu ba nến, bóng bay, mèo ngủ dưới gầm bàn, cửa sổ đêm đầy sao"></canvas></div>
+  </div>
+</header>
+<div class="scal" style="--from:var(--hero);--to:var(--bg)"></div>
+
+<style>
+.ho{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,4vw,56px);align-items:start}
+.lead{color:var(--mute);max-width:44ch;margin:0}
+.form{padding:clamp(18px,3vw,30px)}
+.who{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;padding-bottom:18px;margin-bottom:10px;border-bottom:3px dotted color-mix(in srgb,var(--ink) 30%,transparent)}
+.who div{display:flex;gap:12px;align-items:center}
+.who canvas{width:64px;height:80px;flex:none;border-radius:18px;border:3px solid var(--line);background:light-dark(#ffe3ea,#4a2b3b)}
+.who #pL{background:light-dark(#d9f5ee,#24423b)}
+.who small{display:block;color:var(--mute);font-size:13px}
+.who strong{display:block;line-height:1.25}
+.arrow{width:34px;height:34px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font:800 18px 'Baloo 2',sans-serif;border:3px solid var(--line)}
+.form dl{margin:0;display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:10px 16px}
+.form dt{color:var(--mute);font-size:14px;padding-top:2px}
+.form dd{margin:0;font-weight:700}
+.form .ok{color:light-dark(#21927a,#7fe0c8)}
+@media(max-width:820px){.ho{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.who{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg);margin-left:18px}.form dl{grid-template-columns:minmax(0,1fr);gap:0}.form dd{margin-bottom:10px}}
+</style>
+<section class="band">
+  <div class="wrap ho">
+    <div>
+      <h2>Phiếu bàn giao lúc 00:00</h2>
+      <p class="lead">Ở bệnh viện, Cấp cứu và khoa Nội gặp nhau qua những tờ phiếu bàn giao lúc nửa đêm. Đêm nay cũng có một tờ như thế, chỉ là ca bệnh hơi khác thường.</p>
+    </div>
+    <div class="form card">
+      <div class="who">
+        <div><canvas id="pL" width="20" height="25" aria-hidden="true"></canvas><span><small>Bên giao</small><strong>Khoa Cấp cứu<br>BSNT LiLa</strong></span></div>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+        <div><canvas id="pT" width="20" height="25" aria-hidden="true"></canvas><span><small>Bên nhận</small><strong>Khoa Nội<br>BSNT Thu Thủy</strong></span></div>
+      </div>
+      <dl>
+        <dt>Bệnh nhân</dt><dd>01 bánh sinh nhật, 2 tầng, 3 nến, vị dâu</dd>
+        <dt>Lý do chuyển</dt><dd>Vượt khả năng xử lý một mình của Cấp cứu (ngon quá)</dd>
+        <dt>Sinh hiệu</dt><dd>Nến cháy đều, kem mát, dâu đỏ tươi</dd>
+        <dt>Tình trạng</dt><dd class="ok">Ổn định, ngọt, sẵn sàng được ăn</dd>
+        <dt>Đề nghị</dt><dd>Xử trí trong giờ vàng, không cần hội chẩn. Có thể chia cho cả khoa.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+<div class="scal" style="--from:var(--bg);--to:var(--mbg)"></div>
+
+<style>
+.rxb{background:var(--mbg)}
+.rxw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,4vw,56px);align-items:start}
+.rxb .card{box-shadow:8px 8px 0 var(--mint)}
+.rx{padding:clamp(18px,3vw,30px)}
+.rx header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:3px dotted color-mix(in srgb,var(--ink) 30%,transparent);padding-bottom:10px;margin-bottom:4px;flex-wrap:wrap}
+.rx header b{font:800 38px/1 'Baloo 2',sans-serif;color:var(--rose)}
+.rx header span{font-size:14px;color:var(--mute)}
+.rx ol{list-style:none;margin:0;padding:0}
+.rx li button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:58px;padding:12px 6px;border-bottom:2px dashed color-mix(in srgb,var(--ink) 15%,transparent);cursor:pointer;border-radius:12px}
+.rx li:last-child button{border-bottom:0}
+.rx li button:hover{background:color-mix(in srgb,var(--pink) 8%,transparent)}
+.rx li button:focus-visible{outline:3px dashed var(--rose)}
+.rx .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 16px 'Baloo 2',sans-serif;background:var(--mint);color:#24453e;border:2px solid var(--line)}
+.rx .t strong{display:block}
+.rx .t span{font-size:14px;color:var(--mute)}
+.st{font-weight:700;font-size:13px;color:var(--mute);border:2px dashed currentColor;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.got .st{color:#fff;background:var(--pink);border:2px solid var(--line);transform:rotate(-6deg)}
+.got .n{background:var(--pink);color:#fff}
+.rx footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--mute)}
+.rx footer b{color:var(--ink)}
+@media(max-width:820px){.rxw{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band rxb">
+  <div class="wrap rxw">
+    <div>
+      <h2>Đơn thuốc cho tuổi mới</h2>
+      <p class="lead">Kê bởi phòng cấp cứu, dùng cho cả năm. Chạm từng dòng để nhận thuốc: <b id="cnt">0/5</b> đã cấp phát.</p>
+    </div>
+    <div class="rx card">
+      <header><b>Rx</b><span>Họ tên: Thu Thủy · Chẩn đoán: thêm một tuổi, tiên lượng rất tốt</span></header>
+      <ol id="rx"></ol>
+      <footer><span>Tái khám sau 365 ngày, hoặc bất cứ khi nào cần một ly trà sữa.</span><span>Bác sĩ kê đơn: <b>LiLa</b></span></footer>
+    </div>
+  </div>
+</section>
+<div class="scal" style="--from:var(--mbg);--to:var(--bg)"></div>
+
+<style>
+.paper{max-width:760px;margin:0 auto;padding:clamp(26px,4vw,52px);position:relative}
+.paper p{margin:0 0 16px;font-size:17px;max-width:66ch}
+.paper .sig{font:800 20px 'Baloo 2',sans-serif;color:var(--rose);margin:22px 0 0}
+.tape{position:absolute;top:-16px;width:110px;height:30px;border-radius:4px;opacity:.85;background:repeating-linear-gradient(90deg,var(--pink) 0 10px,#ffb3c4 10px 20px)}
+.tape.l{left:24px;transform:rotate(-7deg)}
+.tape.r{right:24px;transform:rotate(6deg);background:repeating-linear-gradient(90deg,var(--mint) 0 10px,#aee8da 10px 20px)}
+.strip{display:block;width:100%;height:40px;margin:0 0 16px}
+</style>
+<section class="band">
+  <div class="paper card">
+    <span class="tape l" aria-hidden="true"></span><span class="tape r" aria-hidden="true"></span>
+    <svg class="strip" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24 H60 L66 20 L72 24 H100 L106 30 L114 4 L122 34 L128 24 H170 L178 18 L186 24 H230 L236 24 H260 L266 28 L274 6 L282 34 L288 24 H330 L338 18 L346 24 H400" fill="none" stroke="#ff7a9a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <h2>Gửi Thủy</h2>
+    <p>Ở phòng cấp cứu, mình quen với việc giữ người bệnh qua những phút nguy hiểm nhất. Nhưng giữ được rồi, họ vẫn cần một nơi để được hiểu cặn kẽ: vì sao mình bệnh, và làm sao để khỏe lâu dài. Nơi đó là khoa Nội, là những người như Thủy.</p>
+    <p>Nghề Nội là nghề của sự kiên nhẫn: hỏi bệnh thêm một câu, nghe tim thêm một lúc, đọc lại kết quả thêm một lần, để nối những chi tiết nhỏ thành một chẩn đoán đúng. Mỗi lần bàn giao một ca lên khoa lúc nửa đêm, mình yên tâm hơn khi biết ở đầu bên kia có những người tận tâm như vậy.</p>
+    <p>Tuổi mới, chúc Thủy có những đêm trực bình yên và những giấc ngủ trọn vẹn sau đó, đủ sức khỏe để đi hết những năm nội trú vất vả, và luôn giữ được sự dịu dàng với người bệnh, thứ không cuốn sách nào dạy được. Chúc bạn luôn vui khỏe, gặp nhiều ca hay, và mỗi sáng thức dậy lại thấy mình đã chọn đúng nghề.</p>
+    <p>Chúc mừng sinh nhật!</p>
+    <p class="sig">Linh (LiLa), từ phòng cấp cứu</p>
+  </div>
+</section>
+
+<style>
+.credit{text-align:center;padding:24px 16px 56px;background:var(--bg);color:var(--ink)}
+.cl{display:flex;align-items:center;justify-content:center;max-width:340px;margin:0 auto 16px}
+.cl i{flex:1;height:1px;background:color-mix(in srgb,var(--ink) 30%,transparent)}
+.cl svg{width:44px;height:22px;flex:none}
+.credit .k{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);margin:0 0 4px}
+.credit .nm{font-size:20px;font-weight:800;margin:0 0 2px}
+.credit .sp{font-size:14px;color:var(--mute);margin:0 0 14px}
+.pill{display:inline-block;font-size:13px;padding:6px 14px;border:1.5px solid var(--pink);border-radius:999px}
+</style>
+<footer class="credit">
+  <div class="cl"><i></i><svg viewBox="0 0 44 22" aria-hidden="true"><path d="M0 12 H14 L17 9 L20 12 L23 2 L27 20 L30 12 H44" fill="none" stroke="#ff7a9a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><i></i></div>
+  <p class="k">Phát triển bởi</p>
+  <p class="nm">BSNT. Lã Hoàng Linh</p>
+  <p class="sp">Chuyên ngành Hồi sức cấp cứu · VinUni</p>
+  <span class="pill">Dự án cá nhân · cùng Claude (Anthropic)</span>
+</footer>
+
+<script>
+{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const W = 128, H = 80;
+const cv = $('scene'), ctx = cv.getContext('2d');
+
+// ---------- sprites ----------
+const mir = h => h + h.split('').reverse().join('');
+const LILA = [
+"..........ooo.......","........oohhho......","......oohhhhHho.....","....oohhhhhHHhhho...","...ohhhhhhHHhhhhho..","..ohhhhhhhHhhhhhhho.",".oxhhhhhhHhhhhhhhxo.",".oxhssssssssssshhxo.",".oxssssssssssssssxo.",".osggggggssggggggso.",".osgswesggggswesgso.",".osgseesgssgseesgso.",".osggggggssggggggso.",".osppssssssssssppso.",".ossssssmwwmsssssso.","..odssssmrrmssssdo..","...oddsssmmsssddo...",
+"....occtsssstcco....","...occSttssttScco...","...occSttqqttScco...","...occMccttccBBco...","...occcccccccccco...","...occcccCCccccco...","...occcccCCccccco...","...oCCCCCCCCCCCCo...",
+"....onnnnoonnnno....","....onnnnoonnnno....","...ozzzzo..ozzzzo..."];
+// Thủy: chibi, centre-parted long black hair, round gold glasses, sparkly eyes, arms crossed, rose smartwatch
+const THUY = ["......oooo","....oohhhh","...ohhhhhs","..ohhhHhhh",".ohhHhhhhh",".ohhhhhhss","ohhhhhssss","ohhhssssss","ohhsssssss","ohhsggggss","ohhgswesgg","ohhgseesgs","ohhsggggss","ohhppsssmm","ohhhdsssmr","ohhhhodssm","ohhhhhoooo",
+"ohhhoccbss","ohhoccbbbb"].map(mir).concat([
+"ohocC"+"o".repeat(10)+"Ccoho","ohocsWccccoccccscoho","ohocc"+"o".repeat(10)+"ccoho",
+mir(".oCCCCCCCC"),mir("....onnnno"),mir("...ozzzzo.")]);
+
+const base = {o:'#3A2E4A',s:'#FFDCC4',d:'#F2BFA3',p:'#FF9CB0',m:'#8E2F48',r:'#F07A86',w:'#FFFFFF',e:'#3A2E4A',c:'#FFFFFF',C:'#D2DBEA',S:'#555B74',M:'#C9D2DE',B:'#3D7BD9',n:'#4A5070',z:'#26212E'};
+const PL = {...base,h:'#26212E',H:'#5E5274',x:'#4A4458',g:'#26212E',t:'#2BA59E',q:'#1E7F7A'};
+const PT = {...base,h:'#1F1A22',H:'#5A4A5E',g:'#C9A86A',b:'#FFF4F7',W:'#E58FA2',n:'#5A4F6E'};
+
+function face(rows, who, mode){
+  const r = rows.slice();
+  if (mode === 'n') return r;
+  const put = (y,x,str) => { r[y] = r[y].slice(0,x) + str + r[y].slice(x+str.length); };
+  if (who === 'L'){
+    const a = mode === 'happy' ? ['sees','esse'] : ['ssss','eeee'];
+    [4,13].forEach(x=>{ put(10,x,a[0]); put(11,x,a[1]); });
+  } else {
+    const a = mode === 'happy' ? ['sees','esse'] : ['ssss','eeee'];
+    [4,12].forEach(x=>{ put(10,x,a[0]); put(11,x,a[1]); });
+  }
+  return r;
+}
+function spr(c, rows, x, y, pal, n){
+  const L = n || rows.length;
+  for (let j=0;j<L;j++){ const row = rows[j]; for (let i=0;i<row.length;i++){ const k=row[i]; if (k!=='.' && pal[k]){ c.fillStyle=pal[k]; c.fillRect(x+i,y+j,1,1);} } }
+}
+const R = (x,y,w,h,col) => { ctx.fillStyle=col; ctx.fillRect(x,y,w,h); };
+[['pL',LILA,PL],['pT',THUY,PT]].forEach(([id,rows,pal])=>{ const c=$(id).getContext('2d'); spr(c, rows, 0, 0, pal, 25); });
+
+const CAT = ["..o.o.......","..ooo.......",".oyoyoooooo.","oyeyyyyyyyYo","oyyyyyyYYyyo",".oooooooooo."];
+const CATP = {o:'#5b3b3b',y:'#ffd39a',Y:'#f2a65a',e:'#5b3b3b'};
+const BAL = [".ooo.","oxxwo","oxxxo","oxxxo",".ooo.","..o.."];
+
+// ---------- state ----------
+const S = {blown:false, got:[]};
+let phase = 'lit', t = 0, darkT = 0, sound = true;
+let smoke = [], conf = [], hearts = [], fw = [];
+const COLS = ['#ff7a9a','#ffd36b','#6fcfb9','#9cc4ff','#ffb3c4','#ffffff'];
+const rnd = (a,b) => a + Math.random()*(b-a);
+const candles = [65,69,73];
+const stars = [[9,11],[14,9],[20,13],[12,16],[25,10],[31,14],[17,19],[29,19]];
+const twinkles = [[44,12],[58,22],[86,34],[40,28],[112,40],[50,40]];
+
+function spawnConf(n){ for(let i=0;i<n;i++) conf.push({x:rnd(0,W),y:rnd(-80,0),vx:rnd(-.3,.3),vy:rnd(.2,.6),c:COLS[i%COLS.length],w:Math.random()<.5?2:1}); }
+
+// ---------- drawing ----------
+const STAR = ["..o..","..o..","ooooo","..o..","..o.."];
+function heart(x,y,col){ STAR.forEach((r,j)=>{ for(let i=0;i<5;i++) if(r[i]==='o') R(Math.round(x)+i,Math.round(y)+j,1,1,col); }); }
+const WAVE = [0,0,0,0,0,-1,-1,0,0,1,-5,3,0,0,0,-1,-2,-1,0,0,0,0,0,0];
+
+function balloon(x,y,col,ax,ay){
+  // string
+  const sx=x+2, sy=y+6; for(let k=0;k<=8;k++){ const u=k/8; R(Math.round(sx+(ax-sx)*u+Math.sin(u*3+t*.2)*.6), Math.round(sy+(ay-sy)*u),1,1,'#8a6f83'); }
+  spr(ctx, BAL, x, y, {o:'#4a3346',x:col,w:'#ffffff'});
+}
+
+function draw(){
+  const party = phase === 'party';
+  // wall & floor
+  R(0,0,W,62,'#ffd6df');
+  for(let x=2;x<W;x+=10) for(let y=8;y<44;y+=10) R(x+((y/10|0)%2)*5,y,1,1,'#ffc2cf');
+  R(0,44,W,1,'#fff0f4'); R(0,45,W,16,'#bfe9dd'); for(let x=0;x<W;x+=6) R(x,45,3,16,'#ace0d2'); R(0,60,W,2,'#8fcfbf');
+  R(0,62,W,18,'#e8b48f');
+  for(let x=0;x<W;x+=12) R(x,62,1,18,'#d69e7a');
+  R(0,70,W,1,'#d69e7a');
+  R(30,68,68,10,'#ffb3c4'); R(31,69,66,8,'#ffc9d5'); for(let x=33;x<96;x+=6) R(x,72,2,2,'#ffffff');
+  // window
+  R(5,7,31,25,'#3A2E4A'); R(6,8,29,23,'#ffffff'); R(7,9,27,21,'#2a3a6e'); R(7,9,27,8,'#22306a');
+  R(27,11,3,3,'#fff3c4'); R(28,11,2,1,'#ffffff');
+  stars.forEach(([x,y],i)=>{ if(((t>>1)+i*3)%9<6) R(x,y,1,1,'#ffffff'); });
+  ctx.fillStyle='#1a2348'; [[7,23,5,7],[12,20,6,10],[18,24,4,6],[22,18,6,12],[28,22,6,8]].forEach(b=>ctx.fillRect(...b));
+  [[9,25],[14,22],[15,26],[24,20],[25,24],[30,24],[19,26]].forEach(([x,y],i)=>{ if((i+(t>>4))%5) R(x,y,1,1,'#ffd36b'); });
+  if (party){
+    ctx.save(); ctx.beginPath(); ctx.rect(7,9,27,14); ctx.clip();
+    fw.forEach(f=>{ const a=f.age; for(let k=0;k<8;k++){ const an=k*Math.PI/4; R(Math.round(f.x+Math.cos(an)*a*.8),Math.round(f.y+Math.sin(an)*a*.8),1,1,a>6?'#8a7ab0':f.c);} if(a<2) R(f.x,f.y,1,1,'#fff'); });
+    ctx.restore();
+  }
+  R(20,8,1,23,'#ffffff'); R(6,19,29,1,'#ffffff');
+  // curtains
+  R(3,6,4,27,'#ff9db4'); R(34,6,4,27,'#ff9db4'); R(4,6,1,27,'#ffc2cf'); R(35,6,1,27,'#ffc2cf'); R(3,6,35,2,'#e8738f');
+  // garland
+  for(let x=0;x<W;x+=8){ const y=2+Math.round(3*Math.sin(Math.PI*x/64)); const col=COLS[(x/8)%5];
+    R(x,y,8,1,'#4a3346'); R(x+1,y+1,5,1,col); R(x+2,y+2,3,1,col); R(x+3,y+3,1,1,col); }
+  // twinkles
+  twinkles.forEach(([x,y],i)=>{ const on=((t>>2)+i*2)%7; if(on<3){ const c=on===1?'#ffffff':'#fff0a8'; R(x,y-1,1,3,c); R(x-1,y,3,1,c);} });
+  // monitor
+  R(93,8,30,19,'#4a3346'); R(94,9,28,17,'#ffb3c4'); R(96,11,24,12,'#16242a'); R(106,27,4,2,'#4a3346');
+  if (!party){
+    let prev=null;
+    for(let i=0;i<24;i++){ const v=WAVE[(i+t)%24], y=17+v; if(prev!==null){ const a=Math.min(prev,y), b=Math.max(prev,y); R(96+i,a,1,b-a+1,'#7cf2c4'); } else R(96+i,y,1,1,'#7cf2c4'); prev=y; }
+  } else {
+    ctx.save(); ctx.beginPath(); ctx.rect(96,11,24,12); ctx.clip();
+    for(let k=-1;k<3;k++) heart(96+k*10+((t>>1)%10), 14, k%2?'#ffd36b':'#7cf2c4');
+    ctx.restore();
+  }
+  R(117,24,2,1,party?'#ffd36b':'#7cf2c4');
+  // plant
+  R(9,58,11,8,'#4a3346'); R(10,59,9,7,'#ffb3c4'); R(10,59,9,1,'#ffd6df'); R(12,62,5,1,'#ffffff');
+  [[12,52,2,6],[15,49,2,9],[17,53,2,5],[10,54,3,2],[18,51,3,2],[13,50,2,2]].forEach(([x,y,w,h])=>R(x,y,w,h,'#5cbf86'));
+  R(15,49,1,4,'#8ee0a8'); R(11,53,1,1,'#ff7a9a'); R(19,50,1,1,'#ffd36b');
+  // balloons
+  const bb=Math.round(Math.sin(t*.15)); const bb2=Math.round(Math.sin(t*.15+2));
+  balloon(44,12+bb,'#ff7a9a',50,51);
+  balloon(82,16+bb2,'#6fcfb9',88,51);
+  // shadows
+  R(31,66,16,1,'rgba(74,51,70,.22)'); R(97,66,14,1,'rgba(74,51,70,.22)');
+  // Thủy
+  const bl = t%46 < 2;
+  const ty = 41 + (party ? ((t>>2)%2 ? -1 : 0) : 0);
+  spr(ctx, face(THUY,'T', party?'happy':(bl?'blink':'n')), 28, ty, PT);
+  // table
+  R(48,51,45,1,'#4a3346'); R(48,52,45,5,'#ffffff'); for(let x=48;x<93;x+=4){ R(x,57,2,1,'#ff9db4'); R(x+2,52,2,5,'#ffeef2'); }
+  R(48,52,1,5,'#4a3346'); R(92,52,1,5,'#4a3346'); R(51,57,2,10,'#b9805e'); R(88,57,2,10,'#b9805e');
+  R(55,51,31,1,'#e6dcec');
+  // cat under table
+  const cy = 61 + ((t>>3)%2);
+  spr(ctx, CAT, 64, cy, CATP);
+  if (!party && (t>>3)%3===0){ const zz=(t%24)/3; R(75+Math.round(zz/3),58-Math.round(zz),2,1,'#8a6f83'); R(75+Math.round(zz/3),59-Math.round(zz),1,1,'#8a6f83'); R(76+Math.round(zz/3),58-Math.round(zz)+1,1,1,'#8a6f83'); R(75+Math.round(zz/3),60-Math.round(zz),2,1,'#8a6f83'); }
+  // cake
+  R(57,43,27,9,'#4a3346'); R(58,44,25,7,'#ffa8bd'); R(78,44,4,7,'#f28aa5'); R(58,44,25,2,'#ffffff');
+  [60,64,69,73,78].forEach((x,i)=>R(x,46,1,1+(i%2),'#ffffff'));
+  [59,63,67,71,75,79].forEach(x=>R(x,49,2,1,'#ffffff'));
+  R(61,36,19,8,'#4a3346'); R(62,37,17,7,'#fff5f8'); R(62,41,17,1,'#ffa8bd'); R(75,37,3,7,'#f6e4ea'); R(62,37,17,1,'#ffffff');
+  R(63,35,2,2,'#e8475f'); R(64,34,1,1,'#5cbf86'); R(76,35,2,2,'#e8475f'); R(77,34,1,1,'#5cbf86');
+  candles.forEach((x,i)=>{ R(x,31,2,5,['#9cc4ff','#ffd36b','#6fcfb9'][i]); R(x,32,2,1,'#ffffff'); R(x,34,2,1,'#ffffff'); });
+  // LiLa
+  const ly = 38 + (party ? ((t>>2)%2 ? 0 : -1) : 0);
+  spr(ctx, face(LILA,'L', party?'happy':((t+20)%52<2?'blink':'n')), 94, ly, PL);
+  R(94,ly+20,7,6,'#4a3346'); R(95,ly+21,5,4,'#ff7a9a'); R(97,ly+21,1,4,'#ffd36b'); R(95,ly+22,5,1,'#ffd36b'); R(96,ly+19,1,1,'#ffd36b'); R(98,ly+19,1,1,'#ffd36b');
+  // hats
+  if (party){
+    const hat=(cx,y)=>{ [[0,1],[1,1],[2,3],[3,3],[4,5],[5,5]].forEach(([j,w],k)=>R(cx-(w>>1),y+j,w,1,k%2?'#ffd36b':'#ff7a9a')); R(cx,y-1,1,1,'#6fcfb9'); };
+    hat(38, ty-6); hat(105, ly-6);
+  }
+  // particles
+  smoke.forEach(p=>R(Math.round(p.x),Math.round(p.y),1,1,p.life>10?'#f4eef4':'#c9bfcf'));
+  hearts.forEach(h=>heart(h.x,h.y,h.c));
+  conf.forEach(p=>R(Math.round(p.x),Math.round(p.y),p.w,1,p.c));
+  // light
+  if (phase==='lit' || phase==='dark') R(0,0,W,H, phase==='dark' ? 'rgba(40,16,40,.58)' : 'rgba(60,24,60,.22)');
+  if (phase==='lit'){
+    candles.forEach((x,i)=>{
+      const f=(t+i)%4<2;
+      ctx.fillStyle='rgba(255,211,107,.18)'; ctx.fillRect(x-3,26,8,9); ctx.fillStyle='rgba(255,211,107,.12)'; ctx.fillRect(x-5,24,12,13);
+      R(x, f?28:27, 2, f?3:4, '#ff8a3d'); R(x+(f?0:1), f?29:28, 1, 2, '#ffd36b'); R(x+(f?0:1), 30, 1, 1, '#fff7d6');
+    });
+  }
+}
+
+// ---------- update ----------
+function step(){
+  t++;
+  if (phase==='dark' && ++darkT>9){ phase='party'; spawnConf(70); }
+  smoke.forEach(p=>{ p.y-=.45; p.x+=Math.sin((t+p.s)*.5)*.3; p.life--; }); smoke=smoke.filter(p=>p.life>0);
+  conf.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; if(p.once){ p.vy+=.12; p.vx*=.96; } else if(p.y>H){ p.y=rnd(-6,-1); p.x=rnd(0,W);} }); conf=conf.filter(p=>!(p.once&&p.y>H));
+  hearts.forEach(h=>{ if(!h.still) h.y-=.5; h.x+=Math.sin((t+h.s)*.3)*.2; h.life--; }); hearts=hearts.filter(h=>h.life>0);
+  if (phase==='party'){
+    if (t%14===0) hearts.push({x:rnd(40,90),y:rnd(8,30),c:Math.random()<.5?'#ffd36b':'#ffffff',life:14,s:rnd(0,9),still:1});
+    if (t%18===0) fw.push({x:Math.round(rnd(10,31)),y:Math.round(rnd(11,18)),age:0,c:COLS[(t/18|0)%5]});
+    fw.forEach(f=>f.age++); fw=fw.filter(f=>f.age<9);
+  }
+  draw();
+}
+
+// ---------- sound ----------
+let ac = null;
+const NOTE = {G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+const SONG = [['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',2]];
+function play(){
+  if (!sound) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    ac.resume && ac.resume();
+    let t0 = ac.currentTime + .35; const b = .3;
+    SONG.forEach(([n,d])=>{ const o=ac.createOscillator(), g=ac.createGain(); o.type='triangle'; o.frequency.value=NOTE[n];
+      g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(.12,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+d*b*.92);
+      o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+d*b); t0+=d*b; });
+  }catch(e){}
+}
+
+// ---------- UI ----------
+function ui(){
+  const on = phase!=='lit';
+  $('blow').textContent = on ? 'Thắp lại nến' : 'Thổi nến';
+  $('bar').classList.toggle('full', on);
+  $('lvt').textContent = on ? 'Lên cấp!' : '92%';
+  $('msg').textContent = on ? 'Điều ước đã gửi đi. Nhịp xoang đều, tần số: rất vui!' : '';
+}
+function blow(){
+  if (phase==='lit'){
+    phase='dark'; darkT=0; S.blown=true;
+    candles.forEach(x=>{ for(let k=0;k<5;k++) smoke.push({x:x+rnd(0,2),y:28-k,life:18+k*2,s:rnd(0,9)}); });
+    play();
+    if (RM){ phase='party'; spawnConf(70); }
+  } else {
+    phase='lit'; S.blown=false; conf=[]; hearts=[]; fw=[]; smoke=[];
+  }
+  ui(); if (RM) draw();
+}
+$('blow').addEventListener('click', blow);
+$('snd').addEventListener('click', ()=>{ sound=!sound; $('snd').textContent='Nhạc: '+(sound?'bật':'tắt'); $('snd').setAttribute('aria-pressed', String(sound)); });
+cv.addEventListener('click', e=>{
+  const r = cv.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*W, y=(e.clientY-r.top)/r.height*H;
+  if (phase==='lit'){ if (x>45 && x<95 && y>20 && y<60) blow(); else $('msg').textContent='Chạm vào chiếc bánh để thổi nến nhé.'; return; }
+  for(let k=0;k<14;k++) conf.push({x,y,vx:rnd(-1.2,1.2),vy:rnd(-1.6,-.4),c:COLS[k%COLS.length],w:k%2+1,once:1});
+  if (RM) draw();
+});
+
+// prescription
+const RX = [
+  ['Ngủ trọn giấc','1 lần mỗi đêm, không bị gọi dậy lúc 3 giờ sáng'],
+  ['Trà sữa','1 ly sau mỗi ca trực, dùng khi còn mát'],
+  ['Bệnh nhân hiểu bệnh, tuân thủ điều trị','Dùng hằng ngày, tăng liều khi đi buồng'],
+  ['Kết quả xét nghiệm về sớm','Mỗi sáng trước giờ giao ban'],
+  ['Tiếng cười','Không giới hạn liều, không có chống chỉ định']
+];
+function renderRx(){
+  $('rx').innerHTML = RX.map(([a,b],i)=>{ const g=S.got.includes(i); return `<li class="${g?'got':''}"><button type="button" data-i="${i}" aria-pressed="${g}"><span class="n">${i+1}</span><span class="t"><strong>${a}</strong><span>${b}</span></span><span class="st">${g?'Đã nhận':'Chạm nhận'}</span></button></li>`; }).join('');
+  $('cnt').textContent = S.got.length + '/5';
+}
+$('rx').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const i = +b.dataset.i; S.got = S.got.includes(i) ? S.got.filter(x=>x!==i) : [...S.got, i];
+  renderRx();
+});
+
+function start(d){
+  d = d || {};
+  S.blown = !!d.blown; S.got = Array.isArray(d.got) ? d.got.filter(n=>Number.isInteger(n)&&n>=0&&n<5) : [];
+  if (S.blown){ phase='party'; spawnConf(70); }
+  renderRx(); ui(); draw();
+  if (!RM){
+    let last = 0;
+    const loop = ts => { if (ts-last > 66){ last=ts; step(); } requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+}
+window.claude?.hot?.snapshot?.(()=>({blown:S.blown, got:S.got}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
