@@ -29,3 +29,7 @@ Trang riêng: `/lila-cicu/` · APK Android: `/lila-cicu/LiLa-Dem-Truc-CICU-v3.0.
 ## Đêm nay yên nhỉ
 
 Trang riêng: `/dem-nay-yen-nhi/` — game pixel kể chuyện về bốn bác sĩ nội trú trong năm đầu tiên. Chọn một người, sống đêm trực của người ấy; ai được chọn trước thì là đêm thứ nhất. Chơi ngang, kín màn hình trên điện thoại và máy tính, không cần mạng sau lần mở đầu. Có cài cắm kiến thức sơ cứu và tự chăm sóc bản thân. Câu chuyện và nhân vật là hư cấu; nội dung sức khoẻ để tham khảo, không thay thế tư vấn y khoa.
+
+## Tái cực: ST và T
+
+Trang riêng: `/tai-cuc/` — trình mô phỏng tái cực tim: kéo điện thế động để thấy đoạn ST và sóng T sinh ra từ hai phép so sánh (nội mạc với ngoại mạc, vùng lành với vùng bệnh), 12 mẫu điện tim, 12 chuyển đạo của tim ảo 3D, diễn biến từng phút sau tắc mạch, Wellens theo giai đoạn và câu đố. Mô hình đơn giản hóa để hiểu cơ chế, không dùng để đọc điện tim bệnh nhân.
