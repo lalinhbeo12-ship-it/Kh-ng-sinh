@@ -30,6 +30,11 @@ Trang riêng: `/lila-cicu/` · APK Android: `/lila-cicu/LiLa-Dem-Truc-CICU-v3.0.
 
 Trang riêng: `/dem-nay-yen-nhi/` — game pixel kể chuyện về bốn bác sĩ nội trú trong năm đầu tiên. Chọn một người, sống đêm trực của người ấy; ai được chọn trước thì là đêm thứ nhất. Chơi ngang, kín màn hình trên điện thoại và máy tính, không cần mạng sau lần mở đầu. Có cài cắm kiến thức sơ cứu và tự chăm sóc bản thân. Câu chuyện và nhân vật là hư cấu; nội dung sức khoẻ để tham khảo, không thay thế tư vấn y khoa.
 
-## Tái cực: ST và T
+## Điện tim nhìn từ bên trong
 
-Trang riêng: `/tai-cuc/` — trình mô phỏng tái cực tim: kéo điện thế động để thấy đoạn ST và sóng T sinh ra từ hai phép so sánh (nội mạc với ngoại mạc, vùng lành với vùng bệnh), 12 mẫu điện tim, 12 chuyển đạo của tim ảo 3D, diễn biến từng phút sau tắc mạch, Wellens theo giai đoạn và câu đố. Mô hình đơn giản hóa để hiểu cơ chế, không dùng để đọc điện tim bệnh nhân.
+Trang chọn: `/tai-cuc/`, gồm hai trình mô phỏng tim ảo:
+
+1. **ST và T** (`/tai-cuc/st-t/`): kéo điện thế động để thấy đoạn ST và sóng T sinh ra từ hai phép so sánh (nội mạc với ngoại mạc, vùng lành với vùng bệnh), 12 mẫu điện tim, diễn biến từng phút sau tắc mạch, Wellens theo giai đoạn và câu đố.
+2. **Block nhánh** (`/tai-cuc/block-nhanh/`): cắt nút nhĩ thất, nhánh phải, nhánh trái hoặc từng phân nhánh trên quả tim 3D xoay được, xem sóng khử cực, vector tim, 12 chuyển đạo, phần đóng góp của từng thất, nhánh dẫn chậm dần tới đứt và câu đố.
+
+Mô hình đơn giản hóa để hiểu cơ chế, không dùng để đọc điện tim bệnh nhân.

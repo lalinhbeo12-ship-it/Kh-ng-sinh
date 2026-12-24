@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tim ảo block nhánh</title>
+<meta name="description" content="Cắt từng nhánh trên quả tim 3D, xem sóng khử cực lan và QRS đổi thế nào ở 12 chuyển đạo.">
+<meta name="theme-color" content="#2b0a13">
+<meta property="og:title" content="Tim ảo block nhánh">
+<meta property="og:description" content="Cắt từng nhánh trên quả tim 3D, xem sóng khử cực lan và QRS đổi thế nào ở 12 chuyển đạo.">
+<meta property="og:image" content="https://lalinhbeo12-ship-it.github.io/Kh-ng-sinh/tai-cuc/og.png">
+<meta name="claude:search" content="Trình mô phỏng block nhánh trên tim 3D bằng tiếng Việt. Xoay quả tim, cắt nút nhĩ thất, nhánh phải, nhánh trái hoặc từng phân nhánh, xem sóng khử cực lan trên cơ tim và mạng Purkinje, vector tim, V1, V6 và 12 chuyển đạo. Tách được phần do thất phải, thất trái và vách vẽ ra, làm nhánh dẫn chậm dần tới đứt, có câu đố. 3D heart bundle branch block ECG simulator: RBBB, LBBB, LAFB, LPFB. Nền đỏ rượu và giấy điện tim hồng.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7f5,#170a0d);--ink:light-dark(#2a0d13,#fbe9e6);--soft:light-dark(#75474d,#c79a9b);
+--paper:light-dark(#fff1ee,#22100f);--g1:light-dark(#f9d3cd,#3a1c1b);--g2:light-dark(#eda79d,#5e2f2c);--tr:light-dark(#1b0a0e,#ffe9e2);--gh:light-dark(#b98b88,#8d6462);
+--red:light-dark(#b3152f,#ff7a7f);--line:light-dark(#eccbc5,#44211f);--pr:light-dark(#c2410c,#ffab70);--pl:light-dark(#b3152f,#ff7a7f);--ps:light-dark(#5b3fc4,#b3a3ff);--wine:#2b0a13;--wine2:#45121f;--sun:#ffd84d;--on:#ffece7;--dim:#d9a9a8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:clamp(24px,5vw,34px);line-height:1.18;font-weight:700;text-wrap:balance}
+.in{max-width:1120px;margin:auto}.band{padding:clamp(28px,5vw,56px) max(16px,4vw)}.sub{color:var(--soft);margin-top:8px;max-width:66ch}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+canvas{display:block;width:100%}a{color:var(--red)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.seg button{border:0;border-radius:14px;min-height:44px;padding:4px 6px;font-size:15px;line-height:1.2;background:var(--sg,var(--line))}.seg [aria-pressed=true]{background:var(--sa,var(--red));color:var(--sc,var(--bg));font-weight:600}
+input[type=range]{width:100%;height:44px;margin:0;background:none;accent-color:var(--red)}
+.cap{font-size:14px;color:var(--soft);margin-top:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.sw{background:#2b0a13;padding:10px max(12px,4vw) 0}.sw div{max-width:1120px;margin:auto;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px}
+.sw a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 12px;border-radius:12px;background:#45121f;color:#ffece7;text-decoration:none;font-size:15px;white-space:nowrap}
+.sw b{font-weight:700;color:#ffd84d}.sw [aria-current]{background:#ffece7;color:#2b0a13;font-weight:600}.sw [aria-current] b{color:#b3152f}.sw svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<nav class="sw" aria-label="Chọn mô phỏng"><div><a href="../" aria-label="Về trang chọn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></a><a href="../st-t/"><b>1</b>ST và T</a><a href="../block-nhanh/" aria-current="page"><b>2</b>Block nhánh</a></div></nav>
+
+<style>
+.stage{background:var(--wine);color:var(--on);padding:12px max(12px,4vw) 18px;--sg:var(--wine2);--sa:var(--on);--sc:#2b0a13}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.stage h1{font-size:clamp(21px,4vw,34px);line-height:1.15;font-weight:700}
+#fix{background:none;border:1px solid #7d3a47;border-radius:22px;min-height:40px;padding:0 14px;font-size:14px;white-space:nowrap}#fix:disabled{opacity:.35}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 28px}
+#box{position:relative;height:min(92vw,360px)}#h3{height:100%;touch-action:pan-y;cursor:grab}
+#box span{position:absolute;left:0;top:0;font-size:13px;font-weight:500;color:#f0cdc8;pointer-events:none;white-space:nowrap;text-shadow:0 1px 4px #2b0a13,0 0 2px #2b0a13}#box .el{font-weight:700;color:#fff}
+#back{position:absolute;right:0;bottom:0;background:var(--wine2);border:0;border-radius:18px;min-height:36px;padding:0 12px;font-size:13px}
+#box em{position:absolute;left:0;bottom:8px;font-style:normal;font-size:13px;color:var(--dim)}
+.cuts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0 2px}
+.cuts button{background:var(--wine2);border:0;border-radius:12px;padding:7px 2px;min-height:60px;font-size:13px;line-height:1.15;display:grid;justify-items:center;align-content:center;gap:4px}
+.cuts svg{width:34px;height:12px;stroke:var(--sun);stroke-width:3;fill:none;stroke-linecap:round}.cuts .b{display:none}.cuts [aria-pressed=true]{background:var(--sun);color:#2b0a13;font-weight:600}.cuts [aria-pressed=true] svg{stroke:#b3152f}.cuts [aria-pressed=true] .a{display:none}.cuts [aria-pressed=true] .b{display:inline}
+.live{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.live canvas{height:128px;border-radius:8px}
+.play{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:6px}.play input{accent-color:var(--sun)}
+#go{width:48px;height:48px;border-radius:50%;border:0;background:var(--sun);color:#2b0a13;display:grid;place-items:center}#go svg{width:20px;fill:currentColor}
+.stage .sm{background:var(--wine2);border:0;border-radius:12px;min-height:44px;padding:0 12px;font-size:14px}
+#say{min-height:4.6em;font-size:15px;line-height:1.5}#say b{color:var(--sun);font-weight:600}
+@media(min-width:820px){.main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}#box{height:520px}.live canvas{height:180px}.stage{padding-block:22px 30px}}
+</style>
+<section class="stage"><div class="in">
+  <div class="top"><h1>Cắt nhánh, xem ECG</h1><button id="fix">Nối lại hết</button></div>
+  <div class="main">
+    <div>
+      <div class="seg" id="vw"><button data-v="doc">Cắt đôi</button><button data-v="ngang">Cắt ngang</button><button data-v="nguyen">Nguyên tim</button></div>
+      <div id="box"><canvas id="h3" role="img" aria-label="Quả tim 3D xoay được, có hệ dẫn truyền và sóng khử cực"></canvas><em id="hint">Đang dựng quả tim</em><button id="back">Góc ban đầu</button></div>
+      <div class="cuts" id="cuts"></div>
+    </div>
+    <div>
+      <div class="live"><canvas id="v1" role="img" aria-label="Chuyển đạo thứ nhất"></canvas><canvas id="v6" role="img" aria-label="Chuyển đạo thứ hai"></canvas></div>
+      <div class="play"><button id="go" aria-label="Chạy hoặc dừng"></button><input id="tm" type="range" min="0" max="1000" value="400" aria-label="Thời điểm trong nhát bóp"><button id="pl" class="sm"></button></div>
+      <p id="say"></p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.res{display:grid;gap:24px}.nums{display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:16px}.nums div{line-height:1.2}.nums b{display:block;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.nums span{font-size:14px;color:var(--soft)}
+.why{display:grid;gap:8px;padding:0;margin:0;list-style:none}.why button{display:grid;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 0 4px;gap:3px}
+.why i{display:block;height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}.why i::after{content:"";position:absolute;inset:0 auto 0 var(--l);width:var(--w);background:var(--red);border-radius:4px}.why small{font-size:14px;color:var(--soft)}.why strong{font-weight:600;font-size:17px}
+@media(min-width:820px){.res{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 48px}}
+</style>
+<section class="band"><div class="in res">
+  <div><h2 id="nm"></h2><p class="sub" id="ds"></p><div class="nums" id="nums"></div></div>
+  <ol class="why" id="why"></ol>
+</div></section>
+
+<style>
+.who{background:var(--paper);border-block:1px solid var(--line)}.wg{display:grid;gap:26px 48px;margin-top:18px}
+.lanes{position:relative;display:grid;gap:12px}.lanes div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:15px}.lanes b{font-weight:600;font-variant-numeric:tabular-nums}
+.lanes i{grid-column:1/-1;position:relative;height:20px;border-radius:5px;background:var(--line);overflow:hidden}.lanes i::before{content:"";position:absolute;top:0;bottom:0;left:var(--a);width:var(--b);background:var(--c);border-radius:5px}.lanes i::after{content:"";position:absolute;top:0;bottom:0;left:var(--na);width:var(--nb);border:2px dashed var(--tr);border-radius:5px;opacity:.55}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.two canvas{height:210px;border:1px solid var(--g2);border-radius:8px}
+#pt u{display:block;width:22px;height:5px;border-radius:3px;background:var(--c);margin:0 auto 4px}#pt [aria-pressed=true] u{background:currentColor}
+#ptx{min-height:4.6em;margin-top:10px}
+@media(min-width:820px){.wg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band who"><div class="in">
+  <h2>Phần nào của tim vẽ nên nét nào</h2>
+  <div class="wg">
+    <div><h3>Vùng nào khử cực lúc nào</h3><p class="cap" style="margin:2px 0 12px">Thanh màu là quả tim của bạn, khung nét đứt là tim bình thường.</p><div class="lanes" id="lanes"></div></div>
+    <div><h3 id="pth" style="margin-bottom:8px"></h3><div class="seg" id="pt"><button data-p="all">Cả tim</button><button data-p="1"><u style="--c:var(--pl)"></u>Thất trái</button><button data-p="2"><u style="--c:var(--pr)"></u>Thất phải</button><button data-p="0"><u style="--c:var(--ps)"></u>Vách</button></div>
+      <div class="two"><canvas id="p1" role="img" aria-label="Phần đóng góp vào chuyển đạo thứ nhất"></canvas><canvas id="p2" role="img" aria-label="Phần đóng góp vào chuyển đạo thứ hai"></canvas></div><p id="ptx"></p></div>
+  </div>
+</div></section>
+
+<style>
+.chain{list-style:none;margin:20px 0 0;padding:0;max-width:760px}.chain li{position:relative;padding:0 0 22px 34px}.chain li::before{content:"";position:absolute;left:3px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--red)}
+.chain li:not(:last-child)::after{content:"";position:absolute;left:8.5px;top:24px;bottom:-2px;width:3px;background:var(--line)}.chain strong{display:block;font-size:18px;line-height:1.35;font-weight:600}.chain span{display:block;margin-top:4px;max-width:66ch}
+.er{background:var(--paper);border-radius:14px;padding:16px 18px;max-width:820px;margin-top:6px}.er h3{font-size:17px;margin-bottom:4px}
+</style>
+<section class="band"><div class="in"><h2>Vì sao lại như vậy</h2><ol class="chain" id="chain"></ol><div class="er"><h3>Gặp ở cấp cứu thì nghĩ gì</h3><p id="er"></p></div></div></section>
+
+<style>
+.slow{background:var(--wine);color:var(--on);--sg:var(--wine2);--sa:var(--sun);--sc:#2b0a13}.slow .sub{color:var(--dim)}.slow .seg{max-width:420px;margin-top:16px}.slow input{accent-color:var(--sun)}
+.sg{display:grid;gap:10px 44px;margin-top:10px}.sg .two canvas{border:0;height:190px}.rd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px}.rd span{white-space:nowrap}.rd b{font-size:24px;font-variant-numeric:tabular-nums}
+#slt{min-height:8em}#slt b{display:block;font-size:19px;color:var(--sun);font-weight:600}
+@media(min-width:820px){.sg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
+</style>
+<section class="band slow"><div class="in">
+  <h2>Từ chậm đến đứt</h2><p class="sub">Block không phải công tắc. Làm một nhánh dẫn chậm dần và nhìn QRS biến hình.</p>
+  <div class="seg" id="sls"><button data-s="dr">Nhánh phải</button><button data-s="dl">Nhánh trái</button></div>
+  <div class="sg"><div><div class="rd" style="margin-top:12px"><span>Trễ thêm <b id="slo"></b></span><span>QRS <b id="slq"></b></span></div><input id="sl" type="range" min="0" max="80" step="5" value="30" aria-label="Độ trễ của nhánh">
+    <div class="two"><canvas id="s1" role="img" aria-label="V1 khi nhánh dẫn chậm"></canvas><canvas id="s2" role="img" aria-label="V6 khi nhánh dẫn chậm"></canvas></div></div><p id="slt"></p></div>
+</div></section>
+
+<style>
+.pap{background:var(--paper);border-block:1px solid var(--line)}.pap .hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:end;margin-bottom:12px}
+.tg{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}.tg input{width:22px;height:22px;accent-color:var(--red)}
+#ecg12,#d2{border:1px solid var(--g2)}#d2{height:104px;margin-top:8px}.rt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}.rt output{font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+<section class="band pap"><div class="in">
+  <div class="hd"><h2>12 chuyển đạo của quả tim này</h2><label class="tg"><input type="checkbox" id="gh" checked>Nét đứt là tim bình thường</label></div>
+  <canvas id="ecg12" role="img" aria-label="ECG 12 chuyển đạo"></canvas><canvas id="d2" role="img" aria-label="Dải nhịp DII"></canvas>
+  <label class="rt"><span>Tần số nhĩ</span><input id="hr" type="range" min="50" max="120" value="75"><output id="hro">75/phút</output></label>
+  <p class="cap">Mỗi ô nhỏ 40 ms và 0,1 mV. QRS, ST và T được tính từ quả tim phía trên. Riêng sóng P là hình mẫu thêm vào.</p>
+</div></section>
+
+<style>
+.core{display:grid;gap:16px 44px;margin-top:18px}.core p{max-width:66ch}.core h3{font-size:18px;line-height:1.3;margin-bottom:4px}
+@media(min-width:760px){.core{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band"><div class="in"><h2>Bốn ý là đủ suy ra mọi block</h2><div class="core">
+  <div><h3>ECG là cái bóng của một mũi tên</h3><p>Mỗi lúc, hàng tỉ tế bào cơ tim cộng lại thành một vector. Nó hướng về điện cực nào thì chuyển đạo đó đi lên, hướng ra xa thì đi xuống.</p></div>
+  <div><h3>Dây nhanh, cơ chậm</h3><p>Cắt dây thì vùng đó vẫn khử cực, nhưng phải chờ sóng bò qua cơ. Vì vậy QRS rộng ra.</p></div>
+  <div><h3>Bình thường hai bên triệt tiêu nhau</h3><p>Block không tạo thêm điện. Nó tách hai bên ra khỏi nhau về thời gian, nên phần vốn bị che nay hiện ra.</p></div>
+  <div><h3>Vùng đến muộn thắng ở cuối</h3><p>Đọc phần cuối QRS trước. Nó chỉ về phía vùng bị cắt: V1 dương ở cuối là bên phải, V6 dương ở cuối là bên trái.</p></div>
+</div></div></section>
+
+<style>
+.quiz{background:var(--wine);color:var(--on)}.quiz .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}.quiz .hd span{color:var(--dim);font-size:15px;white-space:nowrap}
+#qc{border-radius:8px}.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.ops button{background:var(--wine2);border:2px solid transparent;border-radius:12px;min-height:52px;padding:6px 10px;font-size:15px;line-height:1.25}.ops .ok{border-color:var(--sun);color:var(--sun);font-weight:600}.ops .no{opacity:.55;text-decoration:line-through}
+#qa{margin-top:14px;min-height:3em;max-width:66ch}.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.act button{min-height:48px;border-radius:24px;padding:0 20px;border:1px solid #7d3a47;background:none}.act .p{background:var(--sun);color:#2b0a13;border:0;font-weight:600}
+@media(min-width:760px){.ops{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<section class="band quiz"><div class="in">
+  <div class="hd"><h2>Đoán xem dây nào đứt</h2><span id="sc"></span></div><canvas id="qc" role="img" aria-label="ECG câu đố"></canvas><div class="ops" id="ops"></div><p id="qa"></p>
+  <div class="act"><button class="p" id="nx">Ca khác</button><button id="see" hidden>Xem trên tim</button></div>
+</div></section>
+
+<style>
+.lim{font-size:15px}.lim h2{font-size:20px;margin-bottom:6px}.lim .c2{display:grid;gap:22px 48px}.lim ul{margin:0;padding-left:1.1em}@media(min-width:760px){.lim .c2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+footer{text-align:center;padding:10px 16px 44px}footer svg{width:min(300px,80%);height:30px;stroke:var(--red);fill:none;stroke-width:1.6}footer .k{font-size:13px;letter-spacing:.16em;color:var(--soft)}footer .n{font-size:20px;font-weight:700}footer .m{color:var(--soft);font-size:15px}footer .pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:6px 16px;margin-top:12px;font-size:14px}
+</style>
+<section class="band lim"><div class="in c2">
+  <div><h2>Mô hình này đơn giản hoá những gì</h2><p>Hai thất là hình khối đơn giản, không phải ảnh chụp tim thật. Cơ dẫn đều mọi hướng, lồng ngực coi như đồng nhất, vị trí điện cực trong cảnh 3D được kéo lại gần cho dễ nhìn. Tôi chỉnh hình dạng và tốc độ dẫn để thời gian QRS, trục và dạng V1, V6 gần với tiêu chuẩn thường dùng, nên đây là công cụ hiểu cơ chế, không phải bằng chứng và không dùng để đọc điện tim bệnh nhân.</p></div>
+  <div><h2>Tài liệu (tra qua PubMed)</h2><ul><li>Thứ tự khử cực đo trên tim người: Durrer và cộng sự, 1970. <a href="https://doi.org/10.1161/01.cir.41.6.899">DOI</a></li><li>Block nhánh trái thật và tiêu chuẩn chặt hơn (QRS từ 140 ms ở nam, 130 ms ở nữ, kèm khấc giữa QRS): Strauss, Selvester và Wagner, 2011. <a href="https://doi.org/10.1016/j.amjcard.2010.11.010">DOI</a></li></ul></div>
+</div></section>
+<footer>
+  <svg viewBox="0 0 300 30" aria-hidden="true"><path d="M0 18H132l4-3 4 3h3l3 5 5-20 5 24 4-9h5l5-4 5 4H300"/></svg>
+  <div class="k">PHÁT TRIỂN BỞI</div><div class="n">BSNT. Lã Hoàng Linh</div><div class="m">Chuyên ngành Hồi sức cấp cứu · VinUni</div><div class="pill">Dự án cá nhân · cùng Claude (Anthropic)</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Tim ảo: khối voxel 3 mm, hai thất, hệ dẫn truyền, thể tích dẫn vô hạn.
+const Heart = (() => {
+  const H = 3, BASE = -24;
+  const norm = a => { const n = Math.hypot(...a); return a.map(x => x / n); };
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  // Trục cơ thể: x = sang trái, y = xuống dưới, z = ra trước.
+  // u: đáy -> mỏm, s: thất trái -> thất phải, w: vách dưới -> vách trước
+  const P = {
+    U: [0.605, 0.394, 0.692], S0: [-0.72, -0.101, 0.687],
+    vM: 0.49, vP: 0.82, vPR: 0.64, purkBase: -18.95,
+    LVo: [52, 32], LVi: [43, 22],
+    RVc: 20, sOff: 1.03, RVo: [44, 33, 34], RVt: 5,
+    center: [28.667, -0.871, 13.397],
+    gPre: 3, gLimb: 2.8, gain: { V5: 1.5, V6: 2 },
+    tLA: 3.46, tLP: 8.53, tLS: 0, tR: 5.61,
+    apdEndo: 258, apdEpi: 236, apdBase: 8, apdCouple: -0.12, apdRV: -6
+  };
+  let V = null;               // mô hình đã dựng
+  const ell = (u, a, b, ru, ra, rb) => { u /= ru; a /= ra; b /= rb; return u*u + a*a + b*b; };
+
+  function build(par) {
+    Object.assign(P, par || {});
+    const u = norm(P.U); let s = P.S0; const d = dot(s, u);
+    s = norm(s.map((x, i) => x - d*u[i])); let w = cross(u, s); if (w[1] > 0) w = w.map(x => -x);
+    const nu = 28, ns = 34, nw = 26, u0 = BASE, s0 = -35, w0 = -36;
+    const id = new Int32Array(nu*ns*nw).fill(-1), kind = new Uint8Array(nu*ns*nw);
+    const at = (i, j, k) => (i < 0 || j < 0 || k < 0 || i >= nu || j >= ns || k >= nw) ? -1 : (i*ns + j)*nw + k;
+    const cu = [], cs = [], cw = [], fr = [], rv = [];
+    // kind: 1 cơ thất trái, 2 cơ thất phải, 3 buồng trái, 4 buồng phải
+    for (let i = 0; i < nu; i++) for (let j = 0; j < ns; j++) for (let k = 0; k < nw; k++) {
+      const kd = tissue(u0 + i*H, s0 + j*H, w0 + k*H), g = at(i, j, k);
+      kind[g] = kd;
+      if (kd === 1 || kd === 2) { id[g] = cu.length; cu.push(u0 + i*H); cs.push(s0 + j*H); cw.push(w0 + k*H); rv.push(kd === 2 ? 1 : 0); }
+    }
+    const N = cu.length, endo = new Uint8Array(N);
+    const N6 = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+    const nbr = [], len = [];
+    const sep = new Uint8Array(N);
+    for (let i = 0; i < nu; i++) for (let j = 0; j < ns; j++) for (let k = 0; k < nw; k++) {
+      const a = id[at(i, j, k)]; if (a < 0) continue;
+      for (const [p, q, r] of N6) { const g = at(i+p, j+q, k+r); if (g < 0) continue;
+        if (kind[g] === 3) endo[a] |= 1; if (kind[g] === 4) endo[a] |= 2; }
+      const L = [], D = [];
+      for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) for (let r = -1; r < 2; r++) {
+        if (!p && !q && !r) continue; const g = at(i+p, j+q, k+r);
+        if (g >= 0 && id[g] >= 0) { L.push(id[g]); D.push(H*Math.sqrt(p*p + q*q + r*r)); }
+      }
+      nbr.push(L); len.push(D);
+    }
+    // độ sâu thành (0 nội mạc, 1 ngoại mạc); vách được tính từ hai phía
+    for (let a = 0; a < N; a++) {
+      if (rv[a]) { const e = ell(cu[a], cs[a]-P.RVc, cw[a], ...P.RVo); fr[a] = Math.min(1, Math.max(0, 1 - (1 - Math.sqrt(e))*33/P.RVt)); continue; }
+      const eo = Math.sqrt(ell(cu[a], cs[a], cw[a], P.LVo[0], P.LVo[1], P.LVo[1])), ei = Math.sqrt(ell(cu[a], cs[a] - P.sOff, cw[a], P.LVi[0], P.LVi[1], P.LVi[1]));
+      let f = (ei - 1)/((ei - 1) + (1 - eo) + 1e-6); f = Math.min(1, Math.max(0, f));
+      const inRV = cs[a] > 12 && ell(cu[a], cs[a]-P.RVc, cw[a], ...P.RVo) < 0.8;
+      if (inRV) { sep[a] = 1; f = Math.min(f, 1 - f); }
+      fr[a] = f;
+    }
+    // trọng số của từng voxel với từng chuyển đạo
+    const body = a => [0,1,2].map(m => P.center[m] + cu[a]*u[m] + cs[a]*s[m] + cw[a]*w[m]);
+    const EL = { V1: [-25, 0, 105], V2: [25, 0, 107], V3: [55, 12, 101], V4: [85, 28, 90], V5: [122, 28, 55], V6: [145, 28, 5] };
+    const names = ['X', 'Y', 'Z', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
+    const EA = names.map(n => EL[n]), W = names.map(() => new Float32Array(N));
+    for (let i = 0; i < nu; i++) for (let j = 0; j < ns; j++) for (let k = 0; k < nw; k++) {
+      const a = id[at(i, j, k)]; if (a < 0) continue; const x = body(a);
+      for (const [p, q, r] of N6) { const g = at(i+p, j+q, k+r); if (g < 0 || id[g] < 0) continue;
+        const d0 = p*u[0] + q*s[0] + r*w[0], d1 = p*u[1] + q*s[1] + r*w[1], d2 = p*u[2] + q*s[2] + r*w[2];
+        W[0][a] += d0; W[1][a] += d1; W[2][a] += d2;
+        for (let e = 3; e < 9; e++) { const E = EA[e], X = E[0] - x[0] - d0*H/2, Y = E[1] - x[1] - d1*H/2, Z = E[2] - x[2] - d2*H/2, R2 = X*X + Y*Y + Z*Z;
+          W[e][a] += (d0*X + d1*Y + d2*Z)/(R2*Math.sqrt(R2))*1e4; }
+      }
+    }
+    // mỗi cặp voxel cạnh nhau được chia đều cho hai vùng chứa nó, nên ba phần cộng lại đúng bằng cả tim
+    const reg = new Uint8Array(N); for (let a = 0; a < N; a++) reg[a] = rv[a] ? 2 : sep[a] ? 0 : 1;
+    const WG = [0, 1, 2].map(() => names.map(() => new Float32Array(N)));
+    for (let i = 0; i < nu; i++) for (let j = 0; j < ns; j++) for (let k = 0; k < nw; k++) {
+      const a = id[at(i, j, k)]; if (a < 0) continue; const x = body(a);
+      for (const [p, q, r] of N6) { const g = at(i+p, j+q, k+r); if (g < 0 || id[g] < 0) continue; const b = id[g];
+        const d0 = p*u[0] + q*s[0] + r*w[0], d1 = p*u[1] + q*s[1] + r*w[1], d2 = p*u[2] + q*s[2] + r*w[2];
+        for (const z of [reg[a], reg[b]]) { const G = WG[z]; G[0][a] += d0/2; G[1][a] += d1/2; G[2][a] += d2/2;
+          for (let e = 3; e < 9; e++) { const E = EA[e], X = E[0] - x[0] - d0*H/2, Y = E[1] - x[1] - d1*H/2, Z = E[2] - x[2] - d2*H/2, R2 = X*X + Y*Y + Z*Z; G[e][a] += (d0*X + d1*Y + d2*Z)/(R2*Math.sqrt(R2))*5e3; } }
+      }
+    }
+    V = { WG, reg, N, cu, cs, cw, fr, rv, sep, endo, nbr, len, W, names, id, kind, nu, ns, nw, u0, s0, w0, at, u, s, w };
+    return V;
+  }
+  function tissue(u, s, w) {
+    if (u < BASE) return 0;
+    if (ell(u, s - P.sOff, w, P.LVi[0], P.LVi[1], P.LVi[1]) < 1) return 3;
+    if (ell(u, s, w, P.LVo[0], P.LVo[1], P.LVo[1]) < 1) return 1;
+    if (s < 6) return 0;
+    const o = P.RVo, t = P.RVt;
+    if (ell(u, s-P.RVc, w, o[0]-t, o[1]-t, o[2]-t) < 1) return 4;
+    if (ell(u, s-P.RVc, w, o[0], o[1], o[2]) < 1) return 2;
+    return 0;
+  }
+  // vị trí các chỗ dây dẫn truyền cắm vào cơ (toạ độ u,s,w)
+  const SITES = {
+    LS: [[2.26,20,-5.89],[10.26,19,-5.89]],
+    LA: [[-3.02,-0.36,20],[8.25,-4.28,18.51]],
+    LP: [[8.87,-1.63,-19.93],[19.48,-5.45,-18.2]],
+    R: [[15.29,42,7.41],[21.29,27,7.41]]
+  };
+  function near(p, mask) {
+    let b = -1, m = 1e9;
+    for (let a = 0; a < V.N; a++) { if (!(V.endo[a] & mask)) continue;
+      const d = (V.cu[a]-p[0])**2 + (V.cs[a]-p[1])**2 + (V.cw[a]-p[2])**2; if (d < m) { m = d; b = a; } }
+    return b;
+  }
+  // Dijkstra: thời điểm khử cực của mọi voxel
+  function activate(seeds) {
+    const T = new Float64Array(V.N).fill(1e9), hp = [], hv = [], from = new Int32Array(V.N).fill(-1);
+    const push = (t, a) => { let i = hp.length; hp.push(t); hv.push(a); while (i) { const p = (i-1) >> 1; if (hp[p] <= hp[i]) break; [hp[p], hp[i]] = [hp[i], hp[p]]; [hv[p], hv[i]] = [hv[i], hv[p]]; i = p; } };
+    const pop = () => { const r = [hp[0], hv[0]], t = hp.pop(), a = hv.pop(); if (hp.length) { hp[0] = t; hv[0] = a; let i = 0; for (;;) { let c = 2*i+1; if (c >= hp.length) break; if (c+1 < hp.length && hp[c+1] < hp[c]) c++; if (hp[i] <= hp[c]) break; [hp[c], hp[i]] = [hp[i], hp[c]]; [hv[c], hv[i]] = [hv[i], hv[c]]; i = c; } } return r; };
+    for (const [a, t] of seeds) if (t < T[a]) { T[a] = t; push(t, a); }
+    const { nbr, len, endo, cu } = V;
+    while (hp.length) { const [t, a] = pop(); if (t > T[a]) continue; const L = nbr[a], D = len[a];
+      for (let q = 0; q < L.length; q++) { const b = L[q], both = endo[a] & endo[b];
+        const pk = cu[a] > P.purkBase && cu[b] > P.purkBase;
+        const v = pk && (both & 1) ? P.vP : pk && (both & 2) ? P.vPR : P.vM;
+        const n = t + D[q]/v; if (n < T[b]) { T[b] = n; from[b] = a; push(n, b); } } }
+    T.from = from; return T;
+  }
+  // cut: {av,r,l,la,lp} ; trả về chuỗi hạt giống
+  function seeds(c) {
+    const R = !c.r, A = !c.l && !c.la, Pp = !c.l && !c.lp, o = [], dr = c.dr || 0, dl = c.dl || 0;
+    const add = (k, m, t) => SITES[k].forEach((p, i) => o.push([near(p, m), t + i*2]));
+    if (A) add('LA', 1, P.tLA + dl); if (Pp) add('LP', 1, P.tLP + dl); if (Pp) add('LS', 1, P.tLS + dl); if (R) add('R', 2, P.tR + dr);
+    let escape = false;
+    if (!o.length) { escape = true; o.push([near([34, -6, -4], 1), 0]); }
+    return { list: o, escape };
+  }
+  const DT = 2, NT = 300; // 600 ms
+  function run(c, rr = 860, NS = NT) {
+    if (!V) build();
+    const sd = seeds(c), T = activate(sd.list), N = V.N;
+    let end = 0, t0 = 1e9; for (let a = 0; a < N; a++) { if (T[a] > 1e8) continue; end = Math.max(end, T[a]); t0 = Math.min(t0, T[a]); }
+    const k = Math.cbrt(rr/860), Rp = new Float32Array(N);
+    for (let a = 0; a < N; a++) {
+      const base = Math.max(0, (20 - V.cu[a])/44);
+      let ap = P.apdEndo + (P.apdEpi - P.apdEndo)*V.fr[a] + P.apdBase*base + (V.rv[a] ? P.apdRV : 0);
+      Rp[a] = T[a] + ap*k + P.apdCouple*(T[a] - 35);
+    }
+    // mỗi voxel chỉ góp phần lúc điện thế của nó đổi: ghi hiệu số rồi cộng dồn
+    const kl = P.gLimb/330, kp = P.gPre/900;
+    const calc = W => { // mỗi voxel chỉ góp phần lúc điện thế của nó đổi: ghi hiệu số rồi cộng dồn
+      const out = V.names.map(() => new Float64Array(NT + 1)), rw = 38, L = {};
+      const put = (i, d, a) => { if (i < 0) i = 0; if (i < NT) for (let e = 0; e < 9; e++) out[e][i] += d*W[e][a]; };
+      for (let a = 0; a < N; a++) {
+        if (T[a] > 1e8) continue;
+        let i = Math.ceil((T[a] - 7)/DT), p = 0;
+        for (; i*DT < T[a] + 9; i++) { const x = Math.min(1, (i*DT - T[a] + 7)/14), v = x*x*(3 - 2*x); put(i, v - p, a); p = v; }
+        i = Math.ceil((Rp[a] - 2.2*rw)/DT); p = 1;
+        for (; i*DT < Rp[a] + 2.2*rw + DT; i++) { const x = (i*DT - Rp[a])/rw, v = x > 2.2 ? 0 : 0.5 - 0.5*Math.tanh(1.6*x); put(i, v - p, a); p = v; }
+      }
+      for (const y of out) for (let i = 1; i < NT; i++) y[i] += y[i-1];
+      const [X, Y, Z] = out, mk = f => { const y = new Float32Array(NT); for (let i = 0; i < NT; i++) y[i] = f(i); return y; };
+      L.I = mk(i => X[i]*kl); L.II = mk(i => (X[i]*0.5 + Y[i]*0.866)*kl); L.III = mk(i => L.II[i] - L.I[i]);
+      L.aVR = mk(i => -(L.I[i] + L.II[i])/2); L.aVL = mk(i => L.I[i] - L.II[i]/2); L.aVF = mk(i => L.II[i] - L.I[i]/2);
+      V.names.slice(3).forEach((n, e) => L[n] = mk(i => out[e+3][i]*kp*(P.gain[n] || 1)));
+      return { L, vec: { X: mk(i => X[i]*kl), Y: mk(i => Y[i]*kl), Z: mk(i => Z[i]*kl) } };
+    };
+    const { L, vec } = calc(V.W); let parts = null;
+    return { T, Rp, L, vec, end, t0, escape: sd.escape, DT, NT, get parts() { return parts ||= V.WG.map(w => calc(w).L); } };
+  }
+  function measure(r, right) {
+    // QRS = từ voxel đầu tiên đến voxel cuối cùng; trục lấy phần chưa trễ khi block nhánh phải
+    const { X, Y } = r.vec, on = Math.floor(Math.max(0, r.t0 - 4)/DT), off = Math.ceil((r.end + 4)/DT), lim = right ? Math.min(off, 78/DT) : off;
+    let ax = 0, ay = 0; for (let i = on; i <= lim; i++) { ax += X[i]; ay += Y[i]; }
+    const amp = n => { let p = 0, q = 0; for (let i = on; i <= off; i++) { p = Math.max(p, r.L[n][i]); q = Math.min(q, r.L[n][i]); } return [p, q]; };
+    return { on: on*DT, off: off*DT, qrs: r.end - r.t0, axis: Math.atan2(ay, ax)*180/Math.PI, amp };
+  }
+  return { build, run, measure, tissue, near, get V() { return V; }, P, SITES, H, BASE, DT, NT };
+})();
+
+Heart.build();
+</script>
+<script>
+// ---------- dựng mặt cơ tim từ trường ẩn (surface nets), toạ độ tim u (đáy -> mỏm), s (trái -> phải), w (sau dưới -> trước trên) ----------
+const Mesh3 = (() => {
+  const P = Heart.P, V = Heart.V, r = Math.hypot;
+  const el = (u, a, b, R) => (r(u/R[0], a/R[1], b/R[2]) - 1)*Math.min(...R), smin = (a, b, k) => { const h = Math.max(0, Math.min(1, .5 + .5*(b - a)/k)); return b + (a - b)*h - k*h*(1 - h); };
+  const LVo = [P.LVo[0], P.LVo[1], P.LVo[1]], LVi = [P.LVi[0], P.LVi[1], P.LVi[1]], RVo = P.RVo, RVi = RVo.map(x => x - P.RVt);
+  const vent = (u, s, w) => { const o = el(u, s, w, LVo), lv = Math.max(o, -el(u, s - P.sOff, w, LVi)), rv = Math.max(el(u, s - P.RVc, w, RVo), -el(u, s - P.RVc, w, RVi), -o - 1.5, 4 - s); return Math.max(smin(lv, rv, 3), Heart.BASE - u); };
+  const shell = (u, s, w, c, R, t) => { const d = el(u - c[0], s - c[1], w - c[2], R); return Math.max(d, -d - t); };
+  const RA = [[-45, 34, -6], [21, 19, 21]], LA = [[-44, -6, -6], [20, 21, 20]];
+  const atr = (u, s, w) => Math.max(Math.min(shell(u, s, w, RA[0], RA[1], 3.2), shell(u, s, w, LA[0], LA[1], 3.2)), u + 28);
+  const CUT = { doc: (u, s, w) => w, ngang: u => u - 9, nguyen: () => -99 };
+  function nets(f, lo, hi, h) {
+    const n = [0,1,2].map(i => Math.ceil((hi[i] - lo[i])/h) + 1), at = (i, j, k) => (i*n[1] + j)*n[2] + k, val = new Float32Array(n[0]*n[1]*n[2]), vi = new Int32Array(val.length).fill(-1), pos = [], idx = [];
+    for (let i = 0; i < n[0]; i++) for (let j = 0; j < n[1]; j++) for (let k = 0; k < n[2]; k++) val[at(i,j,k)] = f(lo[0] + i*h, lo[1] + j*h, lo[2] + k*h);
+    const E = []; for (let a = 0; a < 8; a++) for (const b of [1,2,4]) if (!(a & b)) E.push([a, a | b]);
+    for (let i = 0; i < n[0]-1; i++) for (let j = 0; j < n[1]-1; j++) for (let k = 0; k < n[2]-1; k++) {
+      const c = []; let ins = 0; for (let q = 0; q < 8; q++) { const v = val[at(i + (q & 1), j + (q >> 1 & 1), k + (q >> 2))]; c.push(v); if (v < 0) ins++; } if (!ins || ins === 8) continue;
+      let x = 0, y = 0, z = 0, m = 0; for (const [a, b] of E) if ((c[a] < 0) !== (c[b] < 0)) { const t = c[a]/(c[a] - c[b]); x += (a & 1) + t*((b & 1) - (a & 1)); y += (a >> 1 & 1) + t*((b >> 1 & 1) - (a >> 1 & 1)); z += (a >> 2) + t*((b >> 2) - (a >> 2)); m++; }
+      vi[at(i,j,k)] = pos.length/3; pos.push(lo[0] + (i + x/m)*h, lo[1] + (j + y/m)*h, lo[2] + (k + z/m)*h);
+    }
+    const quad = (a, b, c, d, flip) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; flip ? idx.push(a, c, b, a, d, c) : idx.push(a, b, c, a, c, d); };
+    for (let i = 1; i < n[0]-1; i++) for (let j = 1; j < n[1]-1; j++) for (let k = 1; k < n[2]-1; k++) { const s = val[at(i,j,k)] < 0;
+      if (s !== (val[at(i+1,j,k)] < 0)) quad(vi[at(i,j-1,k-1)], vi[at(i,j,k-1)], vi[at(i,j,k)], vi[at(i,j-1,k)], !s);
+      if (s !== (val[at(i,j+1,k)] < 0)) quad(vi[at(i-1,j,k-1)], vi[at(i-1,j,k)], vi[at(i,j,k)], vi[at(i,j,k-1)], !s);
+      if (s !== (val[at(i,j,k+1)] < 0)) quad(vi[at(i-1,j-1,k)], vi[at(i,j-1,k)], vi[at(i,j,k)], vi[at(i-1,j,k)], !s); }
+    return { pos, idx };
+  }
+  // trọng số nội suy từ các voxel gần nhất
+  function near(u, s, w) {
+    const h = Heart.H, i0 = Math.round((u - V.u0)/h), j0 = Math.round((s - V.s0)/h), k0 = Math.round((w - V.w0)/h), id = [], wt = []; let sum = 0;
+    for (let R = 1; R < 4 && !id.length; R++) for (let i = i0-R; i <= i0+R; i++) for (let j = j0-R; j <= j0+R; j++) for (let k = k0-R; k <= k0+R; k++) { const g = V.at(i,j,k), a = g < 0 ? -1 : V.id[g]; if (a < 0) continue; const d = (V.cu[a]-u)**2 + (V.cs[a]-s)**2 + (V.cw[a]-w)**2, q = 1/(d + 2)**2; id.push(a); wt.push(q); sum += q; }
+    return { id, wt: wt.map(q => q/sum) };
+  }
+  const world = (u, s, w) => { const b = [0,1,2].map(m => u*V.u[m] + s*V.s[m] + w*V.w[m]); return [b[0]/10, -b[1]/10, b[2]/10]; };
+  const tA = (u, s, w) => Math.min(-150 + r(u + 58, s - 44, w + 6)*1.05, -62);
+  const cav = (u, s, w, at) => at ? el(u - RA[0][0], s - RA[0][1], w - RA[0][2], RA[1]) < -1.6 || el(u - LA[0][0], s - LA[0][1], w - LA[0][2], LA[1]) < -1.6 : el(u, s - P.sOff, w, LVi) < 1 || (el(u, s, w, LVo) > -1 && el(u, s - P.RVc, w, RVi) < 1);
+  return { cav, vent, atr, CUT, nets, near, world, tA };
+})();
+// ---------- cảnh 3D ----------
+function Scene3(canvas, box, onCut) {
+  const T = THREE, ren = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }), sc = new T.Scene(), cam = new T.PerspectiveCamera(27, 1, 1, 100), piv = new T.Group(); sc.add(piv); ren.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  const W3 = (u, s, w) => new T.Vector3(...Mesh3.world(u, s, w)), dir = (u, s, w) => W3(u, s, w).normalize(), uT = { value: 0 }, off = W3(6, 9, 0).negate();
+  const root = new T.Group(); root.position.copy(off); piv.add(root);
+  const VS = `attribute float aT,aR,aC;varying float vT,vR,vC;varying vec3 vN,vP;void main(){vT=aT;vR=aR;vC=aC;vN=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*p;}`;
+  const FS = `uniform float uT;varying float vT,vR,vC;varying vec3 vN,vP;void main(){float face=smoothstep(.35,.75,vC),cav=1.-smoothstep(-.8,-.3,vC);vec3 rest=mix(vec3(.50,.17,.24),vec3(.66,.27,.33),face),hot=vec3(1.,.86,.34),dep=mix(vec3(.93,.34,.27),vec3(1.,.50,.40),face);float a=uT-vT,r=uT-vR;vec3 c=a<0.?mix(rest,hot,smoothstep(-4.,0.,a)):mix(hot,dep,smoothstep(8.,30.,a));c=a<30.?c:mix(dep,rest,smoothstep(-45.,40.,r));
+    float glow=a<0.?smoothstep(-4.,0.,a):1.-smoothstep(6.,26.,a);vec3 n=normalize(vN),v=normalize(-vP);if(dot(n,v)<0.)n=-n;float d=.42+.58*max(0.,dot(n,normalize(vec3(-.35,.75,.65))));float s=pow(max(0.,dot(reflect(-normalize(vec3(-.35,.75,.65)),n),v)),24.)*.28;float rim=pow(1.-max(0.,dot(n,v)),3.)*.22;gl_FragColor=vec4((mix(c*d,c,glow*.7)+s*(1.-glow)*(1.-face)+rim*(1.-face)*vec3(1.,.6,.55))*(1.-.5*cav*(1.-.75*glow)),1.);}`;
+  const mus = new T.ShaderMaterial({ uniforms: { uT }, vertexShader: VS, fragmentShader: FS, side: T.DoubleSide });
+  const views = {}, all = [];
+  function build(name) {
+    const cut = Mesh3.CUT[name], g = new T.Group(); root.add(g); views[name] = g; g.meshes = [];
+    for (const [f, lo, hi, at] of [[Mesh3.vent, [-28,-36,-39], [58,57,39], 0], [Mesh3.atr, [-69,-31,-31], [-24,57,20], 1]]) {
+      if (at && name === 'ngang') continue;
+      const F = (u, s, w) => Math.max(f(u, s, w), cut(u, s, w)), m = Mesh3.nets(F, lo, hi, name === 'nguyen' ? 2 : 1.7), n = m.pos.length/3, p = new Float32Array(n*3), N = new Float32Array(n*3), e = .7, map = [];
+      const aT = new Float32Array(n), aR = new Float32Array(n), aC = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const [u, s, w] = [m.pos[i*3], m.pos[i*3+1], m.pos[i*3+2]]; p.set(Mesh3.world(u, s, w), i*3); const q = [F(u+e,s,w) - F(u-e,s,w), F(u,s+e,w) - F(u,s-e,w), F(u,s,w+e) - F(u,s,w-e)], L = Math.hypot(...q) || 1; N.set(Mesh3.world(q[0]/L*10, q[1]/L*10, q[2]/L*10), i*3); aC[i] = Math.abs(cut(u, s, w)) < .25 ? 1 : name !== 'nguyen' && Mesh3.cav(u, s, w, at) ? -1 : 0; if (at) { aT[i] = Mesh3.tA(u, s, w); aR[i] = aT[i] + 150; } else map.push(Mesh3.near(u, s, w)); }
+      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(p, 3)); geo.setAttribute('normal', new T.BufferAttribute(N, 3)); geo.setAttribute('aT', new T.BufferAttribute(aT, 1)); geo.setAttribute('aR', new T.BufferAttribute(aR, 1)); geo.setAttribute('aC', new T.BufferAttribute(aC, 1)); geo.setIndex(m.idx);
+      g.add(new T.Mesh(geo, mus)); if (!at) g.meshes.push({ geo, map });
+    }
+    if (name === 'nguyen') { // mạch lớn và mạch vành để nhận ra quả tim
+      const flat = c => new T.ShaderMaterial({ uniforms: { c: { value: new T.Color(c) } }, vertexShader: `varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `uniform vec3 c;varying vec3 vN;void main(){float d=.45+.55*max(0.,dot(normalize(vN),normalize(vec3(-.35,.75,.65))));gl_FragColor=vec4(c*d,1.);}`, side: T.DoubleSide });
+      const tube = (pts, R, c) => { const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, R, 14), flat(c)); g.add(m); }, B = (x, y, z) => new T.Vector3(x/10, -y/10, z/10);
+      const a0 = W3(-24, 4, 4), p0 = W3(-20, 30, 20); tube([a0, a0.clone().add(B(-20,-22,6)), a0.clone().add(B(-20,-44,2)), a0.clone().add(B(2,-58,-14)), a0.clone().add(B(22,-44,-30))], 1.15, '#d9675a');
+      tube([p0, p0.clone().add(B(4,-20,-2)), p0.clone().add(B(16,-34,-16)), p0.clone().add(B(34,-36,-30))], 1.05, '#7c86c9');
+      const on = (R, c, k) => (a, u) => { const f = Math.sqrt(Math.max(0, 1 - (u/R[0])**2))*k; return W3(u, c + R[1]*f*Math.cos(a), R[2]*f*Math.sin(a)); }, lv = on([52,32,32], 0, 1.05), rv = on([44,33,34], 20, 1.05), D = Math.PI/180;
+      tube([-22,-10,4,18,32,44].map((u, i) => lv((66 - i*2)*D, u)), .13, '#ffd2a8'); tube([[118,-20],[140,-6],[152,10]].map(q => lv(q[0]*D, q[1])), .11, '#ffd2a8'); tube([95,60,25,-10,-45,-80].map(a => rv(a*D, -21)), .13, '#ffd2a8');
+    }
+    paintMesh(g); return g;
+  }
+  let B = null; const paintMesh = g => { if (!B) return; for (const { geo, map } of g.meshes) { const a = geo.attributes.aT.array, r = geo.attributes.aR.array; map.forEach((m, i) => { let x = 0, y = 0; m.id.forEach((v, q) => { x += B.T[v]*m.wt[q]; y += B.Rp[v]*m.wt[q]; }); a[i] = x; r[i] = y; }); geo.attributes.aT.needsUpdate = geo.attributes.aR.needsUpdate = true; } };
+  // --- dây dẫn truyền
+  const S = Heart.SITES, sep = [-15, 27, 0], WIRE = {
+    sa: { p: [[-60,44,-6],[-50,40,2],[-38,30,2],[-31,26,0]], t: [-150,-112] },
+    av: { p: [[-31,26,0],[-24,27,0],sep], t: [-105,-32], cut: .12 },
+    r: { p: [sep,[-4,31.5,2],[10,32,3],[20,30,5],[25,33,6],[S.R[0][0],44,S.R[0][2]*.8]], t: [-32,11], cut: .4 },
+    l: { p: [sep,[-10,21,1],[-5,20.5,1]], t: [-32,-18], cut: .6 },
+    la: { p: [[-5,20.5,1],[-3,18,10],[S.LA[0][0],S.LA[0][1],S.LA[0][2]],[8,-7,19]], t: [-18,4], cut: .4 },
+    lp: { p: [[-5,20.5,1],[2,19,-6],[S.LP[0][0],S.LP[0][1],S.LP[0][2]],[18,-9,-16]], t: [-18,6], cut: .4 }
+  };
+  const WFS = `uniform float uT,t0,t1,cut,live;varying vec2 vU;varying vec3 vN;void main(){float x=vU.x;float lim=cut<0.?2.:cut;float head=(uT-t0)/(t1-t0);bool reach=live>.5&&x<=lim;float on=reach&&x<=head?1.-smoothstep(20.,90.,uT-(t0+x*(t1-t0))):0.;vec3 base=reach?vec3(.99,.88,.80):vec3(.42,.33,.36);float d=.6+.4*max(0.,dot(normalize(vN),vec3(-.3,.75,.6)));gl_FragColor=vec4(mix(base*d,vec3(1.,.84,.2),on),1.);}`;
+  const wires = {}, knobs = []; for (const k in WIRE) { const w = WIRE[k], cv = new T.CatmullRomCurve3(w.p.map(q => W3(...q))), m = new T.Mesh(new T.TubeGeometry(cv, 48, .105, 10), new T.ShaderMaterial({ uniforms: { uT, t0: { value: w.t[0] }, t1: { value: w.t[1] }, cut: { value: -1 }, live: { value: 1 } }, vertexShader: `varying vec2 vU;varying vec3 vN;void main(){vU=uv;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: WFS })); root.add(m); wires[k] = m;
+    if (w.cut) { const b = new T.Mesh(new T.SphereGeometry(.24, 18, 14), new T.MeshBasicMaterial({ color: '#ffd84d' })); b.position.copy(cv.getPointAt(w.cut)); b.k = k; root.add(b); knobs.push(b); } }
+  // --- mạng Purkinje: lần ngược đường đi ngắn nhất trên nội mạc của tim bình thường
+  const twig = new T.Group(); root.add(twig); let tw = []; 
+  function purkinje(N0) { const V = Heart.V, pts = [], ids = [], seen = new Set(); let z = 7; const rnd = () => (z = (z*16807) % 2147483647)/2147483647;
+    for (let q = 0; q < 170; q++) { let a = Math.floor(rnd()*V.N), g = 0; while (!(V.endo[a] && V.cu[a] > -8) && g++ < 500) a = Math.floor(rnd()*V.N); const path = []; for (let c = a; c >= 0; c = N0.T.from[c]) { if (!V.endo[c]) break; path.push(c); if (seen.has(c)) break; seen.add(c); } if (path.length < 3) continue;
+      let q3 = path.map(c => { const f = V.endo[c] & 1 ? .95 : 1; return [V.cu[c], V.cs[c]*f, V.cw[c]*f]; }); for (let k = 0; k < 4; k++) q3 = q3.map((p, i) => i && i < q3.length - 1 ? p.map((x, m) => (q3[i-1][m] + 2*x + q3[i+1][m])/4) : p);
+      for (let i = 1; i < path.length; i++) for (const c of [i-1, i]) { pts.push(...Mesh3.world(...q3[c])); ids.push(path[c]); } }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array(pts), 3)); geo.setAttribute('aT', new T.BufferAttribute(new Float32Array(ids.length), 1)); tw = ids; twig.geo = geo;
+    twig.add(new T.LineSegments(geo, new T.ShaderMaterial({ uniforms: { uT }, transparent: true, vertexShader: `attribute float aT;varying float vT;void main(){vT=aT;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `uniform float uT;varying float vT;void main(){float a=uT-vT;float g=a>-3.&&a<14.?1.:0.;gl_FragColor=vec4(mix(vec3(1.,.8,.72),vec3(1.,.95,.55),g),mix(.42,1.,g));}` }))); }
+  // --- vector tim, vòng vector, điện cực
+  const top = m => { m.depthTest = false; m.transparent = true; return m; }, arrow = new T.Group(), shaft = new T.Mesh(new T.CylinderGeometry(.13, .13, 1, 14), top(new T.MeshBasicMaterial({ color: '#ffffff' }))), tip = new T.Mesh(new T.ConeGeometry(.36, .8, 18), top(new T.MeshBasicMaterial({ color: '#ffffff' }))); arrow.add(shaft, tip); arrow.renderOrder = 9; shaft.renderOrder = tip.renderOrder = 9; piv.add(arrow);
+  const NL = 100, loopG = new T.BufferGeometry(); loopG.setAttribute('position', new T.BufferAttribute(new Float32Array(NL*3), 3)); const loop = new T.Line(loopG, top(new T.LineBasicMaterial({ color: '#ffffff', opacity: .75 }))); loop.renderOrder = 8; piv.add(loop);
+  const EL0 = { V1: [-25,0,105], V2: [25,0,107], V3: [55,12,101], V4: [85,28,90], V5: [122,28,55], V6: [145,28,5] }, EP = { I: [100,0,0], aVF: [0,100,0] }; for (const n in EL0) EP[n] = EL0[n].map((x, i) => x - Heart.P.center[i]); const els = {}; for (const n in EP) { const v = new T.Vector3(EP[n][0], -EP[n][1], EP[n][2]).normalize().multiplyScalar(n === 'aVF' ? 5.7 : 6), m = new T.Mesh(new T.SphereGeometry(.34, 18, 14), new T.MeshBasicMaterial({ color: '#ffece7' })); m.position.copy(v); piv.add(m); const ln = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(), v]), top(new T.LineBasicMaterial({ color: '#ffd84d', opacity: .35 }))); piv.add(ln); els[n] = { m, ln }; }
+  const tags = {}; const tag = (k, txt, cls) => { const e = document.createElement('span'); e.textContent = txt; e.className = cls || ''; box.append(e); tags[k] = e; };
+  for (const n in EP) tag(n, n, 'el'); tag('rv', 'Thất phải'); tag('lv', 'Thất trái'); tag('fr', 'Thành trước'); tag('bk', 'Thành sau dưới');
+  const anchor = { rv: W3(50, 50, 0), lv: W3(-6, -46, 0), fr: W3(9, 2, 38), bk: W3(9, 2, -39) };
+  // --- góc nhìn
+  const VIEW = { doc: [dir(3, 0, 10), dir(-10, 0, 0)], ngang: [dir(10, 0, 0), dir(0, 0, 10)], nguyen: [new T.Vector3(.12, .12, 1).normalize(), new T.Vector3(0, 1, 0)] };
+  let view = 'doc', cut = {}, pair = ['V1','V6'], lead = null, w = 0, h = 0;
+  const api = {
+    view(v) { view = v; if (!views[v]) build(v); for (const k in views) views[k].visible = k === v; twig.visible = v !== 'nguyen'; piv.quaternion.identity(); const [d, u] = VIEW[v]; cam.position.copy(d).multiplyScalar(v === 'nguyen' ? 36 : 29.5); cam.up.copy(u); cam.lookAt(0, v === 'nguyen' ? .6 : 0, 0); if (v === 'doc') cam.translateY(1.1); api.draw(); },
+    beat(b, c, pr) { B = b; cut = c; pair = pr; for (const k in views) paintMesh(views[k]); if (twig.geo) { const a = twig.geo.attributes.aT; tw.forEach((i, q) => a.array[q] = b.T[i]); a.needsUpdate = true; }
+      const up = { sa: 1, av: 1, r: !c.av, l: !c.av, la: !c.av && !c.l, lp: !c.av && !c.l }; for (const k in wires) { const q = wires[k].material.uniforms; q.live.value = up[k] ? 1 : 0; q.cut.value = c[k] ? WIRE[k].cut : -1; }
+      for (const m of knobs) { m.material.color.set(c[m.k] ? '#ff2e3f' : '#ffd84d'); m.scale.setScalar(c[m.k] ? 1.45 : 1); }
+      const p = loopG.attributes.position.array, z = b.vec; for (let i = 0; i < NL; i++) { p[i*3] = z.X[i]*3.6; p[i*3+1] = -z.Y[i]*3.6; p[i*3+2] = z.Z[i]*3.6; } loopG.attributes.position.needsUpdate = true; for (const n in els) els[n].m.visible = els[n].ln.visible = pair.includes(n); for (const n in els) els[n].ln.visible = pair.includes(n); },
+    time(t, val) { uT.value = t; lead = val; if (!B) return; const i = Math.max(0, Math.min(Heart.NT - 1, Math.round(t/Heart.DT))), v = new T.Vector3(B.vec.X[i], -B.vec.Y[i], B.vec.Z[i]).multiplyScalar(3.6), L = v.length(); arrow.visible = L > .35 && t > -4; if (arrow.visible) { arrow.quaternion.setFromUnitVectors(new T.Vector3(0,1,0), v.clone().normalize()); const s = Math.max(.01, L - .5); shaft.scale.y = s; shaft.position.y = s/2; tip.position.y = s + .1; } loopG.setDrawRange(0, Math.max(0, Math.min(NL, Math.round(t/2) + 1)));
+      for (const n of pair) { const x = val(n), c = els[n].m; c.material.color.set(x > .06 ? '#ffd84d' : x < -.06 ? '#9d8cff' : '#ffece7'); c.scale.setScalar(1 + Math.min(1, Math.abs(x))*.9); } api.draw(); },
+    draw() { const W = canvas.clientWidth, H = canvas.clientHeight; if (!W) return; if (W !== w || H !== h) { w = W; h = H; ren.setSize(W, H, false); cam.aspect = W/H; cam.updateProjectionMatrix(); } ren.render(sc, cam);
+      const put = (k, p, on) => { const e = tags[k]; e.hidden = !on; if (!on) return; const q = p.clone().project(cam); e.style.transform = `translate(${Math.max(16, Math.min(w - 24, (q.x + 1)/2*w))}px,${Math.max(8, Math.min(h - 10, (1 - q.y)/2*h))}px) translate(-50%,-50%)`; };
+      piv.updateMatrixWorld(true); for (const n in els) { const on = els[n].m.visible; put(n, els[n].m.getWorldPosition(new T.Vector3()).multiplyScalar(1.1), on); } for (const k in anchor) put(k, root.localToWorld(anchor[k].clone()), view === 'ngang' ? k === 'fr' || k === 'bk' : view === 'doc' && (k === 'rv' || k === 'lv')); },
+    purkinje, build, reset() { piv.quaternion.identity(); api.draw(); }
+  };
+  let drag = null; const rc = new T.Raycaster();
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, m: 0 }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.m += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; const U = cam.up.clone().normalize(), F = cam.position.clone().normalize(), R = U.clone().cross(F).normalize(), U2 = F.clone().cross(R).normalize(); piv.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(U2, dx*.011)).premultiply(new T.Quaternion().setFromAxisAngle(R, dy*.011)).normalize(); api.draw(); });
+  const end = e => { if (drag && drag.m < 8 && e.type === 'pointerup') { const r = canvas.getBoundingClientRect(), best = knobs.map(m => { const q = m.getWorldPosition(new T.Vector3()).project(cam); return [Math.hypot((q.x + 1)/2*r.width - (e.clientX - r.left), (1 - q.y)/2*r.height - (e.clientY - r.top)), m.k]; }).sort((a, b) => a[0] - b[0])[0]; if (best[0] < 30) onCut(best[1]); } drag = null; };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  return api;
+}
+
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), $$ = q => document.querySelectorAll(q), PR = 160;
+const cut = { av: 0, r: 1, l: 0, la: 0, lp: 0 };
+const TEXT = {
+N: { name: 'Dẫn truyền bình thường', q: 'Bình thường',
+  d: 'Cả ba phân nhánh cùng dẫn. Hai thất khử cực gần như đồng thời nên QRS hẹp, và thất trái dày hơn nên vector chung lệch sang trái.',
+  ph: [[0, 20, 'Vách khử cực từ trái sang phải', 'Vector nhỏ hướng sang phải và ra trước: V1 có r nhỏ, V6 có q nhỏ.'], [20, 55, 'Hai thất cùng khử cực', 'Hai bên kéo ngược nhau, thất trái thắng: S sâu ở V1, R cao ở V6.'], [55, 90, 'Đáy tim khử cực sau cùng', 'Vector nhỏ hướng lên trên và ra sau, QRS khép lại.']],
+  er: 'Đây là mốc để so sánh. Hãy nhớ r nhỏ ở V1 và q nhỏ ở V6 đều là dấu của vách khử cực từ trái sang phải. Mất cả hai là gợi ý block nhánh trái.',
+  key: 'QRS hẹp, V1 dạng rS, V6 R trội, I và aVF đều dương.' },
+R: { name: 'Block nhánh phải', q: 'Block nhánh phải',
+  d: 'Thất trái vẫn khử cực đúng giờ. Thất phải phải chờ sóng bò qua vách, nên nó khử cực một mình ở cuối QRS.',
+  ph: [[0, 20, 'Vách vẫn từ trái sang phải', 'Nhánh trái còn nguyên nên phần đầu QRS không đổi: r nhỏ ở V1.'], [20, 60, 'Thất trái khử cực bình thường', 'V1 vẫn đi xuống tạo S, V6 vẫn lên R.'], [60, 120, 'Thất phải khử cực muộn, một mình', 'Không còn thất trái triệt tiêu, vector quay sang phải và ra trước: R′ ở V1, S rộng ở I và V6.']],
+  er: 'Có thể gặp ở người khoẻ. Block nhánh phải mới xuất hiện kèm khó thở, tụt áp hoặc đau ngực thì nghĩ tới thuyên tắc phổi và nhồi máu vùng trước vách. ST chênh xuống và T âm ở V1 đến V3 là thứ phát, còn ST chênh lên ở đó thì không bình thường.',
+  key: 'V1 có rSR′ và T âm, I và V6 có S rộng ở cuối. Vùng khử cực sau cùng nằm bên phải, phía trước.' },
+L: { name: 'Block nhánh trái', q: 'Block nhánh trái',
+  d: 'Mọi thứ bắt đầu từ thất phải. Vách bị khử cực ngược chiều, rồi sóng bò dần sang thành bên thất trái.',
+  ph: [[0, 35, 'Vách khử cực ngược, từ phải sang trái', 'Phần đầu QRS bị đảo: mất q ở I và V6, r ở V1 rất nhỏ hoặc mất.'], [35, 80, 'Sóng bò qua vách vào thất trái', 'Vector tiếp tục hướng trái và ra sau, R ở V6 đi lên chậm, có thể có khấc.'], [80, 140, 'Thành bên thất trái khử cực muộn', 'Cả phần cuối cũng hướng trái: V1 âm sâu và rộng, V6 là R rộng.']],
+  er: 'Phần đầu QRS đã bị đảo nên sóng Q và ST khó đọc theo cách thường. ST-T ngược chiều QRS là bình thường ở đây. Nghi nhồi máu thì dùng tiêu chuẩn Sgarbossa cải tiến: ST chênh lên cùng chiều QRS từ 1 mm, ST chênh xuống từ 1 mm ở V1 đến V3, hoặc ST chênh lên ngược chiều từ 25% độ sâu S. Lâm sàng nặng thì không chờ điện tim.',
+  key: 'QRS rộng, V1 âm sâu, V6 và I là R rộng không có q. Vùng khử cực sau cùng nằm bên trái.' },
+A: { name: 'Block phân nhánh trái trước', q: 'Phân nhánh trái trước',
+  d: 'Thành trước trên của thất trái mất đường dây. Sóng vào từ phía sau dưới trước, rồi lan ngược lên.',
+  ph: [[0, 35, 'Thành sau dưới đi trước', 'Vector đầu hướng xuống dưới: r nhỏ ở II, III, aVF và q nhỏ ở aVL.'], [35, 70, 'Sóng quét ngược lên thành trước', 'Vector lớn quay lên trên, sang trái: S sâu ở II, III, aVF, R cao ở I và aVL.'], [70, 100, 'Đáy tim khử cực nốt', 'QRS chỉ rộng thêm chút ít vì mạng Purkinje còn nối với nhau.']],
+  er: 'Hay gặp, vì phân nhánh trước mảnh và thường chỉ có một nguồn máu từ nhánh liên thất trước. Trước khi gọi tên, loại trừ nhồi máu thành dưới: block phân nhánh có r ở II, III, aVF, còn nhồi máu cũ thì có Q.',
+  key: 'QRS không rộng, I dương còn aVF âm sâu dạng rS: trục lệch trái từ khoảng −45°.' },
+P: { name: 'Block phân nhánh trái sau', q: 'Phân nhánh trái sau',
+  d: 'Hình ảnh soi gương của block phân nhánh trước: thành trước trên đi trước, thành sau dưới đến muộn.',
+  ph: [[0, 35, 'Thành trước trên đi trước', 'Vector đầu hướng lên trên, sang trái: r nhỏ ở I và aVL, q nhỏ ở III và aVF.'], [35, 85, 'Sóng quét xuống thành sau dưới', 'Vector lớn quay xuống dưới, sang phải: R cao ở III và aVF, S sâu ở I và aVL.'], [85, 110, 'Phần đáy khử cực nốt', 'QRS vẫn gần như hẹp.']],
+  er: 'Hiếm khi đứng một mình, vì phân nhánh sau dày và thường có hai nguồn máu. Trục lệch phải thì phải loại trừ phì đại thất phải, thuyên tắc phổi, bệnh phổi mạn và nhồi máu thành bên trước.',
+  key: 'QRS không rộng, I âm dạng rS còn aVF dương: trục lệch phải từ khoảng +90° trở lên.' },
+RA: { name: 'Block nhánh phải và phân nhánh trái trước', q: 'Phải + trái trước',
+  d: 'Chỉ còn phân nhánh sau dẫn xuống thất. Hai dấu hiệu cộng lại mà không che nhau: trục đọc ở phần đầu, block nhánh phải đọc ở phần cuối.',
+  ph: [[0, 35, 'Thành sau dưới đi trước', 'Vector đầu hướng xuống: r nhỏ ở II, III, aVF.'], [35, 80, 'Sóng quét lên thành trước', 'Trục lệch trái: S sâu ở II, III, aVF.'], [80, 130, 'Thất phải đến muộn', 'Vector cuối hướng phải, ra trước: R′ ở V1, S ở I và V6.']],
+  er: 'Dạng block hai phân nhánh hay gặp nhất. Mới xuất hiện trong nhồi máu trước rộng là dấu hiệu tổn thương vách lớn. Kèm ngất thì phải nghĩ tới block nhĩ thất từng lúc, cần theo dõi nhịp và hội chẩn điện sinh lý.',
+  key: 'V1 có R′ ở cuối là nhánh phải. I dương còn aVF âm sâu là phân nhánh trái trước.' },
+RP: { name: 'Block nhánh phải và phân nhánh trái sau', q: 'Phải + trái sau',
+  d: 'Chỉ còn phân nhánh trước, sợi mảnh nhất, giữ cho thất được dẫn truyền.',
+  ph: [[0, 35, 'Thành trước trên đi trước', 'Vector đầu hướng lên, sang trái: r nhỏ ở I và aVL.'], [35, 90, 'Sóng quét xuống thành sau dưới', 'Trục lệch phải: R cao ở III và aVF, S sâu ở I.'], [90, 150, 'Thất phải đến muộn', 'Vector cuối càng lệch phải: R′ ở V1, S rộng ở I và V6.']],
+  er: 'Hiếm và đáng ngại hơn, vì phải tổn thương rộng mới đứt được phân nhánh sau. Trước khi kết luận, vẫn phải loại trừ thuyên tắc phổi và quá tải thất phải.',
+  key: 'V1 dương ở cuối là nhánh phải. I âm sâu còn III, aVF dương là phân nhánh trái sau.' },
+RL: { name: 'Đứt cả hai nhánh: block nhĩ thất hoàn toàn', q: 'Đứt cả hai nhánh',
+  d: 'Không còn đường nào xuống thất. Nhịp thoát phát ra từ chính cơ thất, ở đây đặt gần mỏm thất trái, nên QRS rộng và nhịp rất chậm.',
+  ph: [[0, 40, 'Một ổ trong cơ thất tự phát', 'Sóng khởi đầu tại một điểm, chưa vào được mạng Purkinje nên lan chậm.'], [40, 105, 'Sóng lan khắp thất trái', 'Hướng lan phụ thuộc vị trí ổ phát, nên hình dạng QRS không giống block nhánh kinh điển.'], [105, 175, 'Thất phải khử cực sau cùng', 'QRS rộng và dị dạng, P đi một đường riêng.']],
+  er: 'Nhịp thoát thất chậm và dễ ngừng. Atropin thường không giúp được vì chỗ tắc nằm dưới nút nhĩ thất: chuẩn bị tạo nhịp qua da hoặc truyền dopamin hay adrenalin, và gọi tạo nhịp qua tĩnh mạch. Block nhánh phải xen kẽ block nhánh trái là cảnh báo sớm của tình huống này.',
+  key: 'Không có P đứng trước, QRS rất rộng, V1 dương nhưng I, II và aVF đều âm. Trục vô định như vậy là nhịp phát ra từ gần mỏm tim.' }
+};
+const AVT = { d: 'Xung nhĩ dừng ở nút nhĩ thất. Bộ nối bên dưới tự phát khoảng 45 lần/phút, nhưng vẫn đi qua các nhánh còn lại, nên hình QRS giữ nguyên kiểu cũ.',
+  er: 'QRS hẹp cho biết nhịp thoát nằm trên chỗ chia nhánh, thường ổn định hơn và có thể đáp ứng atropin. Nếu bạn cắt thêm cả hai nhánh, nhịp thoát sẽ tụt xuống cơ thất: QRS rộng và chậm hơn.' };
+
+const DEEP = {
+N: [['Vì sao cần dây dẫn', 'Sóng tự bò qua cơ thì chậm. Mạng Purkinje dẫn nhanh gấp vài lần và rải khắp mặt trong hai thất, nên hàng triệu tế bào bật gần như cùng lúc và cả thất bóp thành một khối.'],
+  ['Vì sao vách bật trước, từ trái sang phải', 'Nhánh trái cho sợi vào vách sớm, còn nhánh phải chạy dọc xuống tới gần mỏm mới tỏa ra. Đo trên tim người cũng cho thấy phía trái của vách bật sớm nhất.'],
+  ['Vì sao QRS nhỏ hơn bạn tưởng', 'Hai thất kéo về hai phía cùng lúc nên phần lớn điện thế triệt tiêu nhau. QRS bạn thấy chỉ là phần chênh lệch còn lại, mà thất trái dày hơn nên thắng.']],
+R: [['Dây phải đứt, thất phải vẫn sống', 'Cơ thất phải không hỏng. Nó chỉ không nhận được tín hiệu nhanh, nên phải chờ hàng xóm bên trái truyền sang.'],
+  ['Sóng phải bò qua vách', 'Vách dày cỡ một centimet, bò từng tế bào qua liên kết khe mất vài chục mili giây. Qua được vách rồi, nó gặp lại mạng Purkinje bên phải và chạy nhanh hơn.'],
+  ['Thất trái làm xong trước', 'Lúc thất phải khử cực mạnh nhất, thất trái gần như đã xong. Không còn ai kéo ngược, nên một thành mỏng 5 mm cũng đủ tạo R′ cao.'],
+  ['Phần đầu QRS không đổi', 'Vách và thất trái vẫn đi đường cũ. Vì vậy sóng Q bệnh lý và trục vẫn đọc được bình thường.']],
+L: [['Mất cả lối vào thất trái', 'Thất trái nhận tín hiệu qua hai phân nhánh và sợi vách, tất cả đều từ nhánh trái. Đứt thân nhánh là mất hết cùng lúc.'],
+  ['Vách bật ngược chiều', 'Tín hiệu giờ chỉ đến từ bên phải, nên vách khử cực từ phải sang trái. Mất q ở V6, r ở V1 nhỏ hoặc mất ngay từ phần đầu QRS.'],
+  ['Khấc giữa QRS đến từ đâu', 'Sóng ra khỏi vách ở phía trong, rồi vòng theo mặt trong thất trái ra thành bên. Khấc hay chỗ gãy nằm ở đoạn chuyển đó, nên là dấu hiệu của block thật.'],
+  ['Tim bóp lệch nhịp', 'Vách bóp trước khi thành bên kịp bật. Thành bên bóp thì vách đã giãn. Đó là lý do tạo nhịp tái đồng bộ giúp được một số bệnh nhân suy tim.']],
+A: [['Chỉ mất một nửa lối vào', 'Phân nhánh sau và sợi vách còn nguyên. Thành sau dưới bật đúng giờ, thành trước trên phải chờ.'],
+  ['QRS gần như không rộng', 'Hai phân nhánh nối với nhau qua mạng Purkinje trên mặt trong thất trái. Sóng đi đường vòng nhưng vẫn là đường nhanh, nên chỉ trễ thêm vài chục mili giây.'],
+  ['Trục quay mạnh dù QRS hẹp', 'Bình thường hai thành bật cùng lúc và triệt tiêu nhau theo chiều trên dưới. Giờ chúng nối tiếp nhau: xuống trước, lên sau. Phần sau lớn hơn nên trục lệch lên.']],
+P: [['Mất lối vào phía sau dưới', 'Thành trước trên bật trước. Trong mô hình này, sợi vách cũng đi theo phân nhánh sau, nên vách bật muộn hơn một chút.'],
+  ['Hình soi gương', 'Vector đi lên trước rồi xuống sau. Phần sau lớn hơn nên trục lệch xuống dưới, sang phải.'],
+  ['Vì sao hiếm', 'Phân nhánh sau ngắn, dày, thường có hai nguồn máu. Đứt riêng nó mà các dây khác còn nguyên là chuyện ít gặp.']],
+RA: [['Hai lỗi nằm ở hai thời điểm khác nhau', 'Phân nhánh trước chi phối phần giữa QRS, nhánh phải chi phối phần cuối. Chúng không che nhau, nên đọc được cả hai.'],
+  ['Cả thất sống nhờ một sợi', 'Chỉ còn phân nhánh sau. Sợi này mà đứt nữa thì không còn tín hiệu nào xuống thất.']],
+RP: [['Đọc lần lượt từng đoạn', 'Phần đầu đi lên, phần giữa quay xuống và sang phải, phần cuối thất phải kéo tiếp về bên phải.'],
+  ['QRS rộng hơn các dạng khác', 'Trong mô hình, vách bật muộn vì sợi vách đi cùng phân nhánh sau. Sóng tới thất phải do đó cũng muộn hơn block nhánh phải đơn thuần.']],
+RL: [['Không còn đường xuống', 'Xung tới bó His rồi tắc ở cả hai nhánh. Nút nhĩ thất vẫn khoẻ, chỗ hỏng nằm thấp hơn.'],
+  ['Vì sao nhịp thoát chậm và dễ ngừng', 'Càng xuống thấp, tế bào tự phát nhịp càng chậm và kém ổn định. Ở tầng này chỉ còn khoảng 20 đến 40 lần mỗi phút.'],
+  ['Vì sao QRS rất rộng', 'Sóng bắt đầu ở một điểm trong cơ, phải bò một đoạn rồi mới gặp mạng Purkinje, và đi ngược chiều thường ngày.']]
+};
+
+const cache = {}, CFG = { N: {}, R: { r: 1 }, L: { l: 1 }, A: { la: 1 }, P: { lp: 1 }, RA: { r: 1, la: 1 }, RP: { r: 1, lp: 1 }, RL: { r: 1, l: 1 } };
+const keyOf = c => (c.r ? 'R' : '') + (c.l || (c.la && c.lp) ? 'L' : c.la ? 'A' : c.lp ? 'P' : '') || 'N';
+const beat = k => { if (!cache[k]) { const b = Heart.run(CFG[k]); b.m = Heart.measure(b, CFG[k].r); cache[k] = b; } return cache[k]; };
+const PW = { I: [.03, .07], II: [.09, .08], V1: [.06, -.05], V2: [.07, -.01], V3: [.06, .02], V4: [.05, .04], V5: [.04, .05], V6: [.03, .05] };
+PW.III = PW.II.map((v, i) => v - PW.I[i]); PW.aVR = PW.I.map((v, i) => -(v + PW.II[i])/2); PW.aVL = PW.I.map((v, i) => v - PW.II[i]/2); PW.aVF = PW.II.map((v, i) => v - PW.I[i]/2);
+const pw = (n, t) => PW[n][0]*Math.exp(-(((t + 132)/19)**2)) + PW[n][1]*Math.exp(-(((t + 100)/21)**2));
+const val = (L, n, t) => { const x = t/Heart.DT, i = Math.floor(x); if (i < 0 || i >= Heart.NT - 1) return 0; const y = L[n]; return y[i] + (y[i+1] - y[i])*(x - i); };
+const col = n => { const s = document.createElement('i'); s.style.color = `var(${n})`; document.body.append(s); const c = getComputedStyle(s).color; s.remove(); return c; };
+let C = {}; const colors = () => ['--paper','--g1','--g2','--tr','--gh','--red','--pr','--pl','--ps'].forEach(n => C[n.slice(2)] = col(n));
+const fit = (cv, h) => { const w = cv.clientWidth; if (h) cv.style.height = h + 'px'; const H = h || cv.clientHeight, d = Math.min(3, devicePixelRatio || 1); if (cv.width !== Math.round(w*d) || cv.height !== Math.round(H*d)) { cv.width = Math.round(w*d); cv.height = Math.round(H*d); } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.lineJoin = g.lineCap = 'round'; g.setLineDash([]); return [g, w, H]; };
+function grid(g, w, h, mm) { g.fillStyle = C.paper; g.fillRect(0, 0, w, h); for (const [st, c, lw] of [[1, C.g1, .6], [5, C.g2, .8]]) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); for (let x = 0; x <= w; x += mm*st) { g.moveTo(x, 0); g.lineTo(x, h); } for (let y = 0; y <= h; y += mm*st) { g.moveTo(0, y); g.lineTo(w, y); } g.stroke(); } }
+function trace(g, f, t0, t1, x0, y0, mm, c, lw, ky = 1) { g.setLineDash(c === C.gh ? [3, 4] : []); g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); for (let t = t0; t <= t1; t += 2) g.lineTo(x0 + (t - t0)/40*mm, y0 - f(t)*10*mm*ky); g.stroke(); g.setLineDash([]); }
+const tag = (g, s, x, y, c = C.tr, z = 13) => { g.font = `600 ${z}px "Be Vietnam Pro",sans-serif`; g.fillStyle = c; g.textAlign = 'left'; g.fillText(s, x, y); };
+// ---------- trạng thái ----------
+let K = keyOf(cut), B = beat(K), N0 = beat('N'), t = 60, run = !matchMedia('(prefers-reduced-motion:reduce)').matches, fr = false, vw = 'doc', rate = 75, part = 'all';
+const pair = () => fr ? ['I', 'aVF'] : ['V1', 'V6'];
+const lead = (n, b = B, p = !cut.av && K !== 'RL') => x => (p ? pw(n, x) : 0) + val(b.L, n, x);
+let S3 = null; try { S3 = Scene3($('h3'), $('box'), k => toggle(k)); S3.purkinje(N0); } catch (e) { $('h3').hidden = $('back').hidden = true; $('box').style.height = '70px'; $('hint').textContent = 'Trình duyệt này không mở được đồ hoạ 3D. Các phần còn lại vẫn dùng được.'; }
+const range = (n, bs) => { let a = 0, b = 0; for (const z of bs) for (const y of z.L[n]) { a = Math.min(a, y); b = Math.max(b, y); } return [a, b]; };
+function drawLive() {
+  ['v1', 'v6'].forEach((id, i) => { const n = pair()[i], [g, w, h] = fit($(id)), [lo, hi] = range(n, [B, N0]), mm = Math.min(w/16.2, h/17, (h - 24)/(hi - lo)/10), y0 = Math.max(h*.5, 22 + hi*10*mm), yy = Math.min(y0, h - 6 + lo*10*mm), t0 = -190, t1 = Math.min(470, t0 + w/mm*40); grid(g, w, h, mm);
+    if ($('gh').checked && K !== 'N') trace(g, lead(n, N0, true), t0, t1, 0, yy, mm, C.gh, 1.3); g.globalAlpha = .38; trace(g, lead(n), t0, t1, 0, yy, mm, C.tr, 2); g.globalAlpha = 1; const e = Math.min(t, t1); if (e > t0) trace(g, lead(n), t0, e, 0, yy, mm, C.tr, 2.4);
+    if (t <= t1) { g.fillStyle = C.red; g.beginPath(); g.arc((t - t0)/40*mm, yy - lead(n)(t)*10*mm, 4.5, 0, 7); g.fill(); } tag(g, n, 7, 18); });
+}
+// ---------- vùng nào lúc nào ----------
+const V = Heart.V, ZONE = [['Vách', a => V.sep[a], '--ps'], ['Thất trái, thành trước', a => !V.rv[a] && !V.sep[a] && V.cw[a] > 14, '--pl'], ['Thất trái, thành sau dưới', a => !V.rv[a] && !V.sep[a] && V.cw[a] < -14, '--pl'], ['Thất trái, thành bên', a => !V.rv[a] && !V.sep[a] && Math.abs(V.cw[a]) <= 14 && V.cs[a] < -10, '--pl'], ['Thất phải', a => V.rv[a], '--pr']].map(z => { const id = []; for (let a = 0; a < V.N; a++) if (z[1](a)) id.push(a); return { n: z[0], id, c: z[2] }; });
+const span = (b, z) => { const q = z.id.map(a => b.T[a]).filter(x => x < 1e8).sort((x, y) => x - y); return [q[Math.floor(q.length*.04)], q[Math.floor(q.length*.96)]]; };
+const r5 = x => Math.round(x/5)*5;
+function lanes() { const M = 185; $('lanes').innerHTML = ZONE.map(z => { const [a, b] = span(B, z), [c, d] = span(N0, z); return `<div><span>${z.n}</span><b>${r5(a)} đến ${r5(b)} ms</b><i style="--a:${a/M*100}%;--b:${(b - a)/M*100}%;--na:${c/M*100}%;--nb:${(d - c)/M*100}%;--c:var(${z.c})"></i></div>`; }).join(''); }
+const PC = ['ps', 'pl', 'pr'], PN = ['vách', 'thất trái', 'thất phải'];
+function drawParts() {
+  $$('#pt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === part)); const p = pair(); $('pth').textContent = `Ai vẽ nên ${p[0]} và ${p[1]}`;
+  ['p1', 'p2'].forEach((id, i) => { const n = p[i], [g, w, h] = fit($(id)), t0 = -24, t1 = 216, pr = B.parts, all = [B.L[n], ...pr.map(q => q[n])]; let lo = 0, hi = 0; for (const y of all) for (let k = 0; k < 108; k++) { lo = Math.min(lo, y[k]); hi = Math.max(hi, y[k]); } const mm = w/6, k = Math.min(1, (h - 40)/((hi - lo)*10*mm)), y0 = 26 + hi*10*mm*k; grid(g, w, h, mm);
+    const sel = part === 'all' ? [0, 1, 2] : [+part]; for (const q of sel) { const f = x => val(pr[q], n, x); g.globalAlpha = .28; g.fillStyle = C[PC[q]]; g.beginPath(); g.moveTo(0, y0); for (let x = t0; x <= t1; x += 2) g.lineTo((x - t0)/40*mm, y0 - f(x)*10*mm*k); g.lineTo(w, y0); g.fill(); g.globalAlpha = 1; trace(g, f, t0, t1, 0, y0, mm, C[PC[q]], 2.2, k); }
+    g.globalAlpha = part === 'all' ? 1 : .35; trace(g, x => val(B.L, n, x), t0, t1, 0, y0, mm, C.tr, part === 'all' ? 3 : 1.6, k); g.globalAlpha = 1; tag(g, n, 7, 18); });
+  const late = [1, 2].map(q => { const z = q === 1 ? [1,2,3] : [4]; return Math.max(...z.map(j => span(B, ZONE[j])[1])); }), d = K === 'RL' ? '' : late[0] > late[1] + 12 ? 'Thất trái xong sau cùng.' : late[1] > late[0] + 12 ? 'Thất phải xong sau cùng.' : 'Hai thất xong gần cùng lúc.';
+  const X = { N: 'Hai thất vẽ ngược chiều nhau trong cùng một lúc. Thất trái lớn hơn nên nét chung đi theo nó, phần thất phải bị che mất.', R: 'Nét S ở V1 là của thất trái, vẽ xong trước. R′ gần như hoàn toàn là của thất phải, đến sau khi thất trái đã im.', L: 'Thất trái vẽ gần hết phần giữa và cuối QRS. Phần đầu là vách bật ngược chiều, nên mất r ở V1 và q ở V6.', A: 'Thất trái tự chia làm hai nửa nối tiếp nhau: thành sau dưới vẽ nét đầu, thành trước vẽ nét sau ngược chiều.', P: 'Thất trái chia hai nửa theo thứ tự ngược lại: thành trước vẽ nét đầu, thành sau dưới vẽ nét sau.', RA: 'Nét giữa QRS là của thất trái, nét cuối ở V1 là của thất phải.', RP: 'Nét giữa QRS là của thất trái, nét cuối ở V1 là của thất phải.', RL: 'Nhịp thoát bắt đầu gần mỏm thất trái, nên thất trái vẽ trước và thất phải vẽ sau cùng.' };
+  $('ptx').textContent = part === 'all' ? `${d} ${X[K]}`.trim() : `Chỉ phần do ${PN[+part]} tạo ra. Nét mờ là cả tim. Ba phần cộng lại đúng bằng nét chung.`;
+}
+// ---------- 12 chuyển đạo ----------
+function draw12() {
+  const cv = $('ecg12'), w0 = cv.clientWidth, wide = w0 > 620, t0 = -190, dur = 640, mm = w0/4/(dur/40), rh = mm*(wide ? 25 : 30), [g, w, h] = fit(cv, Math.round(rh*3)); grid(g, w, h, mm);
+  [['I','aVR','V1','V4'], ['II','aVL','V2','V5'], ['III','aVF','V3','V6']].forEach((r, j) => r.forEach((n, i) => { const x = i*w/4, y = (j + .54)*rh; g.save(); g.beginPath(); g.rect(x, j*rh, w/4, rh); g.clip(); if ($('gh').checked && K !== 'N') trace(g, lead(n, N0, true), t0, t0 + dur, x, y, mm, C.gh, 1.1); trace(g, lead(n), t0, t0 + dur, x, y, mm, C.tr, wide ? 1.9 : 1.5); g.restore(); tag(g, n, x + 5, j*rh + 16); }));
+  const [a, W, H] = fit($('d2')), M = Math.max(2.6, H/30), rr = 60000/rate, vr = K === 'RL' ? 60000/32 : cut.av ? 60000/45 : rr, o = cut.av || K === 'RL' ? 330 : 260; grid(a, W, H, M);
+  trace(a, x => { let y = 0; for (let k = -1; k*rr < x + 700; k++) y += pw('II', x - k*rr - 260); for (let k = -1; k*vr < x + 100; k++) y += val(B.L, 'II', x - k*vr - o); return y; }, 0, W/M*40, 0, H*.62, M, C.tr, 1.6); tag(a, 'DII', 7, 17);
+}
+// ---------- từ chậm đến đứt ----------
+let slk = 'dr'; const sc = {};
+function slow() {
+  const d = +$('sl').value, b = sc[slk + d] ||= (() => { const x = Heart.run({ [slk]: d }); x.m = Heart.measure(x, slk === 'dr'); return x; })(), full = beat(slk === 'dr' ? 'R' : 'L'), q = b.m.qrs, done = q > full.m.qrs - 3;
+  $$('#sls button').forEach(e => e.setAttribute('aria-pressed', e.dataset.s === slk)); $('slo').textContent = d + ' ms'; $('slq').textContent = r5(q) + ' ms';
+  ['V1', 'V6'].forEach((n, i) => { const [g, w, h] = fit($(i ? 's2' : 's1')), [lo, hi] = range(n, [full, N0]), mm = Math.min(w/14, (h - 34)/(hi - lo)/10), y0 = 28 + hi*10*mm; grid(g, w, h, mm); trace(g, lead(n, N0, true), -90, 460, 0, y0, mm, C.gh, 1.2); trace(g, lead(n, b, true), -90, 460, 0, y0, mm, C.tr, 2.5); tag(g, n, 7, 18); });
+  const R = slk === 'dr', s = d === 0 ? ['Dẫn bình thường', 'Hai bên vào thất đúng giờ.'] : done ? ['Coi như đứt hẳn', `Trễ tới mức này thì sóng bò qua vách đã tới ${R ? 'thất phải' : 'thất trái'} trước cả tín hiệu trong dây. Dây có dẫn tiếp cũng vô ích, nên kéo thêm nữa QRS không đổi. Vì vậy hình block hoàn toàn trên giấy không chứng minh dây đã đứt thật, nó có thể chỉ quá chậm.`] : q < 110 ? ['Chậm nhẹ', R ? 'QRS vẫn trong giới hạn bình thường. Phần cuối ở V1 bắt đầu được kéo lên vì thất phải xong muộn hơn.' : 'QRS vẫn trong giới hạn bình thường, nhưng vách đã bị phía phải giành vào trước một phần: q ở V6 và r ở V1 nhỏ dần. Đó là dấu sớm nhất.'] : ['Block không hoàn toàn', R ? 'QRS từ 110 đến dưới 120 ms, V1 đã có r′. Thất phải được bật một phần qua dây, một phần qua vách.' : 'QRS từ 110 đến dưới 120 ms, mất q ở V6. Thất trái được bật một phần qua dây, một phần qua vách.'];
+  $('slt').innerHTML = `<b>${s[0]}</b>${s[1]}`;
+}
+// ---------- lời ----------
+const sg = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x);
+function texts() {
+  const I = TEXT[K], av = cut.av && K !== 'RL';
+  $('nm').textContent = av ? (K === 'N' ? 'Block nhĩ thất độ III, bộ nối thoát' : 'Block nhĩ thất độ III kèm ' + I.name.charAt(0).toLowerCase() + I.name.slice(1)) : I.name; $('ds').textContent = av ? AVT.d : I.d; $('er').textContent = av ? AVT.er : I.er;
+  const vr = K === 'RL' ? 32 : cut.av ? 45 : rate, no = cut.av || K === 'RL';
+  $('nums').innerHTML = [[r5(B.m.qrs) + ' ms', 'QRS'], [sg(r5(B.m.axis)) + '°', 'Trục QRS'], [no ? 'Rời nhau' : PR + ' ms', no ? 'P và QRS' : 'PR'], [vr, 'Thất/phút']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('why').innerHTML = I.ph.map(p => `<li><button data-t="${(p[0] + p[1])/2}"><i style="--l:${p[0]/1.8}%;--w:${(p[1] - p[0])/1.8}%"></i><small>${p[0]} đến ${p[1]} ms</small><strong>${p[2]}</strong><span>${p[3]}</span></button></li>`).join('');
+  $('chain').innerHTML = DEEP[K].map(x => `<li><strong>${x[0]}</strong><span>${x[1]}</span></li>`).join('');
+}
+function say() {
+  const p = TEXT[K].ph.find(q => t >= q[0] && t < q[1]), av = cut.av;
+  const s = t < -70 ? ['P', 'Nút xoang phát, hai nhĩ khử cực.'] : t < 0 ? (av ? ['Đứt ở nút nhĩ thất', 'Xung nhĩ dừng tại đây. Bộ nối phía dưới tự phát nhịp chậm, không liên quan tới P.'] : ['PR', K === 'RL' ? 'Xung tới His rồi tắc ở cả hai nhánh. Một ổ trong cơ thất phải tự phát.' : 'Xung chậm lại ở nút nhĩ thất, rồi chạy vào các nhánh.']) : p ? [p[2], p[3]] : t < 230 ? ['ST', 'Cả hai thất đã khử cực, không còn chênh lệch lớn nên đường điện nằm ngang.'] : ['T', /^[NAP]$/.test(K) ? 'Tái cực. Ngoại mạc xong trước nội mạc nên T cùng chiều QRS.' : 'Tái cực. Vùng khử cực muộn cũng tái cực muộn, nên T quay ngược chiều phần cuối QRS, rõ nhất ở V1. Đó là biến đổi thứ phát, không phải thiếu máu.'];
+  $('say').innerHTML = `<b>${s[0]}.</b> ${s[1]}`;
+}
+// ---------- chạy ----------
+const SEG = [[-200, -40, .2], [-40, 0, .08], [0, 180, .52], [180, 560, .2]];
+const toP = x => { let a = 0; for (const [p, q, w] of SEG) { if (x < q) return a + w*(x - p)/(q - p); a += w; } return 1; }, toT = y => { for (const [p, q, w] of SEG) { if (y < w) return p + (q - p)*y/w; y -= w; } return 560; };
+const frame = () => { S3?.time(t, n => val(B.L, n, t)); drawLive(); say(); };
+const icon = () => $('go').innerHTML = run ? '<svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>' : '<svg viewBox="0 0 20 20"><path d="M5 1l13 9-13 9z"/></svg>';
+let last = 0, see = true; function tick(now) { requestAnimationFrame(tick); const dt = Math.min(60, now - last); if (dt < 24) return; last = now; if (!run || !see) return; t = toT((toP(t) + dt/11000) % 1); $('tm').value = toP(t)*1000; frame(); }
+new IntersectionObserver(e => see = e[0].isIntersecting).observe($('box'));
+const setView = v => { vw = v; $$('#vw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); S3?.view(v); };
+function apply() {
+  K = keyOf(cut); B = beat(K); S3?.beat(B, cut, pair()); $$('#cuts button').forEach(b => b.setAttribute('aria-pressed', !!cut[b.dataset.k])); $('fix').disabled = !Object.values(cut).some(Boolean); $('pl').textContent = fr ? 'I, aVF' : 'V1, V6';
+  texts(); frame(); lanes(); drawParts(); draw12();
+}
+function toggle(k) { cut[k] = cut[k] ? 0 : 1; if (k === 'la' || k === 'lp') { fr = !!(cut.la || cut.lp); if (cut[k] && vw !== 'nguyen') setView('ngang'); } if ((k === 'r' || k === 'l') && cut[k]) { fr = false; if (vw === 'ngang') setView('doc'); } t = run ? -45 : t; $('tm').value = toP(t)*1000; apply(); }
+$('cuts').innerHTML = [['av', 'Nút nhĩ thất'], ['r', 'Nhánh phải'], ['l', 'Nhánh trái'], ['la', 'Trái trước'], ['lp', 'Trái sau']].map(([k, n]) => `<button data-k="${k}" aria-pressed="false"><svg viewBox="0 0 34 12" aria-hidden="true"><path class="a" d="M2 6H32"/><path class="b" d="M2 6H11M23 6H32M14 2l6 8M20 2l-6 8"/></svg>${n}</button>`).join('');
+$('cuts').onclick = e => { const b = e.target.closest('button'); if (b) toggle(b.dataset.k); };
+$('vw').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); }; $('back').onclick = () => S3?.reset();
+$('fix').onclick = () => { for (const k in cut) cut[k] = 0; fr = false; apply(); }; $('pl').onclick = () => { fr = !fr; apply(); };
+$('go').onclick = () => { run = !run; icon(); }; $('tm').oninput = e => { run = false; icon(); t = toT(e.target.value/1000); frame(); };
+$('why').onclick = e => { const b = e.target.closest('button'); if (!b) return; run = false; icon(); t = +b.dataset.t; $('tm').value = toP(t)*1000; frame(); scrollTo({ top: 0, behavior: 'smooth' }); };
+$('pt').onclick = e => { const b = e.target.closest('button'); if (b) { part = b.dataset.p; drawParts(); } };
+$('sls').onclick = e => { const b = e.target.closest('button'); if (b) { slk = b.dataset.s; slow(); } }; $('sl').oninput = slow;
+$('gh').onchange = () => { draw12(); frame(); }; $('hr').oninput = e => { rate = +e.target.value; $('hro').textContent = rate + '/phút'; texts(); draw12(); };
+// ---------- đố ----------
+const Q = ['N', 'R', 'L', 'A', 'P', 'RA', 'RP', 'RL']; let qk = 'L', done = false, ok = 0, all = 0;
+function drawQ() { const cv = $('qc'), w0 = cv.clientWidth, n = w0 > 620 ? 6 : 3, r = 6/n, ls = ['V1', 'V6', 'I', 'II', 'aVF', 'aVL'], mm = w0/n/16, rh = mm*(n === 6 ? 32 : 29), [g, w, h] = fit(cv, Math.round(rh*r)); grid(g, w, h, mm); const b = beat(qk); ls.forEach((l, i) => { const x = i % n*w/n, y = Math.floor(i/n)*rh; g.save(); g.beginPath(); g.rect(x, y, w/n, rh); g.clip(); trace(g, lead(l, b, qk !== 'RL'), -190, 450, x, y + rh*.54, mm, C.tr, 1.8); g.restore(); tag(g, l, x + 5, y + 16); }); }
+function ask(first) { if (!first) { let k; do k = Q[Math.random()*Q.length | 0]; while (k === qk); qk = k; } done = false; $('see').hidden = true; $('qa').textContent = 'Nhìn V1 và V6 trước: phần cuối QRS chỉ về đâu? Rồi nhìn I và aVF để lấy trục.'; $('ops').innerHTML = Q.map(k => `<button data-k="${k}">${TEXT[k].q}</button>`).join(''); $('sc').textContent = all ? `Đúng ${ok}/${all}` : ''; drawQ(); }
+$('ops').onclick = e => { const b = e.target.closest('button'); if (!b || done) return; done = true; all++; const g = b.dataset.k === qk, q = TEXT[qk].q; if (g) ok++; else b.className = 'no'; $('ops').querySelector(`[data-k=${qk}]`).className = 'ok'; $('sc').textContent = `Đúng ${ok}/${all}`; $('qa').textContent = (g ? 'Đúng. ' : `Chưa đúng, đây là ${q.charAt(0).toLowerCase() + q.slice(1)}. `) + TEXT[qk].key; $('see').hidden = false; };
+$('nx').onclick = () => ask(); $('see').onclick = () => { Object.assign(cut, { av: 0, r: 0, l: 0, la: 0, lp: 0 }, CFG[qk]); fr = /[AP]/.test(qk); setView(fr ? 'ngang' : 'doc'); t = -45; apply(); scrollTo({ top: 0, behavior: 'smooth' }); };
+// ---------- khởi động ----------
+const redraw = () => { colors(); frame(); drawParts(); draw12(); slow(); drawQ(); };
+colors(); icon(); ask(true); S3?.beat(B, cut, pair()); setView('doc'); apply(); slow(); $('tm').value = toP(t)*1000;
+let lw = innerWidth; addEventListener('resize', () => { if (innerWidth !== lw) { lw = innerWidth; redraw(); } });
+new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', redraw);
+document.fonts?.ready.then(redraw); requestAnimationFrame(tick); if (S3) $('hint').textContent = 'Vuốt ngang để xoay';
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ cut: { ...cut }, fr, vw, rate, ok, all })); hot?.ready?.(d => { if (!d?.cut) return; Object.assign(cut, d.cut); fr = !!d.fr; rate = d.rate || 75; ok = d.ok || 0; all = d.all || 0; $('hr').value = rate; $('hro').textContent = rate + '/phút'; ask(true); setView(d.vw || 'doc'); apply(); });
+}
+</script>
+</body>
+</html>
