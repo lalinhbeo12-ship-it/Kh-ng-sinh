@@ -1,0 +1,45 @@
+const DO_DAI = {"ca": 80.0, "mua": 16.0, "dem": 50.5263, "truc": 40.0, "sang": 54.8571, "cuoi": 30.9677, "hoang": 20.2105, "me": 49.6552, "doi": 57.6, "tron": 77.1429};
+/* am.js — nhạc lặp vòng và tiếng động tự tổng hợp. Nhạc cụ: FluidR3 GM (Frank Wen, giấy phép MIT). */
+(function (G) {
+  'use strict';
+  const LEN = DO_DAI, M = { on: true, ctx: null, cur: null, id: null, buf: {}, rain: null, want: null };
+  try { M.on = localStorage.getItem('dem-am') !== '0'; } catch (_) { }
+  M.wake = function () { if (!M.ctx) { const A = G.AudioContext || G.webkitAudioContext; if (!A) return; M.ctx = new A(); M.out = M.ctx.createGain(); M.out.gain.value = M.on ? 1 : 0; M.out.connect(M.ctx.destination); M.mus = M.ctx.createGain(); M.mus.gain.value = .75; M.mus.connect(M.out); if (M.want) { const w = M.want; M.want = null; M.id = null; M.play(w); } if (M.wantRain) M.wet(true); if (muon) M.phong(muon); } if (M.ctx.state === 'suspended' && !document.hidden) M.ctx.resume(); };
+  M.toggle = function () { M.on = !M.on; try { localStorage.setItem('dem-am', M.on ? '1' : '0'); } catch (_) { } M.wake(); if (M.out) M.out.gain.setTargetAtTime(M.on ? 1 : 0, M.ctx.currentTime, .05); return M.on; };
+  /* một bài đã giải nén nặng 7–20 MB trong bộ nhớ: chỉ giữ ba bài vừa dùng */
+  const dung = [], load = id => { const i = dung.indexOf(id); if (i >= 0) dung.splice(i, 1); dung.push(id); while (dung.length > 3) { const k = dung.findIndex(q => q !== M.id && q !== 'mua'); if (k < 0) break; delete M.buf[dung.splice(k, 1)[0]]; } return nap(id); };
+  const nap = id => M.buf[id] || (M.buf[id] = fetch(id + '.mp3').then(r => r.arrayBuffer()).then(a => M.ctx.decodeAudioData(a)).catch(e => { delete M.buf[id]; throw e; }));
+  const fade = (g, v, t) => { const c = M.ctx.currentTime; g.gain.cancelScheduledValues(c); g.gain.setValueAtTime(g.gain.value, c); g.gain.linearRampToValueAtTime(v, c + t); };
+  let turn = 0;
+  M.play = async function (id, t) { if (!M.ctx) { M.want = id; return; } if (M.id === id) return; M.id = id; const me = ++turn, old = M.cur; M.cur = null; if (old) { fade(old.g, 0, t || 1.2); old.s.stop(M.ctx.currentTime + (t || 1.2) + .1); } if (!id) return; try { const b = await load(id); if (me !== turn) return; const s = M.ctx.createBufferSource(), g = M.ctx.createGain(); s.buffer = b; s.loop = true; s.loopStart = .5; s.loopEnd = .5 + LEN[id]; g.gain.value = 0; s.connect(g).connect(M.mus); s.start(); fade(g, 1, t || .8); M.cur = { s, g }; } catch (_) { } };
+  M.stop = t => M.play(null, t || 1.2);
+  M.duck = v => { if (M.mus) M.mus.gain.setTargetAtTime(v ? .22 : .75, M.ctx.currentTime, .25); };
+  M.wet = async function (y) { M.wantRain = y; if (!M.ctx) return; if (!y) { if (M.rain) { fade(M.rain.g, 0, 1); try { M.rain.s.stop(M.ctx.currentTime + 1.1); } catch (_) { } M.rain = null; } return; } if (M.rain) return; const g = M.ctx.createGain(), hold = M.rain = { g, s: { stop() { } } }; try { const b = await load('mua'); if (M.rain !== hold) return; const s = M.ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = .5; s.loopEnd = 16.5; g.gain.value = 0; s.connect(g).connect(M.out); s.start(); fade(g, .16, 1.5); hold.s = s; } catch (_) { M.rain = null; } };
+  M.whistle = async function () { if (!M.ctx) return; try { const b = await load('huyt'), s = M.ctx.createBufferSource(), g = M.ctx.createGain(); s.buffer = b; g.gain.value = .9; s.connect(g).connect(M.out); s.start(0, .9, 14.5); g.gain.setTargetAtTime(0, M.ctx.currentTime + 13, .5); M.duck(1); setTimeout(() => M.duck(0), 14500); } catch (_) { } };
+  /* tiếng động */
+  const tone = (f, d, v, type, at, f2) => { if (!M.ctx) return; const c = M.ctx, t = c.currentTime + (at || 0), o = c.createOscillator(), g = c.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .005); g.gain.exponentialRampToValueAtTime(.0004, t + d); o.connect(g).connect(M.out); o.start(t); o.stop(t + d + .02); };
+  const puff = (d, v, f, q, at) => { if (!M.ctx) return; const c = M.ctx, t = c.currentTime + (at || 0), n = c.createBuffer(1, Math.max(1, c.sampleRate * d | 0), c.sampleRate), a = n.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * Math.exp(-i / a.length * 5); const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = n; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q || 1; g.gain.value = v; s.connect(b).connect(g).connect(M.out); s.start(t); };
+  const rep = (n, f) => { for (let i = 0; i < n; i++) f(i); };
+  M.s = {
+    tick: () => tone(520, .05, .04), ok: () => { tone(523, .12, .05); tone(784, .2, .05, 'square', .09); }, no: () => { tone(220, .16, .06); tone(175, .24, .06, 'square', .12); },
+    blip: f => tone(f, .045, .024), door: () => { puff(.09, .9, 260, 1.2); puff(.05, .8, 1900, 3, .09); tone(95, .16, .3, 'sine'); }, rattle: () => rep(5, i => puff(.04, .6, 1500 + i * 90, 4, i * .075)),
+    ring: () => rep(2, k => rep(9, i => tone(i % 2 ? 880 : 1108, .05, .045, 'square', k * .75 + i * .05))), pager: () => rep(4, i => tone(1480, .07, .045, 'square', i * .13)),
+    shutter: () => { puff(.05, .9, 2600, 1); puff(.06, .8, 1700, 1, .08); }, count: () => tone(988, .08, .05), splash: () => rep(7, i => tone(300 + Math.random() * 500, .08, .05, 'sine', i * .07, 700 + Math.random() * 500)), paper: () => { puff(.12, .35, 3800, 1); puff(.1, .3, 4600, 1, .16); }, zap: () => { puff(.16, .5, 3000, .8); tone(60, .3, .12, 'sawtooth'); },
+    print: () => rep(12, i => puff(.04, .4, 900 + (i % 3) * 500, 3, i * .09)), breath: up => puff(up ? .9 : .7, .28, up ? 900 : 520, .7), heart: () => { tone(58, .16, .5, 'sine'); tone(50, .2, .35, 'sine', .22); },
+    /* bíp theo độ bão hoà oxy: càng tụt càng trầm; âm sắc cố ý khác máy thật */
+    nuoc: () => { puff(.35, .14, 700 + Math.random() * 300, .8); puff(.25, .10, 1300, .9, .12); }, not: f => { tone(f, .9, .13, 'triangle'); tone(f * 2, .5, .03, 'sine', .01); }, bua: () => { puff(.05, .9, 700, 1.5); tone(190, .09, .25, 'sine'); }, cua: () => rep(4, i => puff(.09, .45, 1700 + (i % 2) * 500, 2, i * .11)), roi: () => rep(6, i => puff(.07, .5, 2600 + (i % 3) * 700, 1, i * .06)),
+    spo2: sp => tone(330 * Math.pow(2, (sp - 80) / 20), .09, .05, 'triangle')
+  };
+  /* TIẾNG NỀN TỪNG PHÒNG, rất khẽ: ồ của không khí, rồi thỉnh thoảng một tiếng động ở xa. [tần số, độ hẹp, to, nhịp dao động, biên] */
+  const buoc = () => rep(4 + Math.random() * 3 | 0, i => puff(.06, .035 + i * .006, 240, 1.6, i * .52)), PHONG = {
+    hanhlang: { o: [170, .5, .05, .07, .3], u: [100, .0035], d: [9, 20, buoc] }, phongtruc: { o: [390, .6, .02, .05, .2], u: [120, .0018], d: [14, 30, () => rep(5, i => puff(.02, .035, 2500, 5, i * .16))] },
+    hoisuc: { o: [260, .5, .03, .05, .2], d: [3.6, 3.6, () => { puff(1, .05, 760, .7); puff(.9, .036, 430, .7, 1.15); }] }, santhuong: { o: [230, .7, .1, .09, .75], d: [16, 34, () => { tone(311, .5, .006, 'triangle'); tone(392, .5, .005, 'triangle'); }] },
+    quan: { o: [620, .5, .022, 2.3, .4], d: [5, 13, () => rep(2, i => tone(1900 + Math.random() * 900, .09, .008, 'sine', i * .11))] }, sanh: { o: [130, .5, .07, .05, .4], d: [8, 18, buoc] }, cong: { o: [300, .5, .04, .08, .6], d: [4, 9, () => rep(6, i => tone(4300, .03, .0035, 'sine', i * .055))] }, phongcuoi: { o: [340, .6, .012, .05, .2] }
+  }; let nen = null, on = null, muon = '';
+  M.phong = id => { muon = id; if (!M.ctx) return; if (nen && nen.id === id) return; if (nen) { const q = nen; clearTimeout(q.h); fade(q.g, 0, .9); q.L.forEach(s => s.stop(M.ctx.currentTime + 1)); nen = null; } const P = PHONG[id]; if (!P) return; const c = M.ctx, g = c.createGain(), L = [];
+    if (!on) { const n = c.sampleRate * 3 | 0, d = (on = c.createBuffer(1, n, c.sampleRate)).getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = v * .97 + (Math.random() * 2 - 1) * .18; d[i] = v * Math.min(1, i / 900, (n - i) / 900); } }
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), k = c.createGain(), l = c.createOscillator(), lg = c.createGain(), [hz, q, to, nh, bi] = P.o; s.buffer = on; s.loop = true; f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = q; k.gain.value = to; l.frequency.value = nh; lg.gain.value = to * bi; l.connect(lg).connect(k.gain); s.connect(f).connect(k).connect(g); L.push(s, l); if (P.u) { const o = c.createOscillator(), og = c.createGain(); o.frequency.value = P.u[0]; og.gain.value = P.u[1]; o.connect(og).connect(g); L.push(o); }
+    g.gain.value = 0; g.connect(M.out); L.forEach(x => x.start()); fade(g, 1, 1.4); const me = nen = { id, g, L, h: 0 }; if (P.d) { const lai = () => { me.h = setTimeout(() => { if (nen !== me) return; const w = G.MAY && G.MAY.st.s; if (!document.hidden && !(w && (w.hush || w.maytat))) P.d[2](); lai(); }, (P.d[0] + Math.random() * (P.d[1] - P.d[0])) * 1000); }; lai(); } };
+  document.addEventListener('visibilitychange', () => { if (M.ctx) document.hidden ? M.ctx.suspend() : M.ctx.resume(); });
+  G.AM = M;
+})(window);
