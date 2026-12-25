@@ -32,7 +32,9 @@ Trang riêng: `/dem-nay-yen-nhi/` — game pixel kể chuyện về bốn bác s
 
 ## Điện tim nhìn từ bên trong
 
-Trang chọn: `/tai-cuc/`, gồm hai trình mô phỏng tim ảo:
+Trang chọn: `/tai-cuc/`, gồm một bài học cho người mới và hai trình mô phỏng tim ảo. Trong hai trang mô phỏng, chạm vào từ có gạch chân chấm để xem nghĩa.
+
+**Bài học cho người mới** (`/tai-cuc/hoc/`): 6 bước, đoán trước rồi tự tay thử: một tế bào, hai tế bào, sóng khử cực và QRS, tái cực và T, cả quả tim qua một nhịp, rồi cắt nhánh phải và thiếu máu thành trước.
 
 1. **ST và T** (`/tai-cuc/st-t/`): kéo điện thế động để thấy đoạn ST và sóng T sinh ra từ hai phép so sánh (nội mạc với ngoại mạc, vùng lành với vùng bệnh), 12 mẫu điện tim, diễn biến từng phút sau tắc mạch, Wellens theo giai đoạn và câu đố.
 2. **Block nhánh** (`/tai-cuc/block-nhanh/`): cắt nút nhĩ thất, nhánh phải, nhánh trái hoặc từng phân nhánh trên quả tim 3D xoay được, xem sóng khử cực, vector tim, 12 chuyển đạo, phần đóng góp của từng thất, nhánh dẫn chậm dần tới đứt và câu đố.

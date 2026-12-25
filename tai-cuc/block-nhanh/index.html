@@ -651,5 +651,44 @@ document.fonts?.ready.then(redraw); requestAnimationFrame(tick); if (S3) $('hint
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ cut: { ...cut }, fr, vw, rate, ok, all })); hot?.ready?.(d => { if (!d?.cut) return; Object.assign(cut, d.cut); fr = !!d.fr; rate = d.rate || 75; ok = d.ok || 0; all = d.all || 0; $('hr').value = rate; $('hro').textContent = rate + '/phút'; ask(true); setView(d.vw || 'doc'); apply(); });
 }
 </script>
+<style>
+.tu{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;display:inline;text-align:inherit;text-decoration:underline dotted 2px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent)}
+#tud{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:100%;max-width:560px;border:0;border-radius:20px 20px 0 0;padding:20px 20px max(20px,env(safe-area-inset-bottom,0px));background:#ffd84d;color:#2b0a13;box-shadow:0 -6px 30px #0006;z-index:50}
+#tud h3{font-size:20px;line-height:1.3;margin:0 48px 6px 0;font-weight:700}#tud p{margin:0;font-size:16px;line-height:1.5}#tud a{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;color:#2b0a13;font-weight:600}#tud button{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:#2b0a1318;color:#2b0a13;font-size:24px;line-height:1}
+</style>
+<div id="tud" role="dialog" aria-labelledby="tuh" hidden><button aria-label="Đóng">×</button><h3 id="tuh"></h3><p id="tup"></p><a href="../hoc/">Học từ đầu, 6 bước</a></div>
+<script>
+{ // chạm vào từ khó để xem nghĩa
+const D = {
+'hậu khử cực sớm': 'Tế bào bật lại một chút khi chưa tắt xong. Đây là mồi lửa của xoắn đỉnh.',
+'điện thế động': 'Đường cong điện bên trong một tế bào qua một nhịp: bật lên, giữ một lúc, rồi tắt.',
+'điện thế nghỉ': 'Mức điện bên trong tế bào lúc nghỉ, khoảng −88 mV.',
+'bình nguyên': 'Đoạn tế bào giữ trạng thái bật, gần 0,3 giây. Khi mọi vùng cùng ở bình nguyên thì ST phẳng.',
+'dòng tổn thương': 'Dòng điện chạy giữa vùng lành và vùng bệnh vì hai bên khác điện thế. Nó làm ST chênh.',
+'liên kết khe': 'Các lỗ nối hai tế bào cạnh nhau, cho điện truyền từ tế bào này sang tế bào kia.',
+'nhịp thoát': 'Nhịp dự phòng. Khi tín hiệu từ trên không xuống tới, một ổ ở phía dưới tự phát, thường chậm hơn.',
+'phân nhánh': 'Nhánh trái tách tiếp thành hai phân nhánh: trước và sau.',
+'chuyển đạo': 'Một chỗ đứng nhìn tim. Cùng một nhịp, mỗi chuyển đạo ghi ra một hình khác.',
+'xuyên thành': 'Suốt bề dày thành tim, từ lớp trong ra lớp ngoài.',
+'soi gương': 'Chuyển đạo ở phía đối diện nhìn thấy hình lộn ngược: bên này chênh lên thì bên kia chênh xuống.',
+'ngoại mạc': 'Ở đây là lớp cơ ngoài cùng của thành tim. Bình thường nó bật sau nhưng tắt trước.',
+'nội mạc': 'Ở đây là lớp cơ trong cùng của thành tim, sát buồng tim. Nó bật trước.',
+'khử cực': 'Tế bào bật: bên trong đổi từ âm sang dương. Cả hai thất khử cực tạo ra QRS.',
+'tái cực': 'Tế bào tắt: bên trong trở về âm. Các vùng tắt lệch giờ nhau tạo ra sóng T.',
+'Purkinje': 'Lưới sợi dẫn điện nhanh trải khắp mặt trong hai thất.',
+'điểm J': 'Chỗ QRS kết thúc và ST bắt đầu.',
+'vector': 'Mũi tên chỉ từ chỗ đang bật sang chỗ đang tắt. Chỉ về phía điện cực thì đường ghi đi lên.',
+'trục': 'Hướng chung của vector trong lúc hai thất bật. Bình thường khoảng −30° đến +90°.',
+'TQ': 'Đoạn giữa sóng T và QRS của nhịp sau, lúc cả tim nghỉ. Máy lấy mức này làm số 0.' };
+const K = Object.keys(D), low = Object.fromEntries(K.map(k => [k.toLowerCase(), k])), re = new RegExp(`(?<![\\p{L}\\p{N}])(${K.join('|')})(?![\\p{L}\\p{N}])`, 'giu');
+const box = '#ds,#er,#chain,#ptx,#slt,.core', no = 'button,a,h1,h2,h3,label,b,script,style', seen = new Map();
+const mark = el => { const used = new Set(), w = document.createTreeWalker(el, 4), a = []; while (w.nextNode()) if (!w.currentNode.parentElement.closest(no)) a.push(w.currentNode);
+  for (const n of a) { let s = n.data, p = 0, f = null; for (const m of s.matchAll(re)) { const k = low[m[0].toLowerCase()]; if (!k || used.has(k)) continue; used.add(k); f ||= document.createDocumentFragment(); f.append(s.slice(p, m.index)); const b = document.createElement('button'); b.className = 'tu'; b.type = 'button'; b.dataset.tu = k; b.textContent = m[0]; f.append(b); p = m.index + m[0].length; } if (f) { f.append(s.slice(p)); n.replaceWith(f); } } };
+const els = document.querySelectorAll(box), ob = new MutationObserver(() => all()), all = () => { ob.disconnect(); els.forEach(e => { if (!e.querySelector('.tu')) mark(e); }); els.forEach(e => ob.observe(e, { childList: true, subtree: true })); }; all();
+const d = document.getElementById('tud'), hide = () => { d.hidden = true; };
+document.addEventListener('click', e => { const b = e.target.closest('.tu'); if (b) { e.preventDefault(); const k = b.dataset.tu; document.getElementById('tuh').textContent = k.charAt(0).toUpperCase() + k.slice(1); document.getElementById('tup').textContent = D[k]; d.hidden = false; } else if (!d.contains(e.target) || e.target.closest('#tud button')) hide(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+}
+</script>
 </body>
 </html>
